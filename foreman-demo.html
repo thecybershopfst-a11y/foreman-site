@@ -1216,7 +1216,7 @@ function computeNeedsYou(today){
   const t = todayStr(today);
   const daysBetween = (a,b)=>Math.round((parseDay(b)-parseDay(a))/86400000);
   const out = [];
-  computeMoneyOwed(today).rows.filter(r=>r.late>0).forEach(r=>out.push({rank:r.late>30?0:1, kind:"invoice",
+  computeMoneyOwed(today).rows.filter(r=>r.late>0).forEach(r=>out.push({rank:r.late>30?0:1, kind:"invoice", id:r.inv.id,
     title:`Invoice ${invoiceNo(r.inv)} for ${r.customer} is ${r.late} day${r.late===1?"":"s"} late`,
     sub:`${money(r.total)} still owed`, go:()=>{ activeInvoiceId = r.inv.id; editingItemId = null; goTab("invoices"); }}));
   (state.recurring||[]).filter(r=>r.status==="active" && isSaneDateStr(r.nextDate) && r.nextDate<=t).forEach(r=>out.push({rank:1, kind:"recurring",
@@ -1226,7 +1226,14 @@ function computeNeedsYou(today){
     if(left<0) out.push({rank:3, kind:"estimate", title:`Estimate ${estimateNo(e)} for ${e.customer} expired with no answer`, sub:`${money(invoiceTotal(e))}, ran out ${e.validUntil}`, go:()=>{ activeEstimateId = e.id; editingEstItemId = null; goTab("estimates"); }});
     else if(left<=7) out.push({rank:2, kind:"estimate", title:`Estimate ${estimateNo(e)} for ${e.customer} runs out ${left===0?"today":left===1?"tomorrow":`in ${left} days`}`, sub:`${money(invoiceTotal(e))}, worth a follow-up`, go:()=>{ activeEstimateId = e.id; editingEstItemId = null; goTab("estimates"); }});
   });
-  state.tasks.filter(x=>x.status!=="Done" && x.due && x.due<t && x.sourceAutomation!=="recurring_due").forEach(x=>out.push({rank:2, kind:"task", title:`Task: ${x.title}`, sub:`was due ${x.due}`, go:()=>goTab("tasks")}));
+  // A task an automation made for an overdue invoice or a due follow-up is the
+  // same item as that invoice's or customer's own line here: show it once.
+  const lateInvoices = new Set(out.filter(o=>o.kind==="invoice").map(o=>o.id));
+  const dueCustomers = new Set(state.customers.filter(c=>c.followUp && c.followUp<=t).map(c=>c.id));
+  const sameAsOwnLine = (x)=>x.sourceAutomation==="recurring_due" ||
+    (x.sourceAutomation==="followup_overdue" && dueCustomers.has(sourceRecordId(x))) ||
+    (x.sourceAutomation==="invoice_overdue" && lateInvoices.has(sourceRecordId(x)));
+  state.tasks.filter(x=>x.status!=="Done" && x.due && x.due<t && !sameAsOwnLine(x)).forEach(x=>out.push({rank:2, kind:"task", title:`Task: ${x.title}`, sub:`was due ${x.due}`, go:()=>goTab("tasks")}));
   state.customers.filter(c=>c.followUp && c.followUp<=t).forEach(c=>out.push({rank:2, kind:"followup", title:`Follow up with ${c.name}`, sub: c.followUp===t ? "today" : `since ${c.followUp}`, go:()=>openCustomerPage(c.id)}));
   return out.sort((a,b)=>a.rank-b.rank);
 }
