@@ -1088,7 +1088,7 @@ function computeHealth(){
   else tags.push({label:"Operations", level:"ok", note:"On track"});
   // marketing
   const scheduled = state.content.filter(c=>c.status==="Scheduled"||c.status==="Draft").length;
-  tags.push({label:"Marketing", level: scheduled>0 ? "ok" : "warn", note: scheduled>0 ? scheduled+" item"+(scheduled===1?"":"s")+" in calendar" : "Nothing planned"});
+  tags.push({label:"Marketing", level: scheduled>0 ? "ok" : "warn", note: scheduled>0 ? scheduled+" draft"+(scheduled===1?"":"s")+" ready to post" : "Nothing planned"});
   const deptMap = {Financial:"finance", Sales:"sales", Customers:"customers", Operations:"operations", Marketing:"marketing"};
   tags.forEach(t=>{
     const n = botName(deptMap[t.label]);
