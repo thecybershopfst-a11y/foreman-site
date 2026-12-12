@@ -2,8 +2,12 @@
   "name": "foreman-automation-kit",
   "private": true,
   "type": "module",
-  "description": "Unattended standing-instruction checker for Foreman OS — runs on a schedule in your own GitHub Actions, talking only to your own Cloudflare Worker. Zero cost, no API key.",
+  "description": "Unattended standing-instruction checker for Foreman OS \u2014 runs on a schedule in your own GitHub Actions, talking only to your own Cloudflare Worker. Zero cost, no API key.",
   "dependencies": {
     "@huggingface/transformers": "^3.8.1"
+  },
+  "overrides": {
+    "sharp": "0.35.6",
+    "tar": "^8.1.8"
   }
 }

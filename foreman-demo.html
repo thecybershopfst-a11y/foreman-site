@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2mcdVPOXDxWO5N7aDlx66myqnIgv26b7TX3OzYUPYk4=' 'sha256-ZmKbGtcOJfYa1abbzKX+fKHg7Jcn5wQzpshiBrAzUPU=' 'sha256-tB1oK/emzssb4NCeCmweWxJ9ZS1KqV+tQNPmkqHePBU=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src blob: https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src data: blob:; connect-src https: data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -535,6 +536,35 @@ function normalizeState(){
   ensureInvoiceNumbers();
   linkLegacyInvoicePayments();
   ensureTaxProfile();
+  cleanStoredValues();
+}
+/* Safety net for everything saved or imported. Dates, statuses and counts
+   are short machine values that the screens put straight into the page, so a
+   doctored backup, bank file or CSV could otherwise slip page code in
+   through one of them. A date that isn't a date becomes blank; a status,
+   count or category loses any character that could start page code. Real
+   values never contain those characters, so nothing anyone typed changes.
+   Runs on every load, import and screen draw. */
+const SAFE_DATE_RE = /^\d{4}-\d{2}-\d{2}(T[0-9:.]+(Z|[+-]\d{2}:?\d{2})?)?$/;
+const DATE_KEY_RE = /^(date|due|expiry|followUp|validUntil|periodStart|periodEnd)$|Date$/;
+const SHORT_KEY_RE = /^(status|priority|frequency|payType|platform|stage|category|action|area|type|unit|number|quantity|qty|rate|amount|price|hours)$/;
+function cleanStoredValues(){
+  const seen = new Set();
+  (function walk(o){
+    if(!o || typeof o !== "object" || seen.has(o)) return;
+    seen.add(o);
+    for(const k of Object.keys(o)){
+      const v = o[k];
+      if(typeof v === "string"){
+        if(DATE_KEY_RE.test(k)){ if(v && !SAFE_DATE_RE.test(v)) o[k] = ""; }
+        else if(SHORT_KEY_RE.test(k) && /[<>"`]/.test(v)) o[k] = v.replace(/[<>"`]/g, "");
+      }else if(v && typeof v === "object") walk(v);
+    }
+  })(state);
+  if(state.bots && typeof state.bots === "object") for(const k of Object.keys(state.bots)){
+    if(typeof state.bots[k] !== "string") state.bots[k] = "";
+    else if(/[<>"`]/.test(state.bots[k])) state.bots[k] = state.bots[k].replace(/[<>"`]/g, "");
+  }
 }
 // Invoice payments logged before GST/HST tracking counted the whole total,
 // tax included, as revenue. Link each one back to its invoice and record the
@@ -702,7 +732,34 @@ function randomHex(bytes){
   crypto.getRandomValues(arr);
   return Array.from(arr).map(b=>b.toString(16).padStart(2,"0")).join("");
 }
-async function hashAppPassword(pw, salt){ return sha256Hex(salt + ":" + pw); }
+// Passwords are stretched with PBKDF2 (310,000 rounds of SHA-256, the
+// strength OWASP recommends), so a copied browser profile can't be used to
+// guess the password quickly. Older locks used one round of SHA-256; they
+// still open, and are upgraded the first time the right password is entered.
+const APP_LOCK_ITERATIONS = 310000;
+async function hashAppPassword(pw, salt, kdf){
+  if(kdf === "pbkdf2"){
+    if(!pw) return "";
+    const enc = new TextEncoder();
+    const key = await crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveBits"]);
+    const bits = await crypto.subtle.deriveBits({name:"PBKDF2", hash:"SHA-256", salt:enc.encode(salt), iterations:APP_LOCK_ITERATIONS}, key, 256);
+    return Array.from(new Uint8Array(bits)).map(b=>b.toString(16).padStart(2,"0")).join("");
+  }
+  return sha256Hex(salt + ":" + pw);
+}
+async function makeAppLock(pw, hint){
+  const salt = randomHex(16);
+  return {enabled:true, salt, hash: await hashAppPassword(pw, salt, "pbkdf2"), hint, kdf:"pbkdf2"};
+}
+async function appPasswordMatches(pw){
+  const l = state.appLock || {};
+  const got = await hashAppPassword(pw, l.salt||"", l.kdf);
+  let diff = got.length ^ String(l.hash||"").length;
+  for(let i = 0; i < got.length; i++) diff |= got.charCodeAt(i) ^ String(l.hash||"").charCodeAt(i);
+  const ok = !!l.hash && diff === 0;
+  if(ok && l.kdf !== "pbkdf2"){ state.appLock = await makeAppLock(pw, l.hint||""); try{ await saveState(); }catch(e){} }
+  return ok;
+}
 const LOCK_SESSION_KEY = "foreman_unlocked_session";
 function isUnlockedThisSession(){
   try{ return sessionStorage.getItem(LOCK_SESSION_KEY) === "1"; }
@@ -728,8 +785,7 @@ function showLockScreen(onUnlock){
   const err = document.getElementById("lockError");
   input.focus();
   async function tryUnlock(){
-    const candidate = await hashAppPassword(input.value, state.appLock.salt);
-    if(candidate === state.appLock.hash){
+    if(await appPasswordMatches(input.value)){
       markUnlockedThisSession();
       overlay.style.display = "none";
       overlay.innerHTML = "";
@@ -5325,7 +5381,7 @@ function renderDocuments(panel){
           const f = docFlag(d);
           return `<tr>
             <td>${escapeHtml(d.name)}${d.bot?`<div style="color:var(--text-dim);font-size:.74rem;">Drafted by ${escapeHtml(d.bot)}</div>`:""}${d.fileName?`<div style="color:var(--text-dim);font-size:.74rem;">📎 ${escapeHtml(d.fileName)}</div>`:""}</td>
-            <td>${d.category}</td>
+            <td>${escapeHtml(d.category)}</td>
             <td>${d.expiry||"—"}</td>
             <td><span class="doc-flag ${f.level}">${f.label}</span></td>
             <td style="color:var(--text-dim);">${escapeHtml(d.notes||"")}</td>
@@ -5443,7 +5499,7 @@ function renderDocuments(panel){
       if(!d) return;
       document.getElementById("gdResult").innerHTML = `
         <div class="content-item">
-          <div class="meta"><span class="badge">${d.category}</span><span>${d.name}</span></div>
+          <div class="meta"><span class="badge">${escapeHtml(d.category)}</span><span>${escapeHtml(d.name)}</span></div>
           <textarea class="export" style="min-height:220px;" readonly>${escapeHtml(d.content)}</textarea>
         </div>
       `;
@@ -6843,7 +6899,7 @@ function renderAuditLog(panel){
       ${log.length? log.map(l=>`
         <div class="log-row">
           <span class="ts">${new Date(l.ts).toLocaleString()}</span>
-          <span class="area">${l.action}</span>
+          <span class="area">${escapeHtml(l.action)}</span>
           <span>${escapeHtml(l.detail)}</span>
         </div>
       `).join("") : `<div class="empty">Nothing logged yet — actions across the app will appear here.</div>`}
@@ -6991,8 +7047,7 @@ function renderBackendSync(panel){
     document.getElementById("lk_save").onclick = async ()=>{
       const errEl = document.getElementById("lk_error");
       if(mode==="change"){
-        const currentCandidate = await hashAppPassword(val("lk_current"), state.appLock.salt);
-        if(currentCandidate !== state.appLock.hash){
+        if(!(await appPasswordMatches(val("lk_current")))){
           errEl.textContent = "Current password didn't match.";
           return;
         }
@@ -7000,8 +7055,7 @@ function renderBackendSync(panel){
       const pw = val("lk_new");
       if(pw.length < 4){ errEl.textContent = "Use at least 4 characters."; return; }
       if(pw !== val("lk_confirm")){ errEl.textContent = "Passwords don't match."; return; }
-      const salt = randomHex(16);
-      state.appLock = {enabled:true, salt, hash: await hashAppPassword(pw, salt), hint: val("lk_hint")};
+      state.appLock = await makeAppLock(pw, val("lk_hint"));
       logAudit("App Lock", mode==="change" ? "Changed the App Lock password" : "Turned on App Lock");
       markUnlockedThisSession();
       await saveState();
@@ -7856,6 +7910,7 @@ function wireUndoKeys(){
 }
 
 function render(){
+  cleanStoredValues();
   applyAppearance();
   renderTabs();
   renderMobileNav();
