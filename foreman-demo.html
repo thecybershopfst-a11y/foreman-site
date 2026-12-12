@@ -486,6 +486,7 @@ function defaultState(){
     vehicle:{trips:[], odometer:{}, expenseCategories:[]},
     automation:{enabled:false, workerUrl:"", secret:"", lastSyncAt:"", lastResultsAt:""},
     automationQueue:{},
+    botOffers:{snoozed:{}},
     automationSeen:[],
     invoiceCounter:1000,
     estimateCounter:1000,
@@ -497,12 +498,17 @@ function logAudit(action, detail){
   if(state.auditLog.length > 300) state.auditLog.length = 300;
 }
 let state = defaultState();
+let storageLoadFailed = "";
 
 async function loadAll(){
   try{
     const res = null /* demo: nothing is loaded */;
     state = res && res.value ? Object.assign(defaultState(), JSON.parse(res.value)) : defaultState();
-  }catch(e){ state = defaultState(); }
+  }catch(e){
+    state = defaultState();
+    // Never save a blank copy over data that is there but couldn't be read.
+    if(e && e.bigStore) storageLoadFailed = e.message;
+  }
   normalizeState();
 }
 // Older saved copies (and imported files) may predate newer fields — fill
@@ -521,7 +527,7 @@ function normalizeState(){
   if(!Array.isArray(state.vehicle.trips)) state.vehicle.trips = [];
   if(!state.vehicle.odometer || typeof state.vehicle.odometer!=="object") state.vehicle.odometer = {};
   if(!Array.isArray(state.vehicle.expenseCategories)) state.vehicle.expenseCategories = [];
-  ["budgets","bots","botInstructions","automations","automationQueue"].forEach(k=>{
+  ["budgets","bots","botInstructions","automations","automationQueue","botOffers"].forEach(k=>{
     if(!state[k] || typeof state[k] !== "object" || Array.isArray(state[k])) state[k] = {};
   });
   state.invoices.forEach(inv=>{ if(!Array.isArray(inv.items)) inv.items = []; });
@@ -599,6 +605,7 @@ async function saveState(){
   // if a browser ever blocks the automatic download for any reason, that
   // must never take the real data save down with it. The actual save always
   // happens regardless of whether the backup succeeded.
+  if(storageLoadFailed){ flashSaveError(storageLoadFailed + " Nothing was saved, so it isn't overwritten. Reload the page; if this keeps happening, restore your latest backup (Data & Backup)."); return false; }
   let backedUp = false;
   try{ backedUp = maybeAutoBackup(); }catch(e){ console.error("auto-backup failed (data save continues regardless)", e); }
   try{
@@ -612,10 +619,10 @@ async function saveState(){
     return false;
   }
 }
-function flashSaveError(){
+function flashSaveError(msg){
   const el = document.getElementById("saveFlash");
   if(!el) return;
-  el.textContent = "Not saved — this browser's storage is full or blocked. Export your data now (Data & Backup).";
+  el.textContent = msg || "Not saved — this browser's storage is full or blocked. Export your data now (Data & Backup).";
   el.classList.add("show","error");
   clearTimeout(flashSaveError._t);
   flashSaveError._t = setTimeout(()=>el.classList.remove("show","error"), 12000);
@@ -629,6 +636,44 @@ function flashSaved(msg){
 }
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
 function money(n){ n = Number(n)||0; return (n<0?"-$":"$")+Math.abs(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+/* ===== Long lists =====
+   A company with thousands of invoices or transactions shouldn't wait for
+   every row to draw. Long lists show the first 100 with a search box, a
+   filter and "Show more"; totals, reports and exports still use everything. */
+const LIST_PAGE = 100;
+const listViews = {};
+function listView(key){ return listViews[key] || (listViews[key] = {q:"", filter:"", limit:LIST_PAGE}); }
+function listMatches(q, fields){
+  if(!q) return true;
+  const hay = fields.map(f=>f==null?"":String(f)).join(" ").toLowerCase();
+  return q.toLowerCase().split(/\s+/).filter(Boolean).every(w=>hay.includes(w));
+}
+function listControlsHtml(key, {total, matched, shown, filters, placeholder, noun}){
+  const v = listView(key);
+  if(total <= LIST_PAGE && !v.q && !v.filter) return "";
+  return `<div class="no-print list-controls" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 8px;">
+    <input type="search" id="${key}Search" value="${escapeHtml(v.q)}" placeholder="${escapeHtml(placeholder||"Search")}" aria-label="${escapeHtml(placeholder||"Search")}" style="flex:1 1 220px;max-width:360px;">
+    ${filters ? `<select id="${key}Filter" aria-label="Show">${filters.map(([val,label])=>`<option value="${val}" ${v.filter===val?"selected":""}>${label}</option>`).join("")}</select>` : ""}
+    <span class="sub" id="${key}Count" style="margin:0;">Showing ${shown.toLocaleString()} of ${matched.toLocaleString()}${matched!==total?` matching (${total.toLocaleString()} ${noun||"in all"})`:""}</span>
+    ${matched > shown ? `<button type="button" class="btn ghost small" data-listmore="${key}">Show ${Math.min(LIST_PAGE, matched-shown)} more</button><button type="button" class="btn ghost small" data-listall="${key}">Show all</button>` : ""}
+  </div>`;
+}
+const listSearchTimers = {};
+function wireListControls(panel, key, rerender){
+  const v = listView(key);
+  const q = panel.querySelector(`#${key}Search`), f = panel.querySelector(`#${key}Filter`);
+  if(q) q.oninput = ()=>{
+    clearTimeout(listSearchTimers[key]);
+    listSearchTimers[key] = setTimeout(()=>{
+      v.q = q.value.trim(); v.limit = LIST_PAGE; rerender();
+      const again = document.getElementById(`${key}Search`);
+      if(again){ again.focus(); const n = again.value.length; try{ again.setSelectionRange(n, n); }catch(e){} }
+    }, 250);
+  };
+  if(f) f.onchange = ()=>{ v.filter = f.value; v.limit = LIST_PAGE; rerender(); };
+  panel.querySelectorAll(`[data-listmore="${key}"]`).forEach(b=>b.onclick = ()=>{ v.limit += LIST_PAGE; rerender(); });
+  panel.querySelectorAll(`[data-listall="${key}"]`).forEach(b=>b.onclick = ()=>{ v.limit = Infinity; rerender(); });
+}
 function escapeHtml(s){ return String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
 /* Local-date helpers: plain "YYYY-MM-DD" strings are calendar days in the owner's own time zone.
@@ -1222,6 +1267,8 @@ function renderDashboard(panel){
       <p>${computeInsight()}</p>
     </div>
     ${renderNeedsYou(needs)}
+
+    ${botOffersHtml()}
 
     <div id="botDesk"></div>
 
@@ -1953,6 +2000,9 @@ function renderBankImport(panel){
 function renderFinance(panel){
   const f = computeFinance();
   const tx = [...state.finance.transactions].sort((a,b)=>b.date.localeCompare(a.date));
+  const txView = listView("tx");
+  const txMatched = tx.filter(t=>(!txView.filter || t.type===txView.filter) && listMatches(txView.q, [t.date, t.type, t.category, t.notes, Number(t.amount||0).toFixed(2)]));
+  const txShown = txMatched.slice(0, txView.limit);
   const expenseCategories = [...new Set(state.finance.transactions.filter(t=>t.type==="expense").map(t=>t.category))];
   const budgetEntries = Object.keys(state.budgets);
   panel.innerHTML = `
@@ -1962,6 +2012,7 @@ function renderFinance(panel){
     </div>
     ${instructionsBanner("finance")}
     ${renderAutomationQueueBanner("finance")}
+    ${botOffersHtml("finance")}
     <div class="grid cols-3" style="margin-bottom:20px;">
       <div class="card"><div class="k">Revenue</div><div class="v pos">${money(f.income)}</div></div>
       <div class="card"><div class="k">Expenses</div><div class="v neg">${money(f.expense)}</div></div>
@@ -1993,10 +2044,11 @@ function renderFinance(panel){
       <summary style="cursor:pointer;font-weight:600;">Import a bank statement</summary>
       <div id="bankImportBox" style="margin-top:10px;"></div>
     </details>
+    ${listControlsHtml("tx", {total:tx.length, matched:txMatched.length, shown:txShown.length, placeholder:"Search category, notes, amount or date", noun:"transactions", filters:[["","All transactions"],["income","Income only"],["expense","Expenses only"]]})}
     <table>
       <thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Notes</th><th style="text-align:right;">GST/HST</th><th style="text-align:right;">Amount</th><th></th></tr></thead>
       <tbody id="txBody">
-        ${tx.length? tx.map(t=>`
+        ${txShown.length? txShown.map(t=>`
           <tr>
             <td>${t.date}</td>
             <td><span class="status-tag ${t.type}">${t.type}</span></td>
@@ -2005,7 +2057,7 @@ function renderFinance(panel){
             <td style="text-align:right;color:var(--text-dim);">${txTax(t)?money(txTax(t)):""}</td>
             <td style="text-align:right;">${t.type==='expense'?'-':''}${money(t.amount)}</td>
             <td><button class="btn ghost small" data-del="${t.id}">Remove</button></td>
-          </tr>`).join("") : `<tr><td colspan="7"><div class="empty">No transactions yet.</div></td></tr>`}
+          </tr>`).join("") : `<tr><td colspan="7"><div class="empty">${tx.length?"No transactions match.":"No transactions yet."}</div></td></tr>`}
       </tbody>
     </table>
 
@@ -2040,6 +2092,7 @@ function renderFinance(panel){
       </tbody>
     </table>
   `;
+  wireListControls(panel, "tx", ()=>renderFinance(panel));
   const exportTxBtn = document.getElementById("exportTx");
   if(exportTxBtn) exportTxBtn.onclick = ()=>{
     const csv = toCSV(["Date","Type","Category","Amount","GST/HST","Amount before tax","Notes"], tx.map(t=>[t.date,t.type,t.category,t.amount,txTax(t).toFixed(2),txNet(t).toFixed(2),t.notes||""]));
@@ -2326,6 +2379,13 @@ function invoiceMailto(inv, cust){
 function renderInvoices(panel){
   ensureInvoiceNumbers();
   const list = [...state.invoices].sort((a,b)=>(Number(b.number)||0)-(Number(a.number)||0) || String(b.created||"").localeCompare(String(a.created||"")));
+  const invView = listView("inv");
+  const invMatched = list.filter(inv=>{
+    const disp = invoiceStatusDisplay(inv);
+    if(invView.filter==="unpaid" ? !(disp==="Sent"||disp==="Overdue") : (invView.filter && disp!==invView.filter)) return false;
+    return listMatches(invView.q, [invoiceNo(inv), inv.number, inv.customer, disp, inv.dueDate, invoiceIssued(inv), invoiceTotal(inv).toFixed(2)]);
+  });
+  const invShown = invMatched.slice(0, invView.limit);
   panel.innerHTML = `
     <div class="toprow">
       <div><h2 class="title" style="margin-bottom:2px;">Invoices${botTag("finance")}</h2><p class="sub" style="margin:0;">Totals and sales tax are computed here, not written by AI — the numbers are only ever what you enter.</p></div>
@@ -2342,10 +2402,11 @@ function renderInvoices(panel){
       </div>
       <div><button class="btn primary" type="submit">Create invoice</button></div>
     </form>
+    ${listControlsHtml("inv", {total:list.length, matched:invMatched.length, shown:invShown.length, placeholder:"Search number, customer, amount or date", noun:"invoices", filters:[["","All invoices"],["unpaid","Unpaid"],["Overdue","Overdue"],["Sent","Sent, not yet due"],["Paid","Paid"],["Draft","Drafts"]]})}
     <table>
       <thead><tr><th>No.</th><th>Customer</th><th>Due</th><th>Total</th><th>Status</th><th></th></tr></thead>
       <tbody>
-        ${list.length? list.map(inv=>{
+        ${invShown.length? invShown.map(inv=>{
           const disp = invoiceStatusDisplay(inv);
           return `<tr>
             <td style="white-space:nowrap;">${invoiceNo(inv)}</td>
@@ -2355,11 +2416,12 @@ function renderInvoices(panel){
             <td><span class="status-tag ${disp==='Paid'?'customer':disp==='Overdue'?'expense':'lead'}">${disp}</span></td>
             <td><button class="btn ghost small" data-open="${inv.id}">Open</button><button class="btn ghost small" data-delinv="${inv.id}">Remove</button></td>
           </tr>`;
-        }).join("") : `<tr><td colspan="6"><div class="empty">No invoices yet.</div></td></tr>`}
+        }).join("") : `<tr><td colspan="6"><div class="empty">${list.length?"No invoices match.":"No invoices yet."}</div></td></tr>`}
       </tbody>
     </table>
     <div id="invDetail" style="margin-top:22px;"></div>
   `;
+  wireListControls(panel, "inv", ()=>renderInvoices(panel));
   const exportBtn = document.getElementById("exportInvoices");
   if(exportBtn) exportBtn.onclick = ()=>{
     const csv = toCSV(["Invoice no.","Customer","Issued","Due date","Subtotal","Sales tax","Total","Status","Paid","Balance due"],
@@ -2695,6 +2757,13 @@ function renderEstimates(panel){
   const won = state.estimates.filter(e=>e.status==="Accepted"||e.status==="Invoiced").length;
   const decided = won + state.estimates.filter(e=>e.status==="Declined").length;
   const defaultValid = todayStr(new Date(Date.now()+30*86400000));
+  const estView = listView("est");
+  const estMatched = list.filter(e=>{
+    const disp = estimateStatusDisplay(e);
+    if(estView.filter && disp!==estView.filter) return false;
+    return listMatches(estView.q, [estimateNo(e), e.customer, e.validUntil, e.issueDate, disp, invoiceTotal(e).toFixed(2)]);
+  });
+  const estShown = estMatched.slice(0, estView.limit);
   panel.innerHTML = `
     <div class="toprow">
       <div><h2 class="title" style="margin-bottom:2px;">Estimates</h2><p class="sub" style="margin:0;">Quote the job, send it, and turn it into an invoice in one click when the customer says yes. Estimates never count as revenue.</p></div>
@@ -2715,10 +2784,11 @@ function renderEstimates(panel){
       </div>
       <div><button class="btn primary" type="submit">Create estimate</button></div>
     </form>
+    ${listControlsHtml("est", {total:list.length, matched:estMatched.length, shown:estShown.length, placeholder:"Search number, customer, amount or date", noun:"estimates", filters:[["","All estimates"],["Draft","Drafts"],["Sent","Sent"],["Accepted","Accepted"],["Invoiced","Invoiced"],["Declined","Declined"],["Expired","Expired"]]})}
     <table>
       <thead><tr><th>No.</th><th>Customer</th><th>Valid until</th><th>Total</th><th>Status</th><th></th></tr></thead>
       <tbody>
-        ${list.length? list.map(e=>{
+        ${estShown.length? estShown.map(e=>{
           const disp = estimateStatusDisplay(e);
           return `<tr>
             <td style="white-space:nowrap;">${estimateNo(e)}</td>
@@ -2728,11 +2798,12 @@ function renderEstimates(panel){
             <td><span class="status-tag ${disp==='Accepted'||disp==='Invoiced'?'customer':disp==='Declined'||disp==='Expired'?'expense':'lead'}">${disp}</span></td>
             <td><button class="btn ghost small" data-openest="${e.id}">Open</button><button class="btn ghost small" data-delest="${e.id}">Remove</button></td>
           </tr>`;
-        }).join("") : `<tr><td colspan="6"><div class="empty">No estimates yet.</div></td></tr>`}
+        }).join("") : `<tr><td colspan="6"><div class="empty">${list.length?"No estimates match.":"No estimates yet."}</div></td></tr>`}
       </tbody>
     </table>
     <div id="invDetail" style="margin-top:22px;"></div>
   `;
+  wireListControls(panel, "est", ()=>renderEstimates(panel));
   const exportBtn = document.getElementById("exportEstimates");
   if(exportBtn) exportBtn.onclick = ()=>{
     downloadText("estimates.csv", toCSV(["Estimate no.","Customer","Issued","Valid until","Subtotal","Sales tax","Total","Status","Invoice no."],
@@ -2955,7 +3026,7 @@ function filterCustomers(list, view){
     return words.every(w=>hay.includes(w));
   });
   const byName = (a,b)=>String(a.name).localeCompare(String(b.name));
-  if(view.sort==="owes") out = out.map(c=>({c, o:customerOwes(c)})).sort((a,b)=>b.o-a.o || byName(a.c,b.c)).map(x=>x.c);
+  if(view.sort==="owes"){ const idx = customerOwesIndex(); out = out.map(c=>({c, o:customerOwes(c, idx)})); out = out.sort((a,b)=>b.o-a.o || byName(a.c,b.c)).map(x=>x.c); }
   else if(view.sort==="follow") out.sort((a,b)=>(a.followUp?0:1)-(b.followUp?0:1) || String(a.followUp||"").localeCompare(String(b.followUp||"")) || byName(a,b));
   else out.sort(byName);
   return out;
@@ -3123,7 +3194,16 @@ function customerInvoices(c){
   const names = [lc(c.name), lc(c.company)].filter(Boolean);
   return state.invoices.filter(i=>i.status!=="Draft" && names.includes(lc(i.customer)));
 }
-function customerOwes(c){ return round2(customerInvoices(c).filter(i=>i.status==="Sent").reduce((s,i)=>s+invoiceBalance(i),0)); }
+function customerOwes(c, idx){
+  if(idx){ const names = [...new Set([lc(c.name), lc(c.company)].filter(Boolean))]; return round2(names.reduce((s,n)=>s+(idx.get(n)||0),0)); }
+  return round2(customerInvoices(c).filter(i=>i.status==="Sent").reduce((s,i)=>s+invoiceBalance(i),0));
+}
+/* One pass over the invoices for a whole customer list, instead of one pass per customer. */
+function customerOwesIndex(){
+  const idx = new Map();
+  state.invoices.forEach(i=>{ if(i.status!=="Sent") return; const k = lc(i.customer); idx.set(k, (idx.get(k)||0) + invoiceBalance(i)); });
+  return idx;
+}
 function computeStatement(c, today){
   today = today || startOfToday();
   const invs = customerInvoices(c);
@@ -3206,15 +3286,18 @@ function renderStatement(panel, c){
 function custRowsHtml(shown, total){
   if(!total) return `<tr><td colspan="6"><div class="empty">No customers yet.</div></td></tr>`;
   if(!shown.length) return `<tr><td colspan="6"><div class="empty">No customers match. <button type="button" class="link-btn" id="custClearFilter">Show everyone</button></div></td></tr>`;
-  return shown.map(c=>`
+  const limit = custView.limit || LIST_PAGE;
+  const idx = customerOwesIndex();
+  const more = shown.length > limit ? `<tr><td colspan="6"><button type="button" class="btn ghost small" id="custMore">Show ${Math.min(LIST_PAGE, shown.length-limit)} more</button> <button type="button" class="btn ghost small" id="custAll">Show all ${shown.length.toLocaleString()}</button></td></tr>` : "";
+  return shown.slice(0, limit).map(c=>`
           <tr>
             <td><button type="button" class="link-btn" data-cust="${c.id}" aria-label="Open ${escapeHtml(c.name)}">${escapeHtml(c.name)}</button>${c.email?`<div style="color:var(--text-dim);font-size:.76rem;">${escapeHtml(c.email)}</div>`:""}</td>
             <td>${escapeHtml(c.company||"—")}</td>
             <td><span class="status-tag ${c.status==='Lead'?'lead':c.status==='Inactive'?'inactive':'customer'}">${escapeHtml(c.status)}</span></td>
             <td>${escapeHtml(c.followUp||"—")}</td>
-            <td style="text-align:right;">${(()=>{ const o = customerOwes(c); return o>0 ? money(o) : "—"; })()}</td>
+            <td style="text-align:right;">${(()=>{ const o = customerOwes(c, idx); return o>0 ? money(o) : "—"; })()}</td>
             <td style="white-space:nowrap;"><button class="btn ghost small" data-statement="${c.id}">Statement</button><button class="btn ghost small" data-del="${c.id}">Remove</button></td>
-          </tr>`).join("");
+          </tr>`).join("") + more;
 }
 function renderCrm(panel){
   const list = [...state.customers].sort((a,b)=>a.name.localeCompare(b.name));
@@ -3225,6 +3308,7 @@ function renderCrm(panel){
     </div>
     ${instructionsBanner("customers")}
     ${renderAutomationQueueBanner("customers")}
+    ${botOffersHtml("customers")}
     <form class="inline-form" id="custForm">
       <div class="row" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
         <div class="field"><label>Name</label><input id="c_name" required></div>
@@ -3307,6 +3391,9 @@ function renderCrm(panel){
     b.onclick = ()=>{ activeCustomerId = b.dataset.cust; activeStatementId = null; renderCrm(panel);
       const t = document.getElementById("cpTitle"); if(t){ if(t.scrollIntoView) t.scrollIntoView({block:"start"}); t.focus(); } };
   });
+  const cm = document.getElementById("custMore"), ca = document.getElementById("custAll");
+  if(cm) cm.onclick = ()=>{ custView.limit = (custView.limit||LIST_PAGE) + LIST_PAGE; redrawRows(); };
+  if(ca) ca.onclick = ()=>{ custView.limit = Infinity; redrawRows(); };
   const clear = document.getElementById("custClearFilter");
   if(clear) clear.onclick = ()=>{ custView = {q:"", status:"", sort:custView.sort}; renderCrm(panel); const f = document.getElementById("custFilter"); if(f) f.focus(); };
   };
@@ -3319,11 +3406,11 @@ function renderCrm(panel){
     wireRows();
   };
   const cf = document.getElementById("custFilter");
-  if(cf) cf.addEventListener("input", ()=>{ custView.q = cf.value; redrawRows(); });
+  if(cf) cf.addEventListener("input", ()=>{ custView.q = cf.value; custView.limit = LIST_PAGE; redrawRows(); });
   const cs = document.getElementById("custStatusFilter");
-  if(cs) cs.onchange = ()=>{ custView.status = cs.value; redrawRows(); };
+  if(cs) cs.onchange = ()=>{ custView.status = cs.value; custView.limit = LIST_PAGE; redrawRows(); };
   const so = document.getElementById("custSort");
-  if(so) so.onchange = ()=>{ custView.sort = so.value; redrawRows(); };
+  if(so) so.onchange = ()=>{ custView.sort = so.value; custView.limit = LIST_PAGE; redrawRows(); };
   const cfile = document.getElementById("custFile");
   if(cfile) cfile.onchange = (e)=>{
     const file = e.target.files && e.target.files[0];
@@ -3361,6 +3448,7 @@ function renderPipeline(panel){
     </div>
     ${instructionsBanner("sales")}
     ${renderAutomationQueueBanner("sales")}
+    ${botOffersHtml("sales")}
     <form class="inline-form" id="dealForm">
       <div class="row" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
         <div class="field"><label>Customer / deal name</label><input id="d_name" required list="dealCustList">
@@ -3530,6 +3618,15 @@ function taskDept(t){
 }
 function renderTasks(panel){
   const list = [...state.tasks].sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999"));
+  const taskView = listView("task");
+  const taskMatched = list.filter(t=>{
+    const f = taskView.filter;
+    if(f==="notdone" && t.status==="Done") return false;
+    if(f && f!=="notdone" && t.status!==f) return false;
+    const deptDef = DEPARTMENTS.find(d=>d.id===taskDept(t));
+    return listMatches(taskView.q, [t.title, t.priority, t.due, t.status, deptDef&&deptDef.label, botName(taskDept(t))]);
+  });
+  const taskShown = taskMatched.slice(0, taskView.limit);
   panel.innerHTML = `
     <div class="toprow">
       <div><h2 class="title" style="margin-bottom:2px;">Tasks${botTag("operations")}</h2><p class="sub" style="margin:0;">Whatever needs doing — one list, sorted by due date.</p></div>
@@ -3537,6 +3634,7 @@ function renderTasks(panel){
     </div>
     ${instructionsBanner("operations")}
     ${renderAutomationQueueBanner("operations")}
+    ${botOffersHtml("operations")}
     <form class="inline-form" id="taskForm">
       <div class="row" style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;">
         <div class="field"><label>Task</label><input id="t_title" required></div>
@@ -3549,10 +3647,11 @@ function renderTasks(panel){
       </div>
       <div><button class="btn primary" type="submit">Add task</button></div>
     </form>
+    ${listControlsHtml("task", {total:list.length, matched:taskMatched.length, shown:taskShown.length, placeholder:"Search task, owner, priority or date", noun:"tasks", filters:[["","All tasks"],["notdone","Not done"],["Open","Open"],["In Progress","In progress"],["Done","Done"]]})}
     <table>
       <thead><tr><th>Task</th><th>Priority</th><th>Due</th><th>Owner</th><th>Status</th><th></th></tr></thead>
       <tbody>
-        ${list.length? list.map(t=>{
+        ${taskShown.length? taskShown.map(t=>{
           const dept = taskDept(t);
           const deptDef = DEPARTMENTS.find(d=>d.id===dept);
           return `
@@ -3574,10 +3673,11 @@ function renderTasks(panel){
               <button class="btn ghost small" data-del="${t.id}">Remove</button>
             </td>
           </tr>`;
-        }).join("") : `<tr><td colspan="6"><div class="empty">No tasks yet.</div></td></tr>`}
+        }).join("") : `<tr><td colspan="6"><div class="empty">${list.length?"No tasks match.":"No tasks yet."}</div></td></tr>`}
       </tbody>
     </table>
   `;
+  wireListControls(panel, "task", ()=>renderTasks(panel));
   const exportTasksBtn = document.getElementById("exportTasks");
   if(exportTasksBtn) exportTasksBtn.onclick = ()=>{
     const csv = toCSV(["Title","Priority","Due","Owner","Status"], list.map(t=>[t.title,t.priority,t.due,(DEPARTMENTS.find(d=>d.id===taskDept(t))||{}).label,t.status]));
@@ -4583,7 +4683,13 @@ function computeGstReturn(start, end){
   const net = round2(collected - itcs);
   return {start, end, invoices, otherIncome, expenses, sales, collected, itcs, net,
     expensesWithoutTax: expenses.filter(t=>!txTax(t)).length,
-    maybeInvoicePayments: otherIncome.filter(t=>state.invoices.some(i=>i.status!=="Draft" && Math.abs(invoiceTotal(i)-(Number(t.amount)||0))<0.005 && invoiceIssued(i)<=t.date)).length,
+    maybeInvoicePayments: (()=>{
+      // earliest issue date for each invoice total, in cents: one pass over the
+      // invoices instead of one per income line (thousands of each at volume)
+      const firstIssued = new Map();
+      state.invoices.forEach(i=>{ if(i.status==="Draft") return; const k = Math.round(invoiceTotal(i)*100), d = invoiceIssued(i); if(!firstIssued.has(k) || d < firstIssued.get(k)) firstIssued.set(k, d); });
+      return otherIncome.filter(t=>{ const d = firstIssued.get(Math.round((Number(t.amount)||0)*100)); return d!==undefined && d<=t.date; }).length;
+    })(),
     incomeWithoutTax: otherIncome.filter(t=>!txTax(t)).length};
 }
 function gstReturnLines(r){
@@ -6046,6 +6152,247 @@ function showBotToast(text, open){
   setTimeout(()=>{ if(el.isConnected) el.remove(); }, 12000);
 }
 
+/* ========================= PROACTIVE BOTS =========================
+   Each bot reads the business's own data, spots the work it would normally
+   do, and asks first: "Yes" does it, "Not now" hides that offer for a week.
+   Every Yes is written to the Audit Log and can be put back with Undo.
+   Anything meant for someone else (a reminder, a reorder, a check-in) is
+   prepared as drafts for the owner to send; Foreman never sends anything. */
+const BOT_OFFER_SNOOZE_DAYS = 7;
+function botOfferState(){
+  if(!state.botOffers || typeof state.botOffers!=="object" || Array.isArray(state.botOffers)) state.botOffers = {};
+  if(!state.botOffers.snoozed || typeof state.botOffers.snoozed!=="object") state.botOffers.snoozed = {};
+  return state.botOffers;
+}
+function daysSince(d){ return d ? Math.floor((startOfToday() - parseDay(d))/86400000) : Infinity; }
+function finishSourceTasks(automation, recordId, note){
+  state.tasks.forEach(t=>{ if(t.status!=="Done" && t.sourceAutomation===automation && sourceRecordId(t)===recordId) finishTask(t, note); });
+}
+const plural = (n, one, many)=>`${n.toLocaleString()} ${n===1?one:(many||one+"s")}`;
+function toSortTransactions(){ return state.finance.transactions.filter(t=>/\(to sort\)$/.test(t.category||"")); }
+function lastMonthEnd(){ const t = startOfToday(); return todayStr(new Date(t.getFullYear(), t.getMonth(), 0)); }
+const BOT_OFFERS = [
+  {id:"recurring", dept:"finance", find(){
+    const due = state.recurring.filter(r=>r.status==="active" && r.nextDate && parseDay(r.nextDate) <= startOfToday());
+    if(!due.length) return null;
+    const total = round2(due.reduce((s,r)=>s+(Number(r.amount)||0),0));
+    return {text:`${plural(due.length,"recurring customer")} ${due.length===1?"is":"are"} due to be billed (${money(total)} before tax). Create ${due.length===1?"the invoice as a draft":"their invoices as drafts"} for you to check and send?`,
+      yes:"Create the invoices", run(){
+        const made = due.map(r=>{
+          const inv = createInvoice({customer:r.customer, dueDate: todayStr(), status:"Draft",
+            items:[{id:uid(), desc:`${r.frequency.charAt(0).toUpperCase()+r.frequency.slice(1)} service (${r.nextDate})`, qty:1, unit:Number(r.amount)||0, amount:Number(r.amount)||0}]});
+          r.nextDate = addInterval(r.nextDate, r.frequency);
+          finishSourceTasks("recurring_due", r.id, `Invoice ${invoiceNo(inv)} created`);
+          return inv;
+        });
+        return {done:`Created ${plural(made.length,"draft invoice")} (${made.map(invoiceNo).slice(0,5).join(", ")}${made.length>5?", …":""}) and moved each next billing date on.`, open:{tab:"invoices"}};
+      }};
+  }},
+  {id:"late", dept:"finance", find(){
+    if(!(parseFloat(state.business.lateRate) > 0)) return null;
+    const list = state.invoices.filter(inv=>{ const i = lateChargeInfo(inv); return i && i.rate && !i.wait && i.fee>=0.01; });
+    if(!list.length) return null;
+    const total = round2(list.reduce((s,inv)=>s+lateChargeInfo(inv).fee,0));
+    return {text:`${plural(list.length,"overdue invoice")} can take late payment interest at your rate of ${state.business.lateRate}% a month: ${money(total)} in all. Add it?`,
+      yes:"Add the interest", run(){
+        const added = list.map(addLateCharge).filter(Boolean);
+        return {done:`Added late payment interest to ${plural(added.length,"invoice")}, ${money(round2(added.reduce((s,i)=>s+i.amount,0)))} in all.`, open:{tab:"invoices"}};
+      }};
+  }},
+  {id:"reminders", dept:"finance", find(){
+    const list = state.invoices.filter(inv=>invoiceStatusDisplay(inv)==="Overdue" && invoiceBalance(inv)>0.005 && daysSince(inv.lastReminder) >= 14);
+    if(!list.length) return null;
+    const owed = round2(list.reduce((s,inv)=>s+invoiceBalance(inv),0));
+    return {text:`${plural(list.length,"invoice")} ${list.length===1?"is":"are"} overdue with no reminder in two weeks (${money(owed)} owed). Draft the payment reminders for you to send?`,
+      yes:"Draft the reminders", run(){
+        const drafts = list.map(inv=>{ inv.lastReminder = todayStr(); return Object.assign(draftReminder(inv), {to: emailOf(inv.customer), about: `${invoiceNo(inv)} · ${inv.customer}`}); });
+        return {done:`Drafted ${plural(drafts.length,"payment reminder")}. Nothing was sent.`, drafts};
+      }};
+  }},
+  {id:"match", dept:"finance", find(){
+    const open = state.invoices.filter(i=>i.status==="Sent" && invoiceBalance(i)>0.005);
+    const byAmount = new Map();
+    open.forEach(i=>{ const k = Math.round(invoiceBalance(i)*100); byAmount.set(k, (byAmount.get(k)||[]).concat(i)); });
+    const used = new Set(), pairs = [];
+    toSortTransactions().filter(t=>t.type==="income" && !t.invoiceId).forEach(t=>{
+      const cands = (byAmount.get(Math.round(Number(t.amount)*100))||[]).filter(i=>!used.has(i.id) && (!invoiceIssued(i) || invoiceIssued(i) <= t.date));
+      if(cands.length!==1) return;   // only an exact, one-and-only match
+      used.add(cands[0].id); pairs.push({t, inv:cands[0]});
+    });
+    if(!pairs.length) return null;
+    return {text:`${plural(pairs.length,"bank deposit")} ${pairs.length===1?"matches":"match"} an unpaid invoice to the cent (${pairs.slice(0,3).map(p=>`${money(p.t.amount)} on ${p.t.date} → ${invoiceNo(p.inv)} ${p.inv.customer}`).join("; ")}${pairs.length>3?"; …":""}). Record ${pairs.length===1?"it":"them"} as payment${pairs.length===1?"":"s"}?`,
+      yes:"Record the payments", run(){
+        let n = 0;
+        pairs.forEach(({t, inv})=>{
+          const pay = recordInvoicePayment(inv, {amount:Number(t.amount), date:t.date, method:"Bank deposit", note:`Matched from bank line: ${t.notes||""}`.trim()});
+          if(pay && !pay.error){ n++; state.finance.transactions = state.finance.transactions.filter(x=>x.id!==t.id); }
+        });
+        return {done:`Recorded ${plural(n,"payment")} from matching bank deposits; each bank line became the invoice's payment, so nothing is counted twice.`, open:{tab:"invoices"}};
+      }};
+  }},
+  {id:"sort", dept:"finance", find(){
+    const key = (x)=>String(x||"").toLowerCase().replace(/[^a-z ]/g," ").split(/\s+/).filter(w=>w.length>2).slice(0,2).join(" ");
+    const learned = new Map();
+    state.finance.transactions.forEach(t=>{ if(t.notes && t.category && !/\(to sort\)$/.test(t.category)){ learned.set(t.type+"|"+t.notes.toLowerCase(), t.category); const k = key(t.notes); if(k) learned.set(t.type+"|k|"+k, t.category); } });
+    const fix = toSortTransactions().map(t=>({t, cat: learned.get(t.type+"|"+String(t.notes||"").toLowerCase()) || learned.get(t.type+"|k|"+key(t.notes))})).filter(x=>x.cat);
+    if(!fix.length) return null;
+    return {text:`${plural(fix.length,"imported bank line")} still say "to sort", but you've sorted the same payee before. Give ${fix.length===1?"it":"them"} the same categor${fix.length===1?"y":"ies"}?`,
+      yes:"Sort them", run(){
+        fix.forEach(x=>{ x.t.category = x.cat; });
+        return {done:`Sorted ${plural(fix.length,"bank line")} the way you sorted the same payees before.`, open:{tab:"finance"}};
+      }};
+  }},
+  {id:"close", dept:"finance", find(){
+    const end = lastMonthEnd(), a = acctState();
+    if(startOfToday().getDate() < 5 || (a.lockDate && a.lockDate >= end)) return null;
+    const start = end.slice(0,8)+"01";
+    const active = state.invoices.some(i=>i.status!=="Draft" && (invoiceIssued(i)||"")>=start && (invoiceIssued(i)||"")<=end) ||
+                   state.finance.transactions.some(t=>t.date>=start && t.date<=end);
+    if(!active) return null;
+    const label = parseDay(end).toLocaleDateString("en-CA", {month:"long", year:"numeric"});
+    return {text:`${label} is over. Close the books up to ${end}, so nothing dated then changes by accident? You can reopen it on the Accounting page.`,
+      yes:"Close the month", run(){
+        const r = closePeriod(end);
+        if(r.error) return {done:r.error};
+        return {done:`Closed the books up to ${end}.`, open:{tab:"accounting"}};
+      }};
+  }},
+  {id:"reorder", dept:"operations", find(){
+    const list = state.inventory.filter(i=>Number(i.reorderAt)>0 && Number(i.quantity) <= Number(i.reorderAt) && daysSince(i.lastReorderDraft) >= 14);
+    if(!list.length) return null;
+    return {text:`${plural(list.length,"stock item")} ${list.length===1?"is":"are"} at or below the reorder point (${list.slice(0,3).map(i=>i.name).join(", ")}${list.length>3?", …":""}). Draft the order requests to your suppliers?`,
+      yes:"Draft the orders", run(){
+        const drafts = list.map(i=>{ i.lastReorderDraft = todayStr(); const v = vendorFor(i); return Object.assign(draftRestock(i, v), {to: v ? emailOf(v.name) : "", about: i.name + (v?` · ${v.name}`:"")}); });
+        return {done:`Drafted ${plural(drafts.length,"order request")}. Nothing was sent.`, drafts};
+      }};
+  }},
+  {id:"renewals", dept:"operations", find(){
+    const list = state.documents.filter(d=>d.expiry && daysSince(d.expiry) >= -30 && daysSince(d.lastRenewalDraft) >= 14);
+    if(!list.length) return null;
+    return {text:`${plural(list.length,"document")} ${list.length===1?"expires":"expire"} within 30 days or already ${list.length===1?"has":"have"} (${list.slice(0,3).map(d=>d.name).join(", ")}${list.length>3?", …":""}). Draft the renewal requests?`,
+      yes:"Draft the renewals", run(){
+        const drafts = list.map(d=>{ d.lastRenewalDraft = todayStr(); return Object.assign(draftRenewal(d), {to:"", about:d.name}); });
+        return {done:`Drafted ${plural(drafts.length,"renewal request")}. Nothing was sent.`, drafts};
+      }};
+  }},
+  {id:"stalled", dept:"sales", find(){
+    const list = state.pipeline.filter(d=>d.stage!=="Won" && d.stage!=="Lost" && daysSince(d.stageChangedAt) >= 14 && daysSince(d.lastNudge) >= 14 && d.stageChangedAt);
+    if(!list.length) return null;
+    const value = round2(list.reduce((s,d)=>s+(Number(d.value)||0),0));
+    return {text:`${plural(list.length,"deal")} ${list.length===1?"hasn't":"haven't"} moved in two weeks or more (${money(value)} in play). Draft the follow-up notes?`,
+      yes:"Draft the follow-ups", run(){
+        const drafts = list.map(d=>{ d.lastNudge = todayStr(); return Object.assign(draftDealNudge(d), {to: emailOf(d.name), about: `${d.name} · ${d.stage}`}); });
+        return {done:`Drafted ${plural(drafts.length,"follow-up")}. Nothing was sent.`, drafts};
+      }};
+  }},
+  {id:"checkins", dept:"customers", find(){
+    const list = state.customers.filter(c=>c.followUp && parseDay(c.followUp) <= startOfToday());
+    if(!list.length) return null;
+    return {text:`${plural(list.length,"customer")} ${list.length===1?"is":"are"} due a follow-up (${list.slice(0,3).map(c=>c.name).join(", ")}${list.length>3?", …":""}). Draft the check-in messages and set the next follow-up for two weeks out?`,
+      yes:"Draft the check-ins", run(){
+        const next = addDays(14);
+        const drafts = list.map(c=>{ finishSourceTasks("followup_overdue", c.id, "Checked in"); c.followUp = next; return Object.assign(draftCheckIn(c), {to:c.email||"", about:c.name}); });
+        return {done:`Drafted ${plural(drafts.length,"check-in")} and set the next follow-ups for ${next}. Nothing was sent.`, drafts};
+      }};
+  }}
+];
+function currentBotOffers(dept){
+  const snoozed = botOfferState().snoozed, today = todayStr();
+  const out = [];
+  BOT_OFFERS.forEach(o=>{
+    if(dept && o.dept!==dept) return;
+    if(snoozed[o.id] && snoozed[o.id] > today) return;
+    let found = null;
+    try{ found = o.find(); }catch(e){ console.error("bot offer", o.id, e); }
+    if(found) out.push(Object.assign({id:o.id, dept:o.dept}, found));
+  });
+  return out;
+}
+function botOffersHtml(dept){
+  const offers = currentBotOffers(dept);
+  if(!offers.length) return "";
+  return `<section class="bot-offers no-print" id="botOffers${dept?"_"+dept:""}" aria-label="Your bots can do this for you" style="border:1px solid var(--line);border-left:3px solid var(--teal);border-radius:8px;padding:12px 14px;margin:0 0 18px;background:var(--panel);">
+    <h3 style="margin:0 0 8px;font-size:.92rem;">${dept ? `${escapeHtml(botLabel(dept))} can do this for you` : "Your bots can do this for you"}</h3>
+    ${offers.map(o=>`<div class="bot-offer" data-offer="${o.id}" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);">
+      <p style="margin:0;flex:1 1 320px;"><strong>${escapeHtml(botLabel(o.dept))}:</strong> ${escapeHtml(o.text)}</p>
+      <span style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="btn primary small" data-offeryes="${o.id}">Yes: ${escapeHtml(o.yes)}</button>
+        <button type="button" class="btn ghost small" data-offerno="${o.id}">Not now</button>
+      </span>
+    </div>`).join("")}
+  </section>`;
+}
+function acceptBotOffer(id){
+  const def = BOT_OFFERS.find(o=>o.id===id); if(!def) return null;
+  const found = def.find(); if(!found) return null;
+  rememberUndo(`${botLabel(def.dept)}: ${found.yes.toLowerCase()}`);
+  const res = found.run() || {};
+  logAudit(BOT_ROLE[def.dept]||"Bots", `${botLabel(def.dept)} (you said yes): ${res.done||found.yes}`);
+  saveState();
+  return Object.assign({dept:def.dept}, res);
+}
+function snoozeBotOffer(id){
+  const def = BOT_OFFERS.find(o=>o.id===id); if(!def) return;
+  botOfferState().snoozed[id] = addDays(BOT_OFFER_SNOOZE_DAYS);
+  logAudit(BOT_ROLE[def.dept]||"Bots", `${botLabel(def.dept)}: "${id}" offer set aside until ${botOfferState().snoozed[id]}`);
+  saveState();
+}
+// Many drafts at once: each one opens in the owner's email or copies, or all download as one file.
+function showBotDrafts(dept, drafts){
+  closeBotDraft();
+  const shown = drafts.slice(0, 100);
+  const wrap = document.createElement("div");
+  wrap.id = "botDraft"; wrap.setAttribute("role","dialog"); wrap.setAttribute("aria-label", "Drafted messages");
+  wrap.style.cssText = "position:fixed;inset:0;background:rgba(10,12,16,.45);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px;";
+  wrap.innerHTML = `
+    <div style="background:var(--panel);color:var(--ink);border-radius:10px;max-width:640px;width:100%;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.25);max-height:92vh;overflow:auto;">
+      <h3 style="margin:0 0 4px;">${escapeHtml(botLabel(dept))} drafted ${plural(drafts.length,"message")}</h3>
+      <p class="sub" style="margin:0 0 12px;">Nothing has been sent. Open each one in your email to check and send it, or download them all.${drafts.length>shown.length?` The first ${shown.length} are shown here; the file has all ${drafts.length}.`:""}</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <button class="btn primary small" id="bds_download">Download all as a text file</button>
+        <button class="btn ghost small" id="bd_close">Close</button>
+      </div>
+      <div id="bds_list">${shown.map((d,i)=>`<details style="border-top:1px solid var(--line);padding:8px 0;">
+        <summary style="cursor:pointer;">${escapeHtml(d.about||d.subject)}${d.to?` <span class="sub">· ${escapeHtml(d.to)}</span>`:""}</summary>
+        <p style="margin:8px 0 4px;"><strong>${escapeHtml(d.subject)}</strong></p>
+        <pre style="white-space:pre-wrap;font-family:inherit;margin:0 0 8px;">${escapeHtml(d.body)}</pre>
+        <button class="btn ghost small" data-bdsemail="${i}">Open in my email</button>
+        <button class="btn ghost small" data-bdscopy="${i}">Copy</button>
+      </details>`).join("")}</div>
+      <div id="bd_msg" style="margin-top:10px;font-size:.85rem;color:var(--teal,#1F6E5C);"></div>
+    </div>`;
+  document.body.appendChild(wrap);
+  const msg = (t)=>{ document.getElementById("bd_msg").textContent = t; };
+  wrap.querySelectorAll("[data-bdsemail]").forEach(b=>b.onclick = ()=>{
+    const d = shown[+b.dataset.bdsemail];
+    const a = document.createElement("a"); a.href = "mailto:"+encodeURIComponent(d.to||"")+"?subject="+encodeURIComponent(d.subject)+"&body="+encodeURIComponent(d.body); a.rel = "noopener";
+    document.body.appendChild(a); a.click(); a.remove(); msg("Opened in your email app. Send it from there.");
+  });
+  wrap.querySelectorAll("[data-bdscopy]").forEach(b=>b.onclick = async ()=>{
+    const d = shown[+b.dataset.bdscopy];
+    try{ await navigator.clipboard.writeText(`Subject: ${d.subject}\n\n${d.body}`); msg("Copied."); }catch(e){ msg("Couldn't copy here; select the text and copy it."); }
+  });
+  document.getElementById("bds_download").onclick = ()=>{
+    downloadText(`foreman-${dept}-drafts-${todayStr()}.txt`, drafts.map(d=>`To: ${d.to||""}\nSubject: ${d.subject}\n\n${d.body}`).join("\n\n----------------------------------------\n\n"));
+    msg("Downloaded.");
+  };
+  document.getElementById("bd_close").onclick = ()=>{ closeBotDraft(); render(); };
+}
+function wireBotOffers(){
+  document.addEventListener("click", e=>{
+    const yes = e.target.closest && e.target.closest("[data-offeryes]");
+    const no = e.target.closest && e.target.closest("[data-offerno]");
+    if(!yes && !no) return;
+    e.preventDefault();
+    if(no){ snoozeBotOffer(no.dataset.offerno); render(); flashSaved("Okay, not now. It'll ask again in a week if it still applies."); return; }
+    const res = acceptBotOffer(yes.dataset.offeryes);
+    render();
+    if(!res) return;
+    if(res.drafts && res.drafts.length) showBotDrafts(res.dept, res.drafts);
+    else showBotToast(`${botLabel(res.dept)}: ${res.done}`, res.open);
+  });
+}
+
 // ---- "Give a bot a job": plain-English requests, previewed, then done
 function parseBotRequest(raw){
   let text = String(raw||"").trim().replace(/[.!]+$/,"");
@@ -6499,6 +6846,8 @@ function renderBackendSync(panel){
       <div style="font-weight:700;font-size:.85rem;margin-bottom:4px;">Automatic backup — on by default</div>
       <p class="sub" style="margin:0;">Once a day, the first save downloads a real backup file to your device on its own — the same format as the button below. This protects against clearing browser data, not just forgetting to click Export.</p>
       <p class="sub" style="margin:8px 0 0;">${lastAuto ? "Last automatic backup: " + lastAuto : "No automatic backup yet — it fires on your first save once there's real data to protect."}</p>
+      <p class="sub" id="dataSize" style="margin:8px 0 0;">${(()=>{ const mb = JSON.stringify(state).length/1e6; const big = typeof window.foremanUsesBigStore==="function" && window.foremanUsesBigStore(CORE_KEY);
+        return `Your data: ${mb<0.1?"under 0.1":mb.toFixed(1)} MB${big ? ", kept in this browser's large storage because it outgrew the usual 5 MB space." : mb>3.5 ? ". When it passes about 5 MB, Foreman moves it to this browser's larger storage on its own." : "."}`; })()}</p>
     </div>
 
     <h3 style="font-size:.9rem;margin-bottom:10px;">App Lock (optional)</h3>
@@ -7518,6 +7867,7 @@ function render(){
   wireSearch();
   wireUndoKeys();
   watchControlNames();
+  wireBotOffers();
   await loadAll();
   ensureAutomationDefaults();
   ensureAutomation();
