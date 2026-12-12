@@ -22,7 +22,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --ink:#12161C; --ink-soft:#1E2530;
+    --ink:#12161C; --ink-soft:#1E2530; --chip-bg:#EDEBE4;
     --canvas:#EEF1F0; --panel:#FFFFFF;
     --teal:#1F6E5C; --teal-dim:#D9EAE5;
     --amber:#AD7A2E; --amber-dim:#F1E4CC; --amber-ink:#80591F; --amber-btn:#8F6524;
@@ -32,7 +32,40 @@
     --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     --side-bg:#12161C; --side-hover:#1B222C; --side-active:#232C38;
     --side-text:#AEB7C0; --side-text-dim:#8A939D;
+    --card-bg:#F5F6F6; --field-bg:#FFFFFF;
+    --ok-ink:#163F35; --warn-ink:#4A3316; --crit-ink:#4A180F;
+    color-scheme:light;
   }
+  /* Colour themes: the accent used for positive numbers, focus rings and
+     highlights, and the main button colour. Each pair keeps 4.5:1 contrast. */
+  :root[data-accent="harbour"]{ --teal:#1D5F8A; --teal-dim:#DCE9F3; --ok-ink:#123A55; --amber-btn:#1D5F8A; }
+  :root[data-accent="forest"]{ --teal:#2E6B33; --teal-dim:#DFEDDF; --ok-ink:#1A3F1E; --amber-btn:#2E6B33; }
+  :root[data-accent="plum"]{ --teal:#6B3A7A; --teal-dim:#EEE1F2; --ok-ink:#3F2148; --amber-btn:#6B3A7A; }
+  :root[data-accent="brick"]{ --teal:#9A3B26; --teal-dim:#F4E0DA; --ok-ink:#56200F; --amber-btn:#9A3B26; }
+  :root[data-accent="graphite"]{ --teal:#3E4C59; --teal-dim:#E2E7EC; --ok-ink:#222B33; --amber-btn:#3E4C59; }
+  /* Dark mode: same layout, darker surfaces, lighter text. */
+  :root[data-theme="dark"]{
+    color-scheme:dark;
+    --ink:#E7EBEF; --canvas:#0E1216; --panel:#171C22; --card-bg:#1D232B; --field-bg:#11161B;
+    --line:#2E3742; --text-dim:#A3AEB9; --ink-soft:#D5DADF; --chip-bg:#2E3742;
+    --teal:#5FC2A6; --teal-dim:#16352E; --ok-ink:#C4EADF;
+    --amber:#D3A35A; --amber-dim:#3A2E1A; --amber-ink:#E8C27F; --warn-ink:#F2DCB4;
+    --error:#F08A75; --error-dim:#3E1F1A; --crit-ink:#F8CEC5;
+    --side-bg:#0A0D11; --side-hover:#151A21; --side-active:#1F2630;
+  }
+  :root[data-theme="dark"][data-accent="harbour"]{ --teal:#6FB2E0; --teal-dim:#142C3D; --ok-ink:#CFE5F5; }
+  :root[data-theme="dark"][data-accent="forest"]{ --teal:#7CC783; --teal-dim:#17301A; --ok-ink:#D3EDD5; }
+  :root[data-theme="dark"][data-accent="plum"]{ --teal:#C79AD6; --teal-dim:#2E1D35; --ok-ink:#EBDAF1; }
+  :root[data-theme="dark"][data-accent="brick"]{ --teal:#EE9A86; --teal-dim:#3A1D16; --ok-ink:#F8D7CF; }
+  :root[data-theme="dark"][data-accent="graphite"]{ --teal:#A9B8C6; --teal-dim:#232B33; --ok-ink:#E1E7ED; }
+  :root[data-theme="dark"] .invoice-sheet, :root[data-theme="dark"] .invoice-sheet *{--ink:#12161C;}
+  :root[data-theme="dark"] .invoice-sheet{background:#fff;color:#12161C;--text-dim:#5B6670;--line:#D7DCDD;--card-bg:#F5F6F6;--field-bg:#fff;}
+  :root[data-theme="dark"] .invoice-sheet input, :root[data-theme="dark"] .invoice-sheet select, :root[data-theme="dark"] .invoice-sheet textarea{color:#12161C;}
+  :root[data-theme="dark"] [style*="background:#fff"]{background:var(--panel) !important;}
+  :root[data-theme="dark"] [style*="#FAFAF8"], :root[data-theme="dark"] [style*="#F7F5F1"]{background:var(--card-bg) !important;}
+  :root[data-theme="dark"] .warn-box[style*="color:#163F35"]{color:var(--ok-ink) !important;}
+  :root[data-theme="dark"] .warn-box[style*="color:#4A3B0A"]{color:var(--warn-ink) !important;background:var(--amber-dim) !important;}
+  :root[data-theme="dark"] .warn-box[style*="color:#5C1F14"]{color:var(--crit-ink) !important;}
   *{box-sizing:border-box;}
   body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;}
   #lockOverlay{position:fixed;inset:0;background:var(--side-bg);display:none;align-items:center;justify-content:center;z-index:9999;padding:20px;}
@@ -72,34 +105,35 @@
   .cols-2{grid-template-columns:1fr 1fr;}
   .cols-3{grid-template-columns:repeat(3,1fr);}
   .cols-4{grid-template-columns:repeat(4,1fr);}
-  @media (max-width:760px){.cols-2,.cols-3,.cols-4{grid-template-columns:1fr;}}
-  .card{border:1px solid var(--line);border-radius:8px;padding:16px;background:#F5F6F6;}
+  @media (max-width:760px){.cols-2,.cols-3{grid-template-columns:1fr;} .cols-4{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}}
+  @media (max-width:360px){.cols-4{grid-template-columns:1fr;}}
+  .card{border:1px solid var(--line);border-radius:8px;padding:16px;background:var(--card-bg);}
   .card .k{font-size:.74rem;color:var(--text-dim);font-weight:600;margin-bottom:4px;}
   .card .v{font-size:1.5rem;font-family:var(--serif);font-weight:700;}
   .card .v.pos{color:var(--teal);}
   .card .v.neg{color:var(--error);}
   .health-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;}
-  .pill{display:flex;align-items:center;gap:6px;font-size:.8rem;padding:6px 12px;border-radius:20px;background:var(--teal-dim);color:#163F35;font-weight:600;}
-  .pill.warn{background:var(--amber-dim);color:#4A3316;}
-  .pill.crit{background:var(--error-dim);color:#4A180F;}
+  .pill{display:flex;align-items:center;gap:6px;font-size:.8rem;padding:6px 12px;border-radius:20px;background:var(--teal-dim);color:var(--ok-ink);font-weight:600;}
+  .pill.warn{background:var(--amber-dim);color:var(--warn-ink);}
+  .pill.crit{background:var(--error-dim);color:var(--crit-ink);}
   .dot{width:7px;height:7px;border-radius:50%;background:currentColor;}
   .insight{background:var(--teal-dim);border-left:3px solid var(--teal);border-radius:6px;padding:16px 18px;margin-bottom:20px;}
   .insight h3{margin:0 0 8px;font-size:.82rem;color:var(--teal);font-weight:700;}
-  .insight p{margin:0;font-size:.9rem;line-height:1.55;color:#163F35;}
+  .insight p{margin:0;font-size:.9rem;line-height:1.55;color:var(--ok-ink);}
   table{width:100%;border-collapse:collapse;font-size:.85rem;}
   th{text-align:left;font-size:.72rem;color:var(--text-dim);font-weight:700;padding:8px 10px;border-bottom:1px solid var(--line);}
   td{padding:9px 10px;border-bottom:1px solid var(--line);}
   tr:last-child td{border-bottom:none;}
   .status-tag{font-size:.72rem;padding:3px 9px;border-radius:12px;font-weight:600;display:inline-block;}
-  .status-tag.income{background:var(--teal-dim);color:#163F35;}
-  .status-tag.expense{background:var(--error-dim);color:#4A180F;}
-  .status-tag.lead{background:var(--amber-dim);color:#4A3316;}
-  .status-tag.customer{background:var(--teal-dim);color:#163F35;}
-  .status-tag.inactive{background:#EDEBE4;color:var(--text-dim);}
-  form.inline-form{display:grid;gap:10px;margin-bottom:18px;padding:16px;border:1px dashed var(--line);border-radius:8px;background:#F5F6F6;}
+  .status-tag.income{background:var(--teal-dim);color:var(--ok-ink);}
+  .status-tag.expense{background:var(--error-dim);color:var(--crit-ink);}
+  .status-tag.lead{background:var(--amber-dim);color:var(--warn-ink);}
+  .status-tag.customer{background:var(--teal-dim);color:var(--ok-ink);}
+  .status-tag.inactive{background:var(--chip-bg);color:var(--text-dim);}
+  form.inline-form{display:grid;gap:10px;margin-bottom:18px;padding:16px;border:1px dashed var(--line);border-radius:8px;background:var(--card-bg);}
   form.inline-form .row{display:grid;gap:10px;}
   .field label{display:block;font-size:.76rem;font-weight:600;margin-bottom:4px;}
-  input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;font-size:.85rem;font-family:var(--sans);background:#fff;}
+  input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;font-size:.85rem;font-family:var(--sans);background:var(--field-bg);color:var(--ink);}
   /* Status/stage selects inside narrow table cells or cards can otherwise
      collapse to a sliver (width:100% of an unconstrained auto-layout column
      resolves tiny) and clip their own selected text, e.g. "active" -> "ac". */
@@ -107,7 +141,7 @@
   textarea{resize:vertical;min-height:60px;}
   .btn{all:unset;cursor:pointer;padding:9px 16px;border-radius:6px;font-size:.82rem;font-weight:600;}
   .btn.primary{background:var(--amber-btn);color:#fff;}
-  .btn.primary:hover{background:#73501B;}
+  .btn.primary:hover{filter:brightness(.86);}
   .btn.ghost{color:var(--text-dim);}
   .btn.ghost:hover{color:var(--ink);}
   .btn.danger{color:var(--error);}
@@ -118,9 +152,9 @@
   .empty{padding:28px;text-align:center;color:var(--text-dim);font-size:.88rem;border:1px dashed var(--line);border-radius:8px;}
   .board{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;overflow-x:auto;}
   @media (max-width:900px){.board{grid-template-columns:1fr;}}
-  .stage-col{background:#F5F6F6;border:1px solid var(--line);border-radius:8px;padding:10px;min-height:80px;}
+  .stage-col{background:var(--card-bg);border:1px solid var(--line);border-radius:8px;padding:10px;min-height:80px;}
   .stage-col h4{margin:0 0 8px;font-size:.72rem;text-transform:uppercase;letter-spacing:.03em;color:var(--text-dim);}
-  .deal-card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:9px 10px;margin-bottom:8px;font-size:.8rem;}
+  .deal-card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:9px 10px;margin-bottom:8px;font-size:.8rem;}
   .deal-card .amt{font-weight:700;color:var(--teal);font-size:.82rem;}
   .deal-card select{margin-top:6px;font-size:.72rem;padding:4px 6px;}
   .save-flash{font-size:.76rem;color:#5BBFA2;opacity:0;transition:opacity .25s ease;}
@@ -131,9 +165,9 @@
   .badge{font-size:.68rem;padding:2px 8px;border-radius:10px;background:var(--line);color:var(--ink-soft);font-weight:600;}
   .ai-loading{font-size:.8rem;color:var(--text-dim);font-style:italic;}
   .doc-flag{font-size:.7rem;padding:2px 8px;border-radius:10px;font-weight:700;}
-  .doc-flag.expiring{background:var(--amber-dim);color:#4A3316;}
-  .doc-flag.expired{background:var(--error-dim);color:#4A180F;}
-  .doc-flag.ok{background:var(--teal-dim);color:#163F35;}
+  .doc-flag.expiring{background:var(--amber-dim);color:var(--warn-ink);}
+  .doc-flag.expired{background:var(--error-dim);color:var(--crit-ink);}
+  .doc-flag.ok{background:var(--teal-dim);color:var(--ok-ink);}
   .role-card{border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:10px;}
   .role-card h4{margin:0 0 4px;font-size:.86rem;}
   .role-card p{margin:0;font-size:.8rem;color:var(--text-dim);line-height:1.5;}
@@ -150,9 +184,49 @@
   .log-row:last-child{border-bottom:none;}
   .log-row .ts{color:var(--text-dim);white-space:nowrap;font-size:.72rem;min-width:118px;}
   .log-row .area{font-weight:700;min-width:80px;}
-  .warn-box{background:var(--amber-dim);border:1px solid var(--amber);border-radius:6px;padding:12px 14px;font-size:.82rem;line-height:1.5;color:#4A3316;margin-bottom:18px;}
+  .warn-box{background:var(--amber-dim);border:1px solid var(--amber);border-radius:6px;padding:12px 14px;font-size:.82rem;line-height:1.5;color:var(--warn-ink);margin-bottom:18px;}
+  .chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px;}
+  .chart-grid > *{min-width:0 !important;max-width:100%;}
+  .chart-card.card-link{flex-direction:column;gap:6px;text-align:left;} /* the button's reset would otherwise lay it out in a row */
+  .chart-card{display:flex !important;flex-direction:column;gap:6px;min-width:0;text-align:left;}
+  .chart-card svg{width:100%;height:auto;display:block;overflow:visible;}
+  .chart-card .cg{stroke:var(--line);stroke-width:1;}
+  .chart-card .cz{stroke:var(--text-dim);stroke-width:1;}
+  .chart-card .cl{fill:var(--text-dim);font-size:10px;font-family:var(--sans);}
+  .chart-card .cv{fill:var(--ink);font-size:11px;font-weight:600;font-family:var(--sans);}
+  .chart-card .cb-in{fill:var(--teal);} .chart-card .cb-out{fill:var(--amber);} .chart-card .cb-neg{fill:var(--error);}
+  .chart-card .ctrack{fill:var(--line);opacity:.5;}
+  .chart-card .cline{fill:none;stroke:var(--ink);stroke-width:1.6;}
+  .chart-card .cdot{fill:var(--ink);}
+  .chart-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.72rem;color:var(--text-dim);align-items:center;}
+  .chart-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px;}
+  .chart-legend .lg-in{background:var(--teal);} .chart-legend .lg-out{background:var(--amber);} .chart-legend .lg-line{height:2px;background:var(--ink);}
+  .chart-numbers{font-size:.74rem;color:var(--text-dim);}
+  .chart-numbers summary{cursor:pointer;}
+  .chart-numbers table{margin-top:6px;font-size:.74rem;}
+  .doc-branded{border-top:6px solid var(--doc-bar,var(--ink)) !important;}
+  .doc-branded .doc-logo{display:block;max-height:64px;max-width:220px;object-fit:contain;margin-bottom:8px;}
+  .doc-branded .doc-title{color:var(--doc-accent,var(--ink));font-size:1.3rem !important;}
+  .doc-branded .doc-bizname{color:var(--ink);}
+  .doc-branded table thead th{background:var(--doc-soft,transparent);color:var(--ink);border-bottom:2px solid var(--doc-bar,var(--line));}
+  .doc-branded tfoot tr:first-child td{border-top:2px solid var(--doc-bar,var(--line));}
+  .undo-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:80;display:flex;align-items:center;gap:12px;background:#1F2A30;color:#fff;border-radius:8px;padding:10px 12px 10px 16px;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:.85rem;max-width:calc(100vw - 24px);}
+  .undo-bar[hidden]{display:none;}
+  .undo-bar .btn{background:#fff;color:#1F2A30;border-color:#fff;min-height:36px;}
+  @media (max-width:760px){ .undo-bar{bottom:calc(72px + env(safe-area-inset-bottom));} }
+  .needs-you{border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:8px;padding:12px 14px;margin:0 0 20px;background:var(--panel);}
+  .needs-you h3{font-size:.85rem;margin:0 0 6px;display:flex;align-items:center;gap:8px;}
+  .needs-you .count{background:var(--amber-dim);color:var(--amber-ink);border-radius:10px;padding:0 7px;font-size:.72rem;}
+  .needs-you ul{list-style:none;margin:0;padding:0;}
+  .needs-you li button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;width:100%;padding:8px 4px;border-top:1px solid var(--line);min-height:40px;}
+  .needs-you li:first-child button{border-top:0;}
+  .needs-you li button:hover .nt,.needs-you li button:focus-visible .nt{text-decoration:underline;}
+  .needs-you li button:focus-visible{outline:2px solid var(--teal);outline-offset:1px;}
+  .needs-you .nt{font-weight:600;font-size:.86rem;}
+  .needs-you .ns{color:var(--text-dim);font-size:.8rem;}
+  .needs-you .more{margin:6px 0 0;font-size:.78rem;color:var(--text-dim);}
   .card-link{all:unset;box-sizing:border-box;cursor:pointer;display:block;}
-  .card-link.card{background:#F5F6F6;border:1px solid var(--line);border-radius:8px;padding:16px;}
+  .card-link.card{background:var(--card-bg);border:1px solid var(--line);border-radius:8px;padding:16px;}
   .card-link:hover{border-color:var(--teal);}
   .card-link:focus-visible{outline:2px solid var(--teal);outline-offset:2px;}
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
@@ -192,6 +266,21 @@
     .mainarea [style*="grid-template-columns"]:not(.keep-cols){grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
     table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;}
     input,select,textarea{font-size:16px !important;} /* stops iPhone zooming into fields */
+    /* Phone polish: roomier tap targets, tighter panels, cards two across */
+    .mainarea{padding-left:10px !important;padding-right:10px !important;}
+    .panel{padding:16px 14px;border-radius:12px;}
+    h2.title{font-size:1.3rem;}
+    .btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;box-sizing:border-box;}
+    .btn.small{min-height:38px;padding:7px 12px;font-size:.8rem;}
+    .card .v{font-size:1.2rem;}
+    .card .k{font-size:.72rem;}
+    .toprow > div:last-child{display:flex;flex-wrap:wrap;gap:6px;}
+    .invoice-sheet{padding:14px !important;}
+    .invoice-letterhead{flex-direction:column;}
+    .invoice-letterhead > div:last-child{text-align:left !important;}
+    .health-row{gap:6px;}
+    .needs-you{margin-left:-2px;margin-right:-2px;}
+    .chart-grid{grid-template-columns:minmax(0,1fr);}
   }
   @media screen and (max-width:480px){
     .mainarea [style*="grid-template-columns"]:not(.keep-cols){grid-template-columns:minmax(0,1fr) !important;}
@@ -205,8 +294,44 @@
   .sheet .sheet-grid button[aria-current="page"]{border-color:var(--teal);background:var(--teal-dim);}
   .sheet .sheet-grid button:focus-visible{outline:2px solid var(--teal);}
   .sheet .sheet-close{all:unset;cursor:pointer;float:right;min-width:44px;min-height:44px;text-align:center;font-size:1.4rem;line-height:44px;color:var(--text-dim);}
+  /* ===== Search everything ===== */
+  .search-btn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;margin:14px 8px 6px;padding:8px 10px;border:1px solid rgba(255,255,255,.14);border-radius:8px;color:var(--side-text);font-size:.82rem;}
+  .search-btn:hover{border-color:rgba(255,255,255,.3);color:#fff;}
+  .search-btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+  .search-btn-kbd{margin-left:auto;font:inherit;font-size:.68rem;opacity:.7;border:1px solid rgba(255,255,255,.2);border-radius:4px;padding:1px 5px;}
+  .search-list{display:flex;flex-direction:column;gap:4px;}
+  .search-list button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--canvas);}
+  .search-list button:hover,.search-list button:focus-visible{border-color:var(--teal);background:var(--teal-dim);outline:none;}
+  .search-title{font-weight:600;font-size:.88rem;color:var(--ink);}
+  .search-sub{font-size:.76rem;color:var(--text-dim);}
+  .link-btn{background:none;border:0;padding:2px 0;margin:0;font:inherit;font-weight:600;color:var(--ink);text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;min-height:24px;}
+  .link-btn:hover{text-decoration-color:currentColor;}
+  .link-btn:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:3px;}
+  .cust-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 8px;}
+  .cust-tools input[type=search]{flex:1 1 220px;min-width:0;}
+  .cust-tools select{flex:0 1 auto;}
+  .cp-follow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;}
+  .cp-follow-btns{display:flex;flex-wrap:wrap;gap:6px;}
+  .cp-h{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-dim);margin:18px 0 6px;}
+  .cp-edit{margin-top:18px;border-top:1px solid var(--line);padding-top:12px;}
+  .cp-edit summary{cursor:pointer;font-weight:600;min-height:28px;}
+  .cp-check{display:flex;gap:8px;align-items:flex-start;font-size:.84rem;margin:4px 0 12px;}
+  .kbd-list{width:100%;border-collapse:collapse;}
+  .kbd-list td{padding:8px 4px;border-bottom:1px solid var(--line);font-size:.88rem;vertical-align:top;}
+  .kbd-list td:first-child{white-space:nowrap;width:1%;padding-right:14px;}
+  .kbd-list kbd, .sub kbd{display:inline-block;min-width:1.4em;padding:1px 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;background:var(--chip-bg);color:var(--ink);font:600 .78rem/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-align:center;}
+  @media screen and (min-width:821px){
+    .sheet.sheet-search{top:10vh;bottom:auto;left:50%;right:auto;transform:translateX(-50%);width:min(640px,92vw);max-height:76vh;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);}
+  }
+  @media screen and (max-width:820px){
+    .search-btn{margin:0 0 0 auto;padding:8px;border:none;font-size:1.2rem;min-width:44px;min-height:44px;justify-content:center;}
+    .search-btn-label,.search-btn-kbd{display:none;}
+  }
   @media print{
-    body{background:#fff;}
+    @page{margin:14mm 12mm;}
+    body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .doc-branded{border-top-width:8px !important;}
+    .invoice-sheet table{page-break-inside:auto;} .invoice-sheet tr{page-break-inside:avoid;}
     .no-print, nav.tabs, .sidebar, .mobile-nav, .fab, .sheet-backdrop{display:none !important;}
     .appshell{display:block;}
     .mainarea{padding:0;}
@@ -286,6 +411,7 @@ Once something is connected, you can act on it for real — check a real balance
       <p id="bizSub">Set up your business to get started</p>
       <span class="save-flash" id="saveFlash">Saved</span>
     </div>
+    <button type="button" class="search-btn" id="searchBtn" aria-haspopup="dialog" aria-label="Search everything (Ctrl+K)"><span aria-hidden="true">⌕</span><span class="search-btn-label">Search</span><kbd class="search-btn-kbd">Ctrl K</kbd></button>
     <nav class="tabs" id="tabs"></nav>
   </aside>
   <main class="mainarea">
@@ -313,7 +439,8 @@ const CORE_KEY = "business-os-core-v1";
 function defaultState(){
   return {
     business:{name:"",industry:"",location:"",phone:"",email:"",website:"",hours:"",employees:"",established:"",goalRevenue:"",goalProfit:"",goalCustomers:"",taxNumber:"",defaultTax:"",invoiceTerms:""},
-    brand:{tagline:"",mission:"",values:"",voice:"",audience:""},
+    brand:{tagline:"",mission:"",values:"",voice:"",audience:"",logo:"",color:""},
+    appearance:{theme:"light",accent:"foreman"},
     finance:{transactions:[]},
     customers:[],
     pipeline:[],
@@ -321,6 +448,7 @@ function defaultState(){
     content:[],
     documents:[],
     invoices:[],
+    estimates:[],
     catalog:[],
     vendors:[],
     inventory:[],
@@ -344,7 +472,8 @@ function defaultState(){
     automation:{enabled:false, workerUrl:"", secret:"", lastSyncAt:"", lastResultsAt:""},
     automationQueue:{},
     automationSeen:[],
-    invoiceCounter:1000
+    invoiceCounter:1000,
+    estimateCounter:1000
   };
 }
 function logAudit(action, detail){
@@ -366,8 +495,9 @@ function normalizeState(){
   const d = defaultState();
   state.business = Object.assign({}, d.business, state.business||{});
   state.brand = Object.assign({}, d.brand, state.brand||{});
+  state.appearance = Object.assign({}, d.appearance, state.appearance||{});
   if(!state.finance || !Array.isArray(state.finance.transactions)) state.finance = {transactions:[]};
-  ["customers","pipeline","tasks","content","documents","invoices","catalog","vendors","inventory","recurring","employees","payRuns","locations","taxChecklist","auditLog","supervisorLog","automationSeen"].forEach(k=>{
+  ["customers","pipeline","tasks","content","documents","invoices","estimates","catalog","vendors","inventory","recurring","employees","payRuns","locations","taxChecklist","auditLog","supervisorLog","automationSeen"].forEach(k=>{
     if(!Array.isArray(state[k])) state[k] = [];
   });
   if(!state.onboarding || typeof state.onboarding!=="object") state.onboarding = {dismissed:false};
@@ -379,6 +509,7 @@ function normalizeState(){
     if(!state[k] || typeof state[k] !== "object" || Array.isArray(state[k])) state[k] = {};
   });
   state.invoices.forEach(inv=>{ if(!Array.isArray(inv.items)) inv.items = []; });
+  state.estimates.forEach(e=>{ if(!Array.isArray(e.items)) e.items = []; if(!Array.isArray(e.taxes)) e.taxes = []; });
   ensureInvoiceNumbers();
   linkLegacyInvoicePayments();
 }
@@ -422,7 +553,7 @@ function looksLikeForemanData(wrapper, incoming){
 }
 function hasMeaningfulData(){
   return !!(state.business.name || state.customers.length || state.invoices.length ||
-    state.pipeline.length || state.finance.transactions.length || state.tasks.length ||
+    state.pipeline.length || state.finance.transactions.length || state.tasks.length || (state.estimates||[]).length ||
     state.documents.length || state.inventory.length);
 }
 function maybeAutoBackup(){
@@ -590,6 +721,7 @@ const TABS = [
   {id:"setup", label:"Business Setup"},
   {id:"finance", label:"Finance"},
   {id:"invoices", label:"Invoices"},
+  {id:"estimates", label:"Estimates"},
   {id:"recurring", label:"Recurring Revenue"},
   {id:"payroll", label:"Employees & Payroll"},
   {id:"crm", label:"Customers"},
@@ -613,7 +745,7 @@ const TABS = [
 ];
 const NAV_GROUPS = [
   {label:"Overview", tabs:["dashboard","setup"]},
-  {label:"Run the business", tabs:["finance","invoices","recurring","payroll","crm","pipeline","catalog","tasks","marketing","vendors","inventory","locations","vehicle","documents"]},
+  {label:"Run the business", tabs:["finance","invoices","estimates","recurring","payroll","crm","pipeline","catalog","tasks","marketing","vendors","inventory","locations","vehicle","documents"]},
   {label:"Intelligence", tabs:["bots","supervisor","automations"]},
   {label:"Connect", tabs:["connectors"]},
   {label:"Records", tabs:["reports","taxprep","audit","backend"]}
@@ -684,6 +816,7 @@ function openSheet(html, opener){
 function closeSheet(){
   document.getElementById("sheetBackdrop").classList.remove("open");
   document.getElementById("sheet").innerHTML = "";
+  document.getElementById("sheet").classList.remove("sheet-search");
   if(sheetReturnFocus && document.contains(sheetReturnFocus)) sheetReturnFocus.focus();
 }
 function openMenuSheet(opener){
@@ -703,6 +836,108 @@ function quickAdd(id){
   const f = document.getElementById(q.focus);
   if(f){ f.focus(); if(f.scrollIntoView) f.scrollIntoView({block:"center"}); }
 }
+/* ===== Search everything =====
+   With 25 sections, finding "that invoice for the yacht club" shouldn't mean
+   remembering where it lives. Ctrl+K (⌘K on a Mac), the / key, or the Search
+   button looks across customers, invoices, estimates, deals, tasks, money in
+   and out, vendors, catalog, stock and documents, plus the section names, and
+   jumps straight to what you pick. Runs on this device; nothing leaves it. */
+function searchEverything(q){
+  const words = String(q||"").toLowerCase().split(/\s+/).filter(Boolean);
+  if(!words.length) return [];
+  const hit = (...parts)=>{ const hay = parts.filter(x=>x!=null && x!=="").join(" ").toLowerCase(); return words.every(w=>hay.includes(w)); };
+  const groups = [];
+  const add = (label, items)=>{ if(items.length) groups.push({label, items: items.slice(0,6), more: Math.max(0, items.length-6)}); };
+  add("Sections", TABS.filter(t=>hit(t.label, t.id)).map(t=>({title:t.label, sub:"Go to section", go:()=>goTab(t.id)})));
+  add("Customers", state.customers.filter(c=>hit(c.name, c.company, c.email, c.phone, c.notes, c.status)).map(c=>{ const o = customerOwes(c);
+    return {title:c.name, sub:[c.company, c.email, o>0?`owes ${money(o)}`:""].filter(Boolean).join(" · ") || c.status, go:()=>openCustomerPage(c.id)}; }));
+  add("Invoices", state.invoices.filter(i=>hit(invoiceNo(i), i.number, i.customer, invoiceStatusDisplay(i), (i.items||[]).map(x=>x.desc).join(" "))).sort((a,b)=>(Number(b.number)||0)-(Number(a.number)||0)).map(i=>({
+    title:`Invoice ${invoiceNo(i)} — ${i.customer}`, sub:`${money(invoiceTotal(i))} · ${invoiceStatusDisplay(i)}${i.dueDate?` · due ${i.dueDate}`:""}`, go:()=>{ activeInvoiceId = i.id; editingItemId = null; goTab("invoices"); }})));
+  add("Estimates", state.estimates.filter(e=>hit(estimateNo(e), e.number, e.customer, estimateStatusDisplay(e), (e.items||[]).map(x=>x.desc).join(" "), e.notes)).sort((a,b)=>(Number(b.number)||0)-(Number(a.number)||0)).map(e=>({
+    title:`Estimate ${estimateNo(e)} — ${e.customer}`, sub:`${money(invoiceTotal(e))} · ${estimateStatusDisplay(e)}`, go:()=>{ activeEstimateId = e.id; editingEstItemId = null; goTab("estimates"); }})));
+  add("Deals", state.pipeline.filter(d=>hit(d.name, d.stage)).map(d=>({title:d.name, sub:`${d.stage} · ${money(d.value)}`, go:()=>goTab("pipeline")})));
+  add("Tasks", state.tasks.filter(t=>hit(t.title, t.notes, t.status, t.priority)).map(t=>({title:t.title, sub:[t.status, t.due?`due ${t.due}`:""].filter(Boolean).join(" · "), go:()=>goTab("tasks")})));
+  add("Money in and out", [...state.finance.transactions].sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))).filter(t=>hit(t.category, t.notes, t.type==="income"?"income money in":"expense money out", Number(t.amount||0).toFixed(2), t.date)).map(t=>({
+    title:`${t.type==="income"?"Income":"Expense"}: ${t.category||"Uncategorized"} — ${money(t.amount)}`, sub:[t.date, t.notes].filter(Boolean).join(" · "), go:()=>goTab("finance")})));
+  add("Vendors", state.vendors.filter(v=>hit(v.name, v.supplies, v.contact, v.reach, v.notes)).map(v=>({title:v.name, sub:[v.supplies, v.contact].filter(Boolean).join(" · "), go:()=>goTab("vendors")})));
+  add("Catalog", state.catalog.filter(c=>hit(c.name, c.description)).map(c=>({title:c.name, sub:money(c.price), go:()=>goTab("catalog")})));
+  add("Inventory & equipment", state.inventory.filter(i=>hit(i.name, i.type, i.location)).map(i=>({title:i.name, sub:`${i.quantity} on hand`, go:()=>goTab("inventory")})));
+  add("Documents", state.documents.filter(d=>hit(d.name, d.category, d.notes)).map(d=>({title:d.name, sub:[d.category, d.expiry?`expires ${d.expiry}`:""].filter(Boolean).join(" · "), go:()=>goTab("documents")})));
+  return groups;
+}
+function openShortcuts(opener){
+  const mod = /Mac|iPhone|iPad/.test(navigator.platform||"") ? "⌘" : "Ctrl";
+  const k = (...keys)=>keys.map(x=>`<kbd>${x}</kbd>`).join(" ");
+  const rows = [
+    [`${k(mod,"K")} or ${k("/")}`, "Search everything: customers, invoices, estimates, tasks and more"],
+    [`${k("↑")} ${k("↓")} then ${k("Enter")}`, "Move through search results and open one"],
+    [k(mod,"Z"), "Undo your last change (while you're not typing in a box)"],
+    [k("Esc"), "Close a pop-up like this one"],
+    [k("?"), "Show this list"]
+  ];
+  openSheet(`<button type="button" class="sheet-close" aria-label="Close">×</button><h3 id="sheetTitle">Keyboard shortcuts</h3>
+    <table class="kbd-list" id="shortcutList"><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${escapeHtml(r[1])}</td></tr>`).join("")}</tbody></table>`, opener);
+  document.getElementById("sheet").classList.add("sheet-search");
+  const c = document.querySelector("#sheet .sheet-close"); if(c) c.focus();
+}
+let searchResultsGo = [];
+function openSearch(opener){
+  openSheet(`<button type="button" class="sheet-close" aria-label="Close">×</button><h3 id="sheetTitle">Search everything</h3>
+    <input id="searchInput" type="search" autocomplete="off" aria-label="Search customers, invoices, estimates, tasks and more" placeholder="Customer, invoice number, amount, task…" style="width:100%;box-sizing:border-box;">
+    <div id="searchResults" role="region" aria-live="polite" aria-label="Search results" style="margin-top:10px;"></div>`, opener);
+  document.getElementById("sheet").classList.add("sheet-search");
+  const input = document.getElementById("searchInput");
+  const draw = ()=>{
+    const groups = searchEverything(input.value);
+    searchResultsGo = [];
+    const box = document.getElementById("searchResults");
+    if(!input.value.trim()){ box.innerHTML = `<p class="sub" style="margin:0;">Type a name, an invoice number like 1003, an amount, or a word from a note.</p><p class="sub" style="margin:8px 0 0;"><button type="button" class="link-btn" id="searchShortcuts">Keyboard shortcuts</button> (press <kbd>?</kbd>)</p>`;
+      const sc = document.getElementById("searchShortcuts"); if(sc) sc.onclick = ()=>openShortcuts(document.getElementById("searchBtn")); return; }
+    box.innerHTML = groups.length ? groups.map(g=>`<div class="sheet-group">${escapeHtml(g.label)}</div><div class="search-list">${g.items.map(it=>{ searchResultsGo.push(it.go);
+      return `<button type="button" data-searchhit="${searchResultsGo.length-1}"><span class="search-title">${escapeHtml(it.title)}</span>${it.sub?`<span class="search-sub">${escapeHtml(it.sub)}</span>`:""}</button>`; }).join("")}${g.more?`<div class="sub" style="font-size:.78rem;padding:4px 2px;">…and ${g.more} more. Add another word to narrow it down.</div>`:""}</div>`).join("")
+      : `<p class="sub" style="margin:0;">Nothing matches "${escapeHtml(input.value.trim())}".</p>`;
+    box.querySelectorAll("[data-searchhit]").forEach(b=>{ b.onclick = ()=>pickSearchHit(Number(b.dataset.searchhit)); });
+  };
+  input.addEventListener("input", draw);
+  input.addEventListener("keydown", e=>{
+    if(e.key==="Enter"){ e.preventDefault(); if(searchResultsGo.length) pickSearchHit(0); }
+    if(e.key==="ArrowDown"){ const f = document.querySelector("[data-searchhit]"); if(f){ e.preventDefault(); f.focus(); } }
+  });
+  document.getElementById("searchResults").addEventListener("keydown", e=>{
+    if(e.key!=="ArrowDown" && e.key!=="ArrowUp") return;
+    const hits = [...document.querySelectorAll("[data-searchhit]")]; const i = hits.indexOf(document.activeElement);
+    if(i<0) return; e.preventDefault();
+    if(e.key==="ArrowDown" && hits[i+1]) hits[i+1].focus();
+    if(e.key==="ArrowUp") (hits[i-1] || input).focus();
+  });
+  draw();
+  input.focus();
+}
+function pickSearchHit(i){
+  const go = searchResultsGo[i];
+  if(!go) return;
+  closeSheet(); sheetReturnFocus = null;
+  go();
+}
+function wireSearch(){
+  const btn = document.getElementById("searchBtn");
+  if(btn) btn.onclick = ()=>openSearch(btn);
+  if(/Mac|iPhone|iPad/.test(navigator.platform||"")){
+    const k = document.querySelector(".search-btn-kbd"); if(k) k.textContent = "⌘K";
+    if(btn) btn.setAttribute("aria-label", "Search everything (⌘K)");
+  }
+  document.addEventListener("keydown", e=>{
+    const bd = document.getElementById("sheetBackdrop");
+    if(bd && bd.classList.contains("open")) return;
+    if(document.getElementById("lockOverlay") && document.getElementById("lockOverlay").childElementCount) return;
+    const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    if(((e.ctrlKey || e.metaKey) && (e.key==="k" || e.key==="K")) || (e.key==="/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey)){
+      e.preventDefault(); openSearch(btn);
+    } else if(e.key==="?" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey){
+      e.preventDefault(); openShortcuts(btn);
+    }
+  });
+}
 function wireMobileChrome(){
   const fab = document.getElementById("quickAddBtn");
   if(fab) fab.onclick = ()=>openQuickAdd(fab);
@@ -712,7 +947,7 @@ function wireMobileChrome(){
     if(!bd || !bd.classList.contains("open")) return;
     if(e.key==="Escape"){ e.preventDefault(); closeSheet(); return; }
     if(e.key==="Tab"){ // keep focus inside the open sheet
-      const items=[...document.querySelectorAll("#sheet button")]; if(!items.length) return;
+      const items=[...document.querySelectorAll("#sheet button, #sheet input")]; if(!items.length) return;
       const i=items.indexOf(document.activeElement);
       if(e.shiftKey && i<=0){ e.preventDefault(); items[items.length-1].focus(); }
       else if(!e.shiftKey && i===items.length-1){ e.preventDefault(); items[0].focus(); }
@@ -821,6 +1056,125 @@ function computeInsight(){
   return "Nothing urgent flagged. Good time to work on marketing content or reach out to recent customers.";
 }
 
+/* ---- Dashboard charts ----
+   Drawn as plain SVG from the owner's own records: no chart library, nothing
+   loaded from the internet. Each chart has its numbers in a table beside it
+   for screen readers and anyone who'd rather read figures. */
+const MONTH_NAMES = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function computeMonthly(n, today){
+  today = today || startOfToday();
+  const months = [];
+  for(let i=n-1;i>=0;i--){
+    const d = new Date(today.getFullYear(), today.getMonth()-i, 1);
+    months.push({key:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`, label:MONTH_NAMES[d.getMonth()], year:d.getFullYear(), income:0, expenses:0, cashIn:0, cashOut:0});
+  }
+  const byKey = Object.fromEntries(months.map(m=>[m.key,m]));
+  state.finance.transactions.forEach(t=>{
+    const m = byKey[String(t.date||"").slice(0,7)]; if(!m) return;
+    if(t.type==="income"){ m.income += txNet(t); m.cashIn += Number(t.amount)||0; }
+    else if(t.type==="expense"){ m.expenses += txNet(t); m.cashOut += Number(t.amount)||0; }
+  });
+  months.forEach(m=>{ ["income","expenses","cashIn","cashOut"].forEach(k=>m[k]=round2(m[k])); m.net = round2(m.cashIn - m.cashOut); });
+  return months;
+}
+function shortMoney(n){
+  const a = Math.abs(n), sign = n<0?"-":"";
+  if(a>=1e6) return `${sign}$${(a/1e6).toFixed(a>=1e7?0:1)}M`;
+  if(a>=1e3) return `${sign}$${(a/1e3).toFixed(a>=1e4?0:1)}k`;
+  return `${sign}$${Math.round(a)}`;
+}
+function niceMax(v){ if(v<=0) return 100; const p = Math.pow(10, Math.floor(Math.log10(v))); const f = v/p; return (f<=1?1:f<=2?2:f<=5?5:10)*p; }
+function chartNumbersTable(head, rows){
+  return `<details class="chart-numbers"><summary>Show the numbers</summary><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td${i?' style="text-align:right;"':""}>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></details>`;
+}
+function revenueChart(months){
+  const W=320,H=170,L=34,B=22,T=10, plotH=H-B-T, plotW=W-L-6;
+  const max = niceMax(Math.max(...months.map(m=>Math.max(m.income,m.expenses))));
+  const gw = plotW/months.length, bw = Math.max(4, gw*0.32);
+  const y = v=>T+plotH-(v/max)*plotH;
+  const grid = [0,.5,1].map(f=>`<line x1="${L}" x2="${W-6}" y1="${y(max*f)}" y2="${y(max*f)}" class="cg"/><text x="${L-4}" y="${y(max*f)+3}" class="cl" text-anchor="end">${shortMoney(max*f)}</text>`).join("");
+  const bars = months.map((m,i)=>{ const x = L+gw*i+gw/2;
+    return `<rect x="${x-bw-1}" y="${y(m.income)}" width="${bw}" height="${Math.max(0,T+plotH-y(m.income))}" class="cb-in"><title>${m.label} money in ${money(m.income)}</title></rect>
+      <rect x="${x+1}" y="${y(m.expenses)}" width="${bw}" height="${Math.max(0,T+plotH-y(m.expenses))}" class="cb-out"><title>${m.label} money out ${money(m.expenses)}</title></rect>
+      <text x="${x}" y="${H-6}" class="cl" text-anchor="middle">${m.label}</text>`; }).join("");
+  const label = `Money in and out, last ${months.length} months: `+months.map(m=>`${m.label} in ${money(m.income)}, out ${money(m.expenses)}`).join("; ");
+  return `<div class="chart-card card" id="chartRevenue"><div class="k">Money in and out</div>
+    <div class="chart-legend"><span><i class="lg-in"></i>In</span><span><i class="lg-out"></i>Out</span><span class="chart-note">before sales tax</span></div>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(label)}">${grid}${bars}</svg>
+    ${chartNumbersTable(["Month","In","Out"], months.map(m=>[`${m.label} ${m.year}`, money(m.income), money(m.expenses)]))}</div>`;
+}
+function cashFlowChart(months){
+  const W=320,H=170,L=34,B=22,T=10, plotH=H-B-T, plotW=W-L-6;
+  let run = 0; const cum = months.map(m=>run = round2(run+m.net));
+  const hi = Math.max(0, ...months.map(m=>m.net), ...cum), lo = Math.min(0, ...months.map(m=>m.net), ...cum);
+  const span = niceMax(Math.max(hi, -lo) || 1);
+  const top = hi>0 ? span : 0, bot = lo<0 ? -span : 0; const range = (top-bot)||1;
+  const y = v=>T+plotH*(top-v)/range;
+  const gw = plotW/months.length, bw = Math.max(5, gw*0.45);
+  const grid = [top,0,bot].filter((v,i,a)=>a.indexOf(v)===i).map(v=>`<line x1="${L}" x2="${W-6}" y1="${y(v)}" y2="${y(v)}" class="${v===0?"cz":"cg"}"/><text x="${L-4}" y="${y(v)+3}" class="cl" text-anchor="end">${shortMoney(v)}</text>`).join("");
+  const bars = months.map((m,i)=>{ const x = L+gw*i+gw/2, y0 = y(0), y1 = y(m.net);
+    return `<rect x="${x-bw/2}" y="${Math.min(y0,y1)}" width="${bw}" height="${Math.abs(y1-y0)}" class="${m.net<0?"cb-neg":"cb-in"}"><title>${m.label} net cash ${money(m.net)}</title></rect>
+      <text x="${x}" y="${H-6}" class="cl" text-anchor="middle">${m.label}</text>`; }).join("");
+  const pts = cum.map((v,i)=>`${(L+gw*i+gw/2).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  const line = `<polyline points="${pts}" class="cline"/>`+cum.map((v,i)=>`<circle cx="${(L+gw*i+gw/2).toFixed(1)}" cy="${y(v).toFixed(1)}" r="2.6" class="cdot"><title>Running total ${money(v)}</title></circle>`).join("");
+  const label = `Cash flow, last ${months.length} months: `+months.map((m,i)=>`${m.label} net ${money(m.net)}, running total ${money(cum[i])}`).join("; ");
+  return `<div class="chart-card card" id="chartCash"><div class="k">Cash flow</div>
+    <div class="chart-legend"><span><i class="lg-in"></i>Net for the month</span><span><i class="lg-line"></i>Running total</span></div>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(label)}">${grid}${bars}${line}</svg>
+    ${chartNumbersTable(["Month","Net","Running total"], months.map((m,i)=>[`${m.label} ${m.year}`, money(m.net), money(cum[i])]))}</div>`;
+}
+function overdueChart(owed){
+  const W=320, rowH=26, T=6, L=92, R=70, H=T+owed.buckets.length*rowH+4;
+  const max = Math.max(1, ...owed.buckets.map(b=>b.total));
+  const rows = owed.buckets.map((b,i)=>{ const yy = T+i*rowH, w = (W-L-R)*(b.total/max);
+    return `<text x="${L-6}" y="${yy+15}" class="cl" text-anchor="end">${escapeHtml(b.label)}</text>
+      <rect x="${L}" y="${yy+4}" width="${W-L-R}" height="15" rx="3" class="ctrack"/>
+      <rect x="${L}" y="${yy+4}" width="${Math.max(b.total?3:0,w)}" height="15" rx="3" class="${i===0?"cb-in":i>=3?"cb-neg":"cb-out"}"><title>${escapeHtml(b.label)}: ${money(b.total)}, ${b.count} invoice${b.count===1?"":"s"}</title></rect>
+      <text x="${W-R+6}" y="${yy+15}" class="cv">${shortMoney(b.total)}</text>`; }).join("");
+  const label = "Money owed by how late it is: "+owed.buckets.map(b=>`${b.label} ${money(b.total)}`).join("; ");
+  return `<button type="button" class="chart-card card card-link" data-gotab="reports" id="chartOwed"><div class="k">Money owed, by how late</div>
+    <div class="chart-legend"><span class="chart-note">${money(owed.total)} across ${owed.rows.length} invoice${owed.rows.length===1?"":"s"}</span></div>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(label)}">${rows}</svg></button>`;
+}
+function renderDashCharts(owed){
+  const months = computeMonthly(6);
+  const any = months.some(m=>m.cashIn||m.cashOut) || owed.total>0;
+  if(!any) return "";
+  return `<h3 style="font-size:.85rem;margin:0 0 10px;">The last six months</h3>
+    <div class="chart-grid" style="margin-bottom:24px;">${revenueChart(months)}${cashFlowChart(months)}${overdueChart(owed)}</div>`;
+}
+/* ---- Needs you today ----
+   One short list of what is waiting on the owner right now, from their own
+   records: late invoices, billing that is due, quotes about to run out or with
+   no answer, overdue tasks and follow-ups. Each line opens the place to act. */
+function computeNeedsYou(today){
+  today = today || startOfToday();
+  const t = todayStr(today);
+  const daysBetween = (a,b)=>Math.round((parseDay(b)-parseDay(a))/86400000);
+  const out = [];
+  computeMoneyOwed(today).rows.filter(r=>r.late>0).forEach(r=>out.push({rank:r.late>30?0:1, kind:"invoice",
+    title:`Invoice ${invoiceNo(r.inv)} for ${r.customer} is ${r.late} day${r.late===1?"":"s"} late`,
+    sub:`${money(r.total)} still owed`, go:()=>{ activeInvoiceId = r.inv.id; editingItemId = null; goTab("invoices"); }}));
+  (state.recurring||[]).filter(r=>r.status==="active" && isSaneDateStr(r.nextDate) && r.nextDate<=t).forEach(r=>out.push({rank:1, kind:"recurring",
+    title:`Bill ${r.customer} ${money(r.amount)}`, sub:`${r.frequency} billing was due ${r.nextDate}`, go:()=>goTab("recurring")}));
+  (state.estimates||[]).filter(e=>e.status==="Sent" && e.validUntil).forEach(e=>{
+    const left = daysBetween(t, e.validUntil);
+    if(left<0) out.push({rank:3, kind:"estimate", title:`Estimate ${estimateNo(e)} for ${e.customer} expired with no answer`, sub:`${money(invoiceTotal(e))}, ran out ${e.validUntil}`, go:()=>{ activeEstimateId = e.id; editingEstItemId = null; goTab("estimates"); }});
+    else if(left<=7) out.push({rank:2, kind:"estimate", title:`Estimate ${estimateNo(e)} for ${e.customer} runs out ${left===0?"today":left===1?"tomorrow":`in ${left} days`}`, sub:`${money(invoiceTotal(e))}, worth a follow-up`, go:()=>{ activeEstimateId = e.id; editingEstItemId = null; goTab("estimates"); }});
+  });
+  state.tasks.filter(x=>x.status!=="Done" && x.due && x.due<t && x.sourceAutomation!=="recurring_due").forEach(x=>out.push({rank:2, kind:"task", title:`Task: ${x.title}`, sub:`was due ${x.due}`, go:()=>goTab("tasks")}));
+  state.customers.filter(c=>c.followUp && c.followUp<=t).forEach(c=>out.push({rank:2, kind:"followup", title:`Follow up with ${c.name}`, sub: c.followUp===t ? "today" : `since ${c.followUp}`, go:()=>openCustomerPage(c.id)}));
+  return out.sort((a,b)=>a.rank-b.rank);
+}
+function renderNeedsYou(items){
+  if(!items.length) return "";
+  const shown = items.slice(0,6);
+  return `<div class="needs-you" id="needsYou">
+    <h3>Needs you today <span class="count">${items.length}</span></h3>
+    <ul>${shown.map((x,i)=>`<li><button type="button" data-needs="${i}"><span class="nt">${escapeHtml(x.title)}</span><span class="ns">${escapeHtml(x.sub)}</span></button></li>`).join("")}</ul>
+    ${items.length>shown.length?`<p class="more">and ${items.length-shown.length} more</p>`:""}
+  </div>`;
+}
 function renderDashboard(panel){
   const f = computeFinance();
   const health = computeHealth();
@@ -833,6 +1187,7 @@ function renderDashboard(panel){
   const showGst = !!(state.business.taxNumber || gstQ.collected || gstQ.itcs);
   const steps = onboardingSteps();
   const showGuide = !state.onboarding.dismissed && steps.some(st=>!st.done);
+  const needs = computeNeedsYou();
 
   panel.innerHTML = `
     <h2 class="title">Good to see you${state.business.name ? ", "+escapeHtml(state.business.name) : ""}</h2>
@@ -847,6 +1202,7 @@ function renderDashboard(panel){
       <h3>Worth knowing today</h3>
       <p>${computeInsight()}</p>
     </div>
+    ${renderNeedsYou(needs)}
 
     <div id="botDesk"></div>
 
@@ -862,16 +1218,19 @@ function renderDashboard(panel){
     <h3 style="font-size:.85rem;margin:0 0 10px;">Goals this month</h3>
     <div class="grid cols-${Math.min(goals.length,3)}" style="margin-bottom:24px;">
       ${goals.map(g=>{
-        const pct = g.goal>0 ? Math.min(100, Math.round((g.current/g.goal)*100)) : 0;
+        // A loss gives a negative share; clamp to 0 so the bar shows empty
+        // (a negative CSS width is ignored and the bar would draw full).
+        const pct = g.goal>0 ? Math.max(0, Math.min(100, Math.round((g.current/g.goal)*100))) : 0;
         const fmtSigned = (n)=> n<0 ? `-${g.unit}${Math.abs(n).toLocaleString()}` : `${g.unit}${n.toLocaleString()}`;
         return `<div class="card">
           <div class="k">${g.label}</div>
           <div class="v">${fmtSigned(g.current)} <span style="font-size:.85rem;color:var(--text-dim);font-family:var(--sans);font-weight:500;">of ${fmtSigned(g.goal)}</span></div>
-          <div style="background:var(--line);border-radius:4px;height:6px;margin-top:8px;overflow:hidden;"><div style="background:${pct>=100?'var(--teal)':'var(--amber)'};height:100%;width:${pct}%;"></div></div>
+          <div role="progressbar" aria-label="${g.label}: ${pct}% of goal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" style="background:var(--line);border-radius:4px;height:6px;margin-top:8px;overflow:hidden;"><div data-goalbar style="background:${pct>=100?'var(--teal)':'var(--amber)'};height:100%;width:${pct}%;"></div></div>
         </div>`;
       }).join("")}
     </div>` : ""}
 
+    ${renderDashCharts(owed)}
     <div class="grid cols-2">
       <div>
         <h3 style="font-size:.85rem;margin:0 0 10px;">Upcoming tasks</h3>
@@ -884,6 +1243,7 @@ function renderDashboard(panel){
     </div>
   `;
   renderBotDesk(document.getElementById("botDesk"));
+  panel.querySelectorAll("[data-needs]").forEach(b=>{ b.onclick = ()=>{ const x = needs[Number(b.dataset.needs)]; if(x) x.go(); }; });
   panel.querySelectorAll("[data-gotab]").forEach(b=>{ b.onclick = ()=>goTab(b.dataset.gotab); });
   panel.querySelectorAll("[data-onboard]").forEach(b=>{ b.onclick = ()=>{ const st = steps.find(x=>x.id===b.dataset.onboard); if(st) st.go(); }; });
   const hide = document.getElementById("hideGuide");
@@ -971,10 +1331,18 @@ function buildDemoData(){
       {id:"d-tx13", type:"expense", category:"Fuel", amount:85.50, tax:10.50, date:relDate(-7), notes:"Delivery van"}
     ]},
     invoices:[
-      {id:"d-inv1", customer:"Harbourview Inn", dueDate:relDate(-4), status:"Paid", created:new Date().toISOString(), items:[{id:"d-i1",desc:"Wholesale case (12 × 340g)",amount:150},{id:"d-i2",desc:"Wholesale case (12 × 340g)",amount:150}]},
-      {id:"d-inv2", customer:"Lunenburg Yacht Club", dueDate:relDate(-3), status:"Sent", created:new Date().toISOString(), items:[{id:"d-i3",desc:"Wholesale case (12 × 340g)",amount:150},{id:"d-i4",desc:"Office coffee service — weekly",amount:60},{id:"d-i5",desc:"Delivery",amount:15}]},
-      {id:"d-inv3", customer:"South Shore Community Office", dueDate:relDate(10), status:"Draft", created:new Date().toISOString(), items:[{id:"d-i6",desc:"Office coffee service — weekly",amount:60},{id:"d-i7",desc:"House Blend 340g bag",amount:14}]}
+      {id:"d-inv1", customer:"Harbourview Inn", issueDate:relDate(-34), dueDate:relDate(-4), status:"Paid", created:new Date().toISOString(), items:[{id:"d-i1",desc:"Wholesale case (12 × 340g)",amount:150},{id:"d-i2",desc:"Wholesale case (12 × 340g)",amount:150}]},
+      {id:"d-inv2", customer:"Lunenburg Yacht Club", issueDate:relDate(-33), dueDate:relDate(-3), status:"Sent", created:new Date().toISOString(), items:[{id:"d-i3",desc:"Wholesale case (12 × 340g)",amount:150},{id:"d-i4",desc:"Office coffee service — weekly",amount:60},{id:"d-i5",desc:"Delivery",amount:15}]},
+      {id:"d-inv3", customer:"South Shore Community Office", issueDate:relDate(-20), dueDate:relDate(10), status:"Draft", created:new Date().toISOString(), items:[{id:"d-i6",desc:"Office coffee service — weekly",amount:60},{id:"d-i7",desc:"House Blend 340g bag",amount:14}]}
     ],
+    estimates:[
+      {id:"d-est1", number:1001, customer:"South Shore Community Office", issueDate:relDate(-3), validUntil:relDate(27), status:"Sent", created:new Date().toISOString(),
+        items:[{id:"d-e1",desc:"Office coffee service — weekly (12 weeks)",qty:12,unit:60,amount:720}], taxes:[{id:"d-et1",label:"HST",rate:14}],
+        notes:"Includes brewer setup and weekly delivery. Prices good for 30 days."},
+      {id:"d-est2", number:1002, customer:"Lunenburg Yacht Club", issueDate:relDate(-9), validUntil:relDate(21), status:"Accepted", created:new Date().toISOString(),
+        items:[{id:"d-e2",desc:"Wholesale case (12 × 340g)",qty:2,unit:150,amount:300},{id:"d-e3",desc:"Delivery",qty:1,unit:15,amount:15}], taxes:[{id:"d-et2",label:"HST",rate:14}], notes:""}
+    ],
+    estimateCounter:1002,
     catalog:[
       {id:"d-c1", name:"House Blend 340g bag", price:14.00, description:"Medium roast, our everyday favorite"},
       {id:"d-c2", name:"Espresso Roast 340g bag", price:15.50, description:"Dark roast, low acidity"},
@@ -1054,6 +1422,92 @@ function loadDemoData(){
   render();
 }
 
+/* ---- Appearance and branding ----
+   Light or dark, a colour theme for the app, and the owner's own logo and
+   colour on every document a customer receives. */
+const ACCENTS = [
+  {id:"foreman", label:"Foreman (teal and amber)"},
+  {id:"harbour", label:"Harbour blue"},
+  {id:"forest", label:"Forest green"},
+  {id:"plum", label:"Plum"},
+  {id:"brick", label:"Brick red"},
+  {id:"graphite", label:"Graphite"}
+];
+const DOC_DEFAULT_COLOR = "#1F6E5C";
+let themeMedia = null;
+function applyAppearance(){
+  const ap = state.appearance || {};
+  const root = document.documentElement;
+  let dark = ap.theme==="dark";
+  if(ap.theme==="auto" && window.matchMedia){
+    themeMedia = themeMedia || window.matchMedia("(prefers-color-scheme: dark)");
+    if(!themeMedia.__wired){ themeMedia.__wired = true; const on = ()=>{ if(state.appearance.theme==="auto") applyAppearance(); }; themeMedia.addEventListener ? themeMedia.addEventListener("change", on) : themeMedia.addListener && themeMedia.addListener(on); }
+    dark = !!themeMedia.matches;
+  }
+  if(dark) root.setAttribute("data-theme","dark"); else root.removeAttribute("data-theme");
+  if(ap.accent && ap.accent!=="foreman" && ACCENTS.some(x=>x.id===ap.accent)) root.setAttribute("data-accent", ap.accent); else root.removeAttribute("data-accent");
+}
+function hexToRgb(h){ const m = /^#?([0-9a-f]{6})$/i.exec(String(h||"")); if(!m) return null; const n = parseInt(m[1],16); return [n>>16&255, n>>8&255, n&255]; }
+function relLum([r,g,b]){ const f=c=>{ c/=255; return c<=0.03928 ? c/12.92 : Math.pow((c+0.055)/1.055, 2.4); }; return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b); }
+function contrastOnWhite(rgb){ return 1.05/(relLum(rgb)+0.05); }
+// The owner's colour as given, made darker only as far as needed for text
+// on white paper to stay readable (4.5:1).
+function docInk(hex){
+  let rgb = hexToRgb(hex) || hexToRgb(DOC_DEFAULT_COLOR);
+  let guard = 0;
+  while(contrastOnWhite(rgb) < 4.5 && guard++ < 40) rgb = rgb.map(c=>Math.max(0, Math.round(c*0.92)));
+  return "#"+rgb.map(c=>c.toString(16).padStart(2,"0")).join("");
+}
+function docAccentStyle(){
+  const c = (state.brand && state.brand.color) || DOC_DEFAULT_COLOR;
+  const ink = docInk(c);
+  const rgb = hexToRgb(c) || hexToRgb(DOC_DEFAULT_COLOR);
+  return `--doc-accent:${ink};--doc-bar:${hexToRgb(c)?c:DOC_DEFAULT_COLOR};--doc-soft:rgba(${rgb.join(",")},.10);`;
+}
+function docLogoHtml(){
+  const logo = state.brand && state.brand.logo;
+  return logo && /^data:image\/(png|jpeg|webp|svg\+xml);/.test(logo) ? `<img class="doc-logo" src="${escapeHtml(logo)}" alt="${escapeHtml(state.business.name||"Logo")}">` : "";
+}
+const LOGO_MAX_BYTES = 300*1024;
+function readAsDataUrl(file){ return new Promise((res,rej)=>{ const r = new FileReader(); r.onload = ()=>res(r.result); r.onerror = ()=>rej(r.error); r.readAsDataURL(file); }); }
+// Small logos are kept as they are; big photos are shrunk to 600px wide.
+async function prepareLogo(file){
+  if(!/^image\/(png|jpeg|svg\+xml|webp)$/.test(file.type||"")) return {error:"That file isn't a picture Foreman can use. Try a PNG, JPEG, SVG or WebP."};
+  if(file.size <= LOGO_MAX_BYTES) return {dataUrl: await readAsDataUrl(file)};
+  if(file.type==="image/svg+xml") return {error:"That SVG is over 300 KB. Try a smaller file."};
+  try{
+    const url = await readAsDataUrl(file);
+    const img = new Image(); img.src = url; await img.decode();
+    const scale = Math.min(1, 600/img.naturalWidth);
+    const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth*scale); c.height = Math.round(img.naturalHeight*scale);
+    const ctx = c.getContext("2d"); if(!ctx) throw new Error("no canvas");
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    const out = c.toDataURL(file.type==="image/jpeg" ? "image/jpeg" : "image/png", 0.9);
+    if(out.length*0.75 > LOGO_MAX_BYTES*2) return {error:"That picture is too large even after shrinking it. Try a smaller file."};
+    return {dataUrl: out};
+  }catch(e){ return {error:"That picture is over 300 KB and couldn't be shrunk in this browser. Try a smaller file."}; }
+}
+function wireLookSection(panel){
+  const th = document.getElementById("ap_theme"), ac = document.getElementById("ap_accent");
+  if(th) th.onchange = ()=>{ state.appearance.theme = th.value; applyAppearance(); logAudit("Setup", `App theme set to ${th.options[th.selectedIndex].text}`); saveState(); flashSaved(); };
+  if(ac) ac.onchange = ()=>{ state.appearance.accent = ac.value; applyAppearance(); logAudit("Setup", `Colour theme set to ${ac.options[ac.selectedIndex].text}`); saveState(); flashSaved(); };
+  const col = document.getElementById("br_color");
+  if(col) col.onchange = ()=>{ state.brand.color = col.value; logAudit("Setup", `Document colour set to ${col.value}`); saveState(); flashSaved(); };
+  const lf = document.getElementById("br_logo");
+  if(lf) lf.onchange = async ()=>{
+    const file = lf.files && lf.files[0]; if(!file) return;
+    const msg = document.getElementById("logoMsg");
+    const r = await prepareLogo(file);
+    if(r.error){ if(msg) msg.textContent = r.error; return; }
+    state.brand.logo = r.dataUrl;
+    logAudit("Setup", "Added a logo for documents");
+    await saveState(); renderSetup(panel);
+    const m2 = document.getElementById("logoMsg"); if(m2) m2.textContent = "Logo added. It now shows on invoices, estimates and statements.";
+  };
+  const rm = document.getElementById("logoRemove");
+  if(rm) rm.onclick = ()=>{ state.brand.logo = ""; logAudit("Setup", "Removed the document logo"); saveState(); renderSetup(panel); };
+}
+
 function renderSetup(panel){
   const b = state.business, br = state.brand;
   panel.innerHTML = `
@@ -1094,6 +1548,30 @@ function renderSetup(panel){
       <div class="field"><label>Customer goal</label><input id="s_goalCustomers" value="${escapeHtml(b.goalCustomers)}" placeholder="e.g. 50 active"></div>
     </div>
 
+    <h3 style="font-size:.9rem;margin:24px 0 12px;">Look and branding</h3>
+    <div class="grid cols-2" id="lookSection">
+      <div class="field"><label for="ap_theme">App theme</label><select id="ap_theme">
+        ${[["light","Light"],["dark","Dark"],["auto","Match my device"]].map(([v,l])=>`<option value="${v}" ${state.appearance.theme===v?"selected":""}>${l}</option>`).join("")}
+      </select></div>
+      <div class="field"><label for="ap_accent">Colour theme</label><select id="ap_accent">
+        ${ACCENTS.map(x=>`<option value="${x.id}" ${state.appearance.accent===x.id?"selected":""}>${x.label}</option>`).join("")}
+      </select></div>
+      <div class="field"><label for="br_logo">Logo on invoices, estimates and statements</label>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          ${br.logo ? `<img src="${escapeHtml(br.logo)}" alt="Your logo" id="logoPreview" style="max-height:48px;max-width:160px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px;">` : ""}
+          <input type="file" id="br_logo" accept="image/png,image/jpeg,image/svg+xml,image/webp" style="max-width:260px;">
+          ${br.logo ? `<button type="button" class="btn ghost small" id="logoRemove">Remove logo</button>` : ""}
+        </div>
+        <div id="logoMsg" class="sub" style="font-size:.76rem;margin:4px 0 0;" role="status"></div>
+      </div>
+      <div class="field"><label for="br_color">Document colour</label>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <input type="color" id="br_color" value="${escapeHtml(br.color||DOC_DEFAULT_COLOR)}" style="width:56px;height:36px;padding:2px;">
+          <span class="sub" style="font-size:.76rem;margin:0;">Used for the heading, table header and total on what customers receive.</span>
+        </div>
+      </div>
+    </div>
+
     <h3 style="font-size:.9rem;margin:24px 0 12px;">Brand</h3>
     <div class="grid cols-2">
       <div class="field"><label>Tagline</label><input id="br_tagline" value="${escapeHtml(br.tagline)}"></div>
@@ -1106,6 +1584,7 @@ function renderSetup(panel){
     </div>
   `;
   document.getElementById("loadDemoBtn").onclick = ()=>{ loadDemoData(); };
+  wireLookSection(panel);
   const clearBtn = document.getElementById("clearDataBtn");
   clearBtn.onclick = ()=>{
     if(!clearBtn.dataset.armed){
@@ -1581,8 +2060,10 @@ function renderFinance(panel){
   panel.querySelectorAll("[data-del]").forEach(b=>{
     b.onclick = ()=>{
       const t = state.finance.transactions.find(x=>x.id===b.dataset.del);
+      if(t) rememberUndo(`Removed ${t.type==="income"?"money in":"money out"}: ${t.category} ${money(t.amount)}`);
       state.finance.transactions = state.finance.transactions.filter(t=>t.id!==b.dataset.del);
-      if(t && t.receiptId && receiptsAvailable()) deleteReceipt(t.receiptId).catch(()=>{});
+      if(t && t.receiptId && receiptsAvailable()){ const rid = t.receiptId; afterUndoWindow(()=>deleteReceipt(rid).catch(()=>{})); }
+      if(t) unlinkInvoicePayment(t);
       if(t) logAudit("Finance", `Removed transaction: ${t.category} (${money(t.amount)})`);
       saveState(); renderFinance(panel);
     };
@@ -1675,19 +2156,112 @@ function createInvoice({customer, dueDate, status, items, sourceDealId}){
   state.invoices.push(inv);
   return inv;
 }
-function markInvoicePaid(inv){
-  if(inv.financeLogged || invoiceTotal(inv)<=0) return false;
-  const tax = invoiceTaxTotal(inv);
+/* ---- Payments against an invoice ----
+   Deposits and part payments are normal for trades and service work. Each
+   payment is its own income line in Finance (linked back to the invoice), and
+   carries its share of the invoice's GST/HST, so profit never counts the
+   CRA's money and the last payment takes whatever tax is left, so the tax on
+   the payments always adds up to exactly the tax on the invoice. Invoices
+   marked Paid before payments existed have no payment list; their one Finance
+   line (financeLogged) counts as payment in full. */
+const PAYMENT_METHODS = ["E-transfer","Cash","Cheque","Debit or credit card","Bank deposit","Other"];
+function invoicePayments(inv){ return Array.isArray(inv && inv.payments) ? inv.payments : []; }
+function invoicePaidAmount(inv){
+  const p = invoicePayments(inv);
+  if(!p.length) return inv.financeLogged ? invoiceTotal(inv) : 0;
+  return round2(p.reduce((s,x)=>s+(Number(x.amount)||0),0));
+}
+function invoiceBalance(inv){ return round2(Math.max(0, invoiceTotal(inv) - invoicePaidAmount(inv))); }
+// Returns the payment, or a plain-words reason it couldn't be recorded.
+function recordInvoicePayment(inv, {amount, date, method, note}){
+  amount = round2(amount);
+  const total = invoiceTotal(inv);
+  if(total<=0) return {error:"This invoice has no total yet. Add a line item first."};
+  if(inv.financeLogged && !invoicePayments(inv).length) return {error:"This invoice is already recorded as paid in full."};
+  const balance = invoiceBalance(inv);
+  if(!(amount>0)) return {error:"Enter the amount you received."};
+  if(amount > balance + 0.005) return {error:`That's more than the ${money(balance)} still owed on this invoice.`};
+  const clears = Math.abs(balance - amount) < 0.005;
+  const taxTotal = invoiceTaxTotal(inv);
+  const taxSoFar = round2(invoicePayments(inv).reduce((s,x)=>s+(Number(x.tax)||0),0));
+  const tax = !taxTotal ? 0 : clears ? round2(taxTotal - taxSoFar) : round2(amount*taxTotal/total);
+  const first = !invoicePayments(inv).length;
+  const full = clears && first;
+  const pay = {id:uid(), date: date||todayStr(), amount, tax, method: method||"", note: note||"", txId: uid()};
+  const label = full ? `Invoice ${invoiceNo(inv)} paid: ${inv.customer}` : `Invoice ${invoiceNo(inv)} ${clears?"final payment":"part payment"}: ${inv.customer}`;
   state.finance.transactions.push({
-    id:uid(), type:"income", category:"Invoice payment", amount:invoiceTotal(inv), tax, invoiceId:inv.id,
-    date:todayStr(), notes:`Invoice ${invoiceNo(inv)} paid: ${inv.customer}${tax?` (includes ${money(tax)} sales tax collected)`:""}`
+    id: pay.txId, type:"income", category:"Invoice payment", amount, tax, invoiceId: inv.id, paymentId: pay.id, date: pay.date,
+    notes: `${label}${pay.method?` (${pay.method})`:""}${tax?` (includes ${money(tax)} sales tax collected)`:""}`
   });
-  inv.financeLogged = true;
-  return true;
+  if(!Array.isArray(inv.payments)) inv.payments = [];
+  inv.payments.push(pay);
+  if(clears){ inv.status = "Paid"; inv.financeLogged = true; }
+  else if(inv.status!=="Sent") inv.status = "Sent";
+  return pay;
+}
+// Undo one payment: its Finance line goes too, and the invoice is open again.
+function removeInvoicePayment(inv, paymentId){
+  const pay = invoicePayments(inv).find(p=>p.id===paymentId);
+  if(!pay) return false;
+  inv.payments = invoicePayments(inv).filter(p=>p.id!==paymentId);
+  state.finance.transactions = state.finance.transactions.filter(t=>t.id!==pay.txId);
+  reopenIfUnpaid(inv);
+  return pay;
+}
+function reopenIfUnpaid(inv){
+  const paidNow = round2(invoicePayments(inv).reduce((s,x)=>s+(Number(x.amount)||0),0));
+  if(invoiceTotal(inv) - paidNow > 0.005){ inv.financeLogged = false; if(inv.status==="Paid") inv.status = "Sent"; }
+}
+// A Finance line removed by hand that was an invoice payment takes the
+// payment off its invoice too, so the invoice doesn't stay "Paid" with no
+// money behind it.
+function unlinkInvoicePayment(t){
+  if(!t || !t.invoiceId) return;
+  const inv = state.invoices.find(i=>i.id===t.invoiceId);
+  if(!inv) return;
+  if(t.paymentId){ inv.payments = invoicePayments(inv).filter(p=>p.id!==t.paymentId); }
+  else if(invoicePayments(inv).length) return;
+  else inv.financeLogged = false;
+  reopenIfUnpaid(inv);
+}
+// "Mark as paid" records a payment for whatever is still owed.
+function markInvoicePaid(inv, date){
+  if(invoiceTotal(inv)<=0) return false;
+  if(inv.financeLogged && !invoicePayments(inv).length) return false;
+  if(invoiceBalance(inv)<=0.005){ inv.financeLogged = true; return false; }
+  const res = recordInvoicePayment(inv, {amount: invoiceBalance(inv), date: date||todayStr()});
+  return !!(res && !res.error);
 }
 function invoiceStatusDisplay(inv){
   if(inv.status==="Sent" && inv.dueDate && parseDay(inv.dueDate) < startOfToday()) return "Overdue";
+  if(inv.status==="Sent" && invoicePayments(inv).length && invoiceBalance(inv)>0) return "Partly paid";
   return inv.status;
+}
+// A new Draft with the same customer, lines and tax, for repeat jobs.
+function duplicateInvoice(inv){
+  const copy = createInvoice({customer: inv.customer, dueDate:"", status:"Draft",
+    items: (inv.items||[]).map(i=>({id:uid(), desc:i.desc, qty:i.qty, unit:i.unit, amount:i.amount}))});
+  copy.taxes = (inv.taxes||[]).map(t=>({id:uid(), label:t.label, rate:t.rate}));
+  return copy;
+}
+// The invoice written out as an email the owner sends from their own mail
+// app. Foreman never sends anything itself.
+function billLines(doc){
+  const lines = (doc.items||[]).slice(0,15).map(i=>`- ${i.desc}: ${i.qty!=null && Number(i.qty)!==1 ? `${i.qty} × ${money(i.unit!=null?i.unit:i.amount)} = ` : ""}${money(i.amount)}`);
+  if((doc.items||[]).length>15) lines.push(`- …and ${(doc.items||[]).length-15} more lines`);
+  lines.push(`Subtotal: ${money(invoiceSubtotal(doc))}`);
+  invoiceTaxLines(doc).forEach(t=>lines.push(`${t.label} (${t.rate}%): ${money(t.amount)}`));
+  lines.push(`Total: ${money(invoiceTotal(doc))}`);
+  return lines;
+}
+function invoiceMailto(inv, cust){
+  const b = state.business;
+  const lines = billLines(inv);
+  if(invoicePaidAmount(inv)>0){ lines.push(`Paid to date: ${money(invoicePaidAmount(inv))}`); lines.push(`Balance due: ${money(invoiceBalance(inv))}`); }
+  const subject = `Invoice ${invoiceNo(inv)} from ${b.name||"us"}`;
+  const body = `Hi ${inv.customer},\n\nHere is invoice ${invoiceNo(inv)}${b.name?` from ${b.name}`:""} for ${money(invoiceBalance(inv)>0 && invoicePaidAmount(inv)>0 ? invoiceBalance(inv) : invoiceTotal(inv))}${inv.dueDate?`, due ${inv.dueDate}`:""}.\n\n${lines.join("\n")}${(b.invoiceTerms||"").trim()?`\n\n${b.invoiceTerms.trim()}`:""}${b.taxNumber?`\n\nGST/HST no. ${b.taxNumber}`:""}\n\nThanks,\n${signOff()}`;
+  const to = String((cust && cust.email)||"").replace(/[^\w.+@-]/g,"");
+  return `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 function renderInvoices(panel){
   ensureInvoiceNumbers();
@@ -1717,7 +2291,7 @@ function renderInvoices(panel){
             <td style="white-space:nowrap;">${invoiceNo(inv)}</td>
             <td>${escapeHtml(inv.customer)}</td>
             <td>${inv.dueDate||"—"}</td>
-            <td>${money(invoiceTotal(inv))}</td>
+            <td>${money(invoiceTotal(inv))}${invoicePaidAmount(inv)>0 && invoiceBalance(inv)>0 ? `<div style="font-size:.75rem;color:var(--text-dim);">${money(invoiceBalance(inv))} owed</div>` : ""}</td>
             <td><span class="status-tag ${disp==='Paid'?'customer':disp==='Overdue'?'expense':'lead'}">${disp}</span></td>
             <td><button class="btn ghost small" data-open="${inv.id}">Open</button><button class="btn ghost small" data-delinv="${inv.id}">Remove</button></td>
           </tr>`;
@@ -1728,8 +2302,8 @@ function renderInvoices(panel){
   `;
   const exportBtn = document.getElementById("exportInvoices");
   if(exportBtn) exportBtn.onclick = ()=>{
-    const csv = toCSV(["Invoice no.","Customer","Issued","Due date","Subtotal","Sales tax","Total","Status"],
-      list.map(inv=>[inv.number||"",inv.customer,invoiceIssued(inv),inv.dueDate,invoiceSubtotal(inv).toFixed(2),invoiceTaxTotal(inv).toFixed(2),invoiceTotal(inv).toFixed(2),invoiceStatusDisplay(inv)]));
+    const csv = toCSV(["Invoice no.","Customer","Issued","Due date","Subtotal","Sales tax","Total","Status","Paid","Balance due"],
+      list.map(inv=>[inv.number||"",inv.customer,invoiceIssued(inv),inv.dueDate,invoiceSubtotal(inv).toFixed(2),invoiceTaxTotal(inv).toFixed(2),invoiceTotal(inv).toFixed(2),invoiceStatusDisplay(inv),invoicePaidAmount(inv).toFixed(2),invoiceBalance(inv).toFixed(2)]));
     downloadText("invoices.csv", csv);
     logAudit("Invoices", "Exported invoices CSV");
     saveState();
@@ -1756,6 +2330,10 @@ function renderInvoices(panel){
         return;
       }
       const inv = state.invoices.find(x=>x.id===b.dataset.delinv);
+      if(inv) rememberUndo(`Removed invoice ${invoiceNo(inv)}`);
+      // Money already received stays in Finance as ordinary income, so its
+      // sales and GST/HST still count on the tax worksheet.
+      state.finance.transactions.forEach(t=>{ if(inv && t.invoiceId===inv.id){ delete t.invoiceId; delete t.paymentId; } });
       state.invoices = state.invoices.filter(x=>x.id!==b.dataset.delinv);
       if(activeInvoiceId===b.dataset.delinv) activeInvoiceId = null;
       if(inv) logAudit("Invoices", `Removed invoice ${invoiceNo(inv)}: ${inv.customer}`);
@@ -1774,20 +2352,23 @@ function renderInvoiceDetail(panel, inv){
   const subtotal = invoiceSubtotal(inv);
   const taxes = invoiceTaxLines(inv);
   const total = invoiceTotal(inv);
+  const paid = invoicePaidAmount(inv), balance = invoiceBalance(inv), pays = invoicePayments(inv);
+  const paidInFullOldWay = inv.financeLogged && !pays.length;
   const cust = state.customers.find(c=>(c.name||"").trim().toLowerCase()===(inv.customer||"").trim().toLowerCase());
   const sugTax = suggestedTaxPreset();
   const editing = editingItemId ? inv.items.find(i=>i.id===editingItemId) : null;
   const fromLines = [b.location, b.phone, b.email, b.website].filter(Boolean).map(escapeHtml);
   detail.innerHTML = `
-    <div class="panel invoice-sheet" style="padding:20px;">
+    <div class="panel invoice-sheet doc-branded" style="padding:20px;${docAccentStyle()}">
       <div class="invoice-letterhead" style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--line);">
-        <div>
-          <div style="font-family:var(--serif);font-weight:800;font-size:1.25rem;letter-spacing:-.02em;">${b.name ? escapeHtml(b.name) : `<span class="no-print" style="color:var(--error);">Add your business name in Business Setup</span>`}</div>
+        <div class="doc-from">
+          ${docLogoHtml()}
+          <div class="doc-bizname" style="font-family:var(--serif);font-weight:800;font-size:1.25rem;letter-spacing:-.02em;">${b.name ? escapeHtml(b.name) : `<span class="no-print" style="color:var(--error);">Add your business name in Business Setup</span>`}</div>
           ${fromLines.length ? `<div style="font-size:.8rem;color:var(--text-dim);line-height:1.5;margin-top:4px;">${fromLines.join("<br>")}</div>` : ""}
           ${b.taxNumber ? `<div style="font-size:.8rem;color:var(--text-dim);margin-top:4px;">GST/HST no. ${escapeHtml(b.taxNumber)}</div>` : ""}
         </div>
         <div style="text-align:right;">
-          <div style="font-weight:800;font-size:1.05rem;letter-spacing:.06em;">INVOICE</div>
+          <div class="doc-title" style="font-weight:800;font-size:1.05rem;letter-spacing:.06em;">INVOICE</div>
           <div style="font-size:.82rem;line-height:1.6;">
             <div>No. ${inv.number||"—"}</div>
             <div>Issued ${invoiceIssued(inv)||"—"}</div>
@@ -1804,6 +2385,8 @@ function renderInvoiceDetail(panel, inv){
             return extra.length ? `<div style="font-size:.8rem;color:var(--text-dim);line-height:1.5;">${extra.map(escapeHtml).join("<br>")}</div>` : ""; })()}
         </div>
         <div>
+          <a class="btn ghost small no-print" id="invEmail" href="${escapeHtml(invoiceMailto(inv, cust))}" title="Opens your email app with the invoice written out. Nothing is sent until you press Send there.">Email</a>
+          <button class="btn ghost small no-print" id="invDuplicate" type="button">Duplicate</button>
           <button class="btn ghost small no-print" id="invPrint">Print / Save as PDF</button>
           <button class="btn ghost small no-print" id="invClose">Close</button>
         </div>
@@ -1823,6 +2406,8 @@ function renderInvoiceDetail(panel, inv){
           <tr><td colspan="3" style="text-align:right;">Subtotal</td><td style="text-align:right;">${money(subtotal)}</td><td class="no-print"></td></tr>
           ${taxes.map(t=>`<tr><td colspan="3" style="text-align:right;">${escapeHtml(t.label)} (${t.rate}%)</td><td style="text-align:right;">${money(t.amount)}</td><td class="no-print" style="text-align:right;"><button class="btn ghost small" data-deltax="${t.id}">Remove</button></td></tr>`).join("")}
           <tr><td colspan="3" style="text-align:right;font-weight:700;">Total</td><td style="text-align:right;font-weight:700;">${money(total)}</td><td class="no-print"></td></tr>
+          ${paid>0 && total>0 ? `<tr><td colspan="3" style="text-align:right;">Paid to date</td><td style="text-align:right;">${money(-paid)}</td><td class="no-print"></td></tr>
+          <tr><td colspan="3" style="text-align:right;font-weight:700;">Balance due</td><td style="text-align:right;font-weight:700;" id="invBalance">${money(balance)}</td><td class="no-print"></td></tr>` : ""}
         </tfoot>
       </table>
       ${b.invoiceTerms ? `<div style="font-size:.8rem;color:var(--text-dim);white-space:pre-wrap;margin-bottom:14px;">${escapeHtml(b.invoiceTerms)}</div>` : ""}
@@ -1853,6 +2438,25 @@ function renderInvoiceDetail(panel, inv){
           <option ${inv.status==='Sent'?'selected':''}>Sent</option>
           <option ${inv.status==='Paid'?'selected':''}>Paid</option>
         </select>
+      </div>
+      <div id="invPayments" style="margin-top:16px;">
+        ${pays.length ? `<div style="font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-dim);margin-bottom:4px;">Payments received</div>
+        <table style="margin:0 0 10px;"><tbody>${pays.map(p=>`<tr>
+          <td style="white-space:nowrap;">${escapeHtml(p.date||"")}</td>
+          <td>${escapeHtml(p.method||"Payment")}${p.note?` — ${escapeHtml(p.note)}`:""}</td>
+          <td style="text-align:right;">${money(p.amount)}</td>
+          <td class="no-print" style="text-align:right;"><button class="btn ghost small" type="button" data-delpay="${p.id}">Remove</button></td>
+        </tr>`).join("")}</tbody></table>` : ""}
+        ${total>0 && balance>0.005 && !paidInFullOldWay ? `<form class="inline-form no-print" id="payForm">
+          <div style="font-weight:600;font-size:.88rem;margin-bottom:6px;">Record a payment or deposit</div>
+          <div class="row" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+            <div class="field"><label for="pay_amount">Amount received</label><input id="pay_amount" type="number" step="0.01" min="0.01" value="${balance.toFixed(2)}" required></div>
+            <div class="field"><label for="pay_date">Date received</label><input id="pay_date" type="date" value="${todayStr()}"></div>
+            <div class="field"><label for="pay_method">How it was paid</label><select id="pay_method">${PAYMENT_METHODS.map(m=>`<option>${m}</option>`).join("")}</select></div>
+          </div>
+          <div><button class="btn primary" type="submit">Record payment</button> <span id="payMsg" role="status" style="font-size:.82rem;color:var(--error);"></span></div>
+          <p class="sub" style="margin:6px 0 0;">Each payment is logged to Finance with its share of the sales tax. When the balance reaches $0 the invoice is marked Paid.</p>
+        </form>` : ""}
       </div>
     </div>
   `;
@@ -1923,6 +2527,34 @@ function renderInvoiceDetail(panel, inv){
     }
     saveState(); runAutomations(); renderInvoices(panel);
   };
+  const payForm = document.getElementById("payForm");
+  if(payForm) payForm.onsubmit = (e)=>{
+    e.preventDefault();
+    const res = recordInvoicePayment(inv, {amount: parseFloat(val("pay_amount")), date: val("pay_date") || todayStr(), method: document.getElementById("pay_method").value});
+    if(res.error){ document.getElementById("payMsg").textContent = res.error; return; }
+    logAudit("Invoices", `Recorded ${money(res.amount)} payment on ${invoiceNo(inv)} (${inv.customer}); ${invoiceBalance(inv)>0 ? `${money(invoiceBalance(inv))} still owed` : "paid in full"}`);
+    saveState(); runAutomations(); renderInvoices(panel);
+  };
+  detail.querySelectorAll("[data-delpay]").forEach(b=>{
+    b.onclick = ()=>{
+      if(!b.dataset.armed){
+        b.dataset.armed = "1"; b.textContent = "Confirm remove?";
+        setTimeout(()=>{ if(b.dataset.armed){ delete b.dataset.armed; b.textContent = "Remove"; } }, 4000);
+        return;
+      }
+      rememberUndo(`Removed a payment on invoice ${invoiceNo(inv)}`);
+      const pay = removeInvoicePayment(inv, b.dataset.delpay);
+      if(pay) logAudit("Invoices", `Removed ${money(pay.amount)} payment from ${invoiceNo(inv)} (${inv.customer}) and its Finance line`);
+      saveState(); runAutomations(); renderInvoices(panel);
+    };
+  });
+  document.getElementById("invDuplicate").onclick = ()=>{
+    const copy = duplicateInvoice(inv);
+    logAudit("Invoices", `Duplicated ${invoiceNo(inv)} as ${invoiceNo(copy)} for ${copy.customer}`);
+    activeInvoiceId = copy.id; editingItemId = null;
+    saveState(); renderInvoices(panel);
+  };
+  document.getElementById("invEmail").addEventListener("click", ()=>{ logAudit("Invoices", `Opened an email draft of ${invoiceNo(inv)} to ${inv.customer}`); saveState(); });
   document.getElementById("invClose").onclick = ()=>{ activeInvoiceId = null; editingItemId = null; renderInvoices(panel); };
   document.getElementById("invPrint").onclick = ()=>{
     logAudit("Invoices", `Printed invoice ${invoiceNo(inv)}: ${inv.customer}`);
@@ -1936,7 +2568,582 @@ function renderInvoiceDetail(panel, inv){
   };
 }
 
+/* ========================= ESTIMATES =========================
+   Most trades and service businesses quote before they bill. An estimate has
+   the same lines and sales tax as an invoice (the totals are computed by the
+   same code), prints as an ESTIMATE with a "valid until" date, and turns into
+   a Draft invoice in one click once the customer says yes. Estimates never
+   count as revenue or money owed. */
+let activeEstimateId = null;
+let editingEstItemId = null;
+const EST_STATUSES = ["Draft","Sent","Accepted","Declined","Invoiced"];
+function estimateNo(e){ return e.number ? "E-"+e.number : "—"; }
+function estimateStatusDisplay(e){
+  if(e.status==="Sent" && e.validUntil && parseDay(e.validUntil) < startOfToday()) return "Expired";
+  return e.status;
+}
+function nextEstimateNumber(){
+  const max = Math.max(Number(state.estimateCounter)||1000, ...state.estimates.map(e=>Number(e.number)||0));
+  state.estimateCounter = max + 1;
+  return state.estimateCounter;
+}
+function createEstimate({customer, validUntil, status, items, notes}){
+  const e = {id:uid(), number: nextEstimateNumber(), customer, issueDate: todayStr(), validUntil: validUntil||"", status: status||"Draft",
+    items: items||[], taxes: defaultInvoiceTaxes(), notes: notes||"", created: new Date().toISOString()};
+  state.estimates.push(e);
+  return e;
+}
+function convertEstimateToInvoice(est){
+  if(est.invoiceId && state.invoices.some(i=>i.id===est.invoiceId)) return null;
+  const inv = createInvoice({customer: est.customer, dueDate:"", status:"Draft",
+    items: (est.items||[]).map(i=>({id:uid(), desc:i.desc, qty:i.qty, unit:i.unit, amount:i.amount}))});
+  inv.taxes = (est.taxes||[]).map(t=>({id:uid(), label:t.label, rate:t.rate}));
+  inv.sourceEstimateId = est.id;
+  est.status = "Invoiced"; est.invoiceId = inv.id;
+  return inv;
+}
+function estimateMailto(est, cust){
+  const b = state.business;
+  const subject = `Estimate ${estimateNo(est)} from ${b.name||"us"}`;
+  const body = `Hi ${est.customer},\n\nHere is our estimate ${estimateNo(est)}${b.name?` from ${b.name}`:""} for ${money(invoiceTotal(est))}${est.validUntil?`, good until ${est.validUntil}`:""}.\n\n${billLines(est).join("\n")}${(est.notes||"").trim()?`\n\n${est.notes.trim()}`:""}\n\nJust reply to this email to go ahead, or with any questions.\n\nThanks,\n${signOff()}`;
+  const to = String((cust && cust.email)||"").replace(/[^\w.+@-]/g,"");
+  return `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+function printCurrentDoc(){
+  // Prints only #invDetail, the same way an invoice prints.
+  document.body.classList.add("printing-invoice");
+  const done = ()=>{ document.body.classList.remove("printing-invoice"); window.removeEventListener("afterprint", done); };
+  window.addEventListener("afterprint", done);
+  window.print();
+  setTimeout(done, 1500);
+}
+function renderEstimates(panel){
+  const list = [...state.estimates].sort((a,b)=>(Number(b.number)||0)-(Number(a.number)||0));
+  const open = state.estimates.filter(e=>e.status==="Sent" && estimateStatusDisplay(e)!=="Expired");
+  const won = state.estimates.filter(e=>e.status==="Accepted"||e.status==="Invoiced").length;
+  const decided = won + state.estimates.filter(e=>e.status==="Declined").length;
+  const defaultValid = todayStr(new Date(Date.now()+30*86400000));
+  panel.innerHTML = `
+    <div class="toprow">
+      <div><h2 class="title" style="margin-bottom:2px;">Estimates</h2><p class="sub" style="margin:0;">Quote the job, send it, and turn it into an invoice in one click when the customer says yes. Estimates never count as revenue.</p></div>
+      <button class="btn ghost small" id="exportEstimates" ${list.length? "" : "disabled"}>Export CSV</button>
+    </div>
+    ${list.length ? `<div class="grid cols-3" style="margin-bottom:16px;">
+      <div class="card"><div class="k">Waiting on an answer</div><div class="v">${money(open.reduce((s,e)=>s+invoiceTotal(e),0))}</div><div class="sub" style="font-size:.78rem;">${open.length} estimate${open.length===1?"":"s"} sent</div></div>
+      <div class="card"><div class="k">Won</div><div class="v">${won}</div><div class="sub" style="font-size:.78rem;">accepted or invoiced</div></div>
+      <div class="card"><div class="k">Win rate</div><div class="v">${decided ? Math.round(won/decided*100)+"%" : "—"}</div><div class="sub" style="font-size:.78rem;">of estimates with an answer</div></div>
+    </div>` : ""}
+    <form class="inline-form" id="estForm">
+      <div class="row" style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;">
+        <div class="field"><label for="est_customer">Customer</label><input id="est_customer" required list="estCustList">
+          <datalist id="estCustList">${state.customers.map(c=>`<option value="${escapeHtml(c.name)}">`).join("")}</datalist>
+        </div>
+        <div class="field"><label for="est_valid">Valid until</label><input id="est_valid" type="date" value="${defaultValid}"></div>
+        <div class="field"><label for="est_status">Status</label><select id="est_status"><option selected>Draft</option><option>Sent</option></select></div>
+      </div>
+      <div><button class="btn primary" type="submit">Create estimate</button></div>
+    </form>
+    <table>
+      <thead><tr><th>No.</th><th>Customer</th><th>Valid until</th><th>Total</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        ${list.length? list.map(e=>{
+          const disp = estimateStatusDisplay(e);
+          return `<tr>
+            <td style="white-space:nowrap;">${estimateNo(e)}</td>
+            <td>${escapeHtml(e.customer)}</td>
+            <td>${e.validUntil||"—"}</td>
+            <td>${money(invoiceTotal(e))}</td>
+            <td><span class="status-tag ${disp==='Accepted'||disp==='Invoiced'?'customer':disp==='Declined'||disp==='Expired'?'expense':'lead'}">${disp}</span></td>
+            <td><button class="btn ghost small" data-openest="${e.id}">Open</button><button class="btn ghost small" data-delest="${e.id}">Remove</button></td>
+          </tr>`;
+        }).join("") : `<tr><td colspan="6"><div class="empty">No estimates yet.</div></td></tr>`}
+      </tbody>
+    </table>
+    <div id="invDetail" style="margin-top:22px;"></div>
+  `;
+  const exportBtn = document.getElementById("exportEstimates");
+  if(exportBtn) exportBtn.onclick = ()=>{
+    downloadText("estimates.csv", toCSV(["Estimate no.","Customer","Issued","Valid until","Subtotal","Sales tax","Total","Status","Invoice no."],
+      list.map(e=>{ const inv = state.invoices.find(i=>i.id===e.invoiceId); return [estimateNo(e),e.customer,e.issueDate||"",e.validUntil||"",invoiceSubtotal(e).toFixed(2),invoiceTaxTotal(e).toFixed(2),invoiceTotal(e).toFixed(2),estimateStatusDisplay(e),inv?invoiceNo(inv):""]; })));
+    logAudit("Estimates", "Exported estimates CSV"); saveState();
+  };
+  document.getElementById("estForm").onsubmit = (ev)=>{
+    ev.preventDefault();
+    const customer = val("est_customer");
+    if(!customer) return;
+    const e = createEstimate({customer, validUntil: val("est_valid"), status: document.getElementById("est_status").value});
+    logAudit("Estimates", `Created estimate ${estimateNo(e)} for ${customer}`);
+    activeEstimateId = e.id; editingEstItemId = null;
+    saveState(); renderEstimates(panel);
+    const d = document.getElementById("est_item_desc"); if(d) d.focus();
+  };
+  panel.querySelectorAll("[data-openest]").forEach(b=>{ b.onclick = ()=>{ activeEstimateId = b.dataset.openest; editingEstItemId = null; renderEstimates(panel); }; });
+  panel.querySelectorAll("[data-delest]").forEach(b=>{
+    b.onclick = ()=>{
+      if(!b.dataset.armed){
+        b.dataset.armed = "1"; b.textContent = "Confirm remove?";
+        setTimeout(()=>{ if(b.dataset.armed){ delete b.dataset.armed; b.textContent = "Remove"; } }, 4000);
+        return;
+      }
+      const e = state.estimates.find(x=>x.id===b.dataset.delest);
+      if(e) rememberUndo(`Removed estimate ${estimateNo(e)}`);
+      state.estimates = state.estimates.filter(x=>x.id!==b.dataset.delest);
+      if(activeEstimateId===b.dataset.delest) activeEstimateId = null;
+      if(e) logAudit("Estimates", `Removed estimate ${estimateNo(e)}: ${e.customer}`);
+      saveState(); renderEstimates(panel);
+    };
+  });
+  const est = activeEstimateId && state.estimates.find(x=>x.id===activeEstimateId);
+  if(est) renderEstimateDetail(panel, est);
+}
+function renderEstimateDetail(panel, est){
+  const detail = document.getElementById("invDetail");
+  const b = state.business;
+  const cust = state.customers.find(c=>lc(c.name)===lc(est.customer));
+  const taxes = invoiceTaxLines(est);
+  const sugTax = suggestedTaxPreset();
+  const editing = editingEstItemId ? est.items.find(i=>i.id===editingEstItemId) : null;
+  const linkedInv = est.invoiceId && state.invoices.find(i=>i.id===est.invoiceId);
+  const fromLines = [b.location, b.phone, b.email, b.website].filter(Boolean).map(escapeHtml);
+  const locked = !!linkedInv;
+  detail.innerHTML = `
+    <div class="panel invoice-sheet doc-branded" style="padding:20px;${docAccentStyle()}">
+      <div class="invoice-letterhead" style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--line);">
+        <div class="doc-from">
+          ${docLogoHtml()}
+          <div class="doc-bizname" style="font-family:var(--serif);font-weight:800;font-size:1.25rem;letter-spacing:-.02em;">${b.name ? escapeHtml(b.name) : `<span class="no-print" style="color:var(--error);">Add your business name in Business Setup</span>`}</div>
+          ${fromLines.length ? `<div style="font-size:.8rem;color:var(--text-dim);line-height:1.5;margin-top:4px;">${fromLines.join("<br>")}</div>` : ""}
+          ${b.taxNumber ? `<div style="font-size:.8rem;color:var(--text-dim);margin-top:4px;">GST/HST no. ${escapeHtml(b.taxNumber)}</div>` : ""}
+        </div>
+        <div style="text-align:right;">
+          <div class="doc-title" style="font-weight:800;font-size:1.05rem;letter-spacing:.06em;">ESTIMATE</div>
+          <div style="font-size:.82rem;line-height:1.6;">
+            <div>No. ${estimateNo(est)}</div>
+            <div>Issued ${est.issueDate||"—"}</div>
+            <div>Valid until ${est.validUntil||"—"}</div>
+            <div class="no-print">Status: ${estimateStatusDisplay(est)}</div>
+          </div>
+        </div>
+      </div>
+      <div class="toprow">
+        <div>
+          <div style="font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-dim);">Prepared for</div>
+          <div style="font-weight:700;">${escapeHtml(est.customer)}</div>
+          ${cust && (cust.email||cust.phone) ? `<div style="font-size:.8rem;color:var(--text-dim);line-height:1.5;">${[cust.email,cust.phone].filter(Boolean).map(escapeHtml).join("<br>")}</div>` : ""}
+        </div>
+        <div>
+          ${linkedInv ? `<button class="btn ghost small no-print" type="button" id="estOpenInvoice">Open invoice ${invoiceNo(linkedInv)}</button>`
+            : `<button class="btn primary small no-print" type="button" id="estConvert" ${est.items.length?"":"disabled"}>Turn into invoice</button>`}
+          <a class="btn ghost small no-print" id="estEmail" href="${escapeHtml(estimateMailto(est, cust))}" title="Opens your email app with the estimate written out. Nothing is sent until you press Send there.">Email</a>
+          <button class="btn ghost small no-print" type="button" id="estPrint">Print / Save as PDF</button>
+          <button class="btn ghost small no-print" type="button" id="estClose">Close</button>
+        </div>
+      </div>
+      <table style="margin:14px 0;">
+        <thead><tr><th>Description</th><th style="text-align:right;">Qty</th><th style="text-align:right;">Unit price</th><th style="text-align:right;">Amount</th><th class="no-print"></th></tr></thead>
+        <tbody>
+          ${est.items.length? est.items.map(i=>`<tr>
+            <td>${escapeHtml(i.desc)}</td>
+            <td style="text-align:right;">${i.qty!=null ? escapeHtml(String(i.qty)) : "1"}</td>
+            <td style="text-align:right;">${money(i.unit!=null ? i.unit : i.amount)}</td>
+            <td style="text-align:right;">${money(i.amount)}</td>
+            <td class="no-print" style="white-space:nowrap;text-align:right;">${locked?"":`<button class="btn ghost small" data-editestitem="${i.id}">Edit</button><button class="btn ghost small" data-delestitem="${i.id}">Remove</button>`}</td>
+          </tr>`).join("") : `<tr><td colspan="5"><div class="empty">No line items yet.</div></td></tr>`}
+        </tbody>
+        <tfoot>
+          <tr><td colspan="3" style="text-align:right;">Subtotal</td><td style="text-align:right;">${money(invoiceSubtotal(est))}</td><td class="no-print"></td></tr>
+          ${taxes.map(t=>`<tr><td colspan="3" style="text-align:right;">${escapeHtml(t.label)} (${t.rate}%)</td><td style="text-align:right;">${money(t.amount)}</td><td class="no-print" style="text-align:right;">${locked?"":`<button class="btn ghost small" data-delesttax="${t.id}">Remove</button>`}</td></tr>`).join("")}
+          <tr><td colspan="3" style="text-align:right;font-weight:700;">Total</td><td style="text-align:right;font-weight:700;">${money(invoiceTotal(est))}</td><td class="no-print"></td></tr>
+        </tfoot>
+      </table>
+      ${(est.notes||"").trim() ? `<div style="font-size:.82rem;white-space:pre-wrap;margin-bottom:14px;">${escapeHtml(est.notes)}</div>` : ""}
+      ${locked ? `<p class="sub no-print">This estimate became invoice ${invoiceNo(linkedInv)}, so its lines are locked. Change the invoice instead.</p>` : `
+      <form class="inline-form no-print" id="estItemForm">
+        <div class="row" style="display:grid;grid-template-columns:3fr 1fr 1fr;gap:10px;">
+          <div class="field"><label for="est_item_desc">${editing ? "Edit line item" : "Line item description"}</label><input id="est_item_desc" required list="estCatalogList" value="${editing?escapeHtml(editing.desc):""}">
+            <datalist id="estCatalogList">${state.catalog.map(c=>`<option value="${escapeHtml(c.name)}">`).join("")}</datalist>
+          </div>
+          <div class="field"><label for="est_item_qty">Qty</label><input id="est_item_qty" type="number" step="any" min="0" value="${editing && editing.qty!=null ? escapeHtml(String(editing.qty)) : "1"}"></div>
+          <div class="field"><label for="est_item_amount">Unit price</label><input id="est_item_amount" type="number" step="0.01" required value="${editing ? escapeHtml(String(editing.unit!=null?editing.unit:editing.amount)) : ""}"></div>
+        </div>
+        <div><button class="btn primary" type="submit">${editing ? "Save line item" : "Add line item"}</button>${editing ? ` <button class="btn ghost small" type="button" id="estItemCancel">Cancel</button>` : ""}</div>
+      </form>
+      <form class="inline-form no-print" id="estTaxForm" style="margin-top:12px;">
+        <div class="row" style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;">
+          <div class="field"><label for="est_tax_preset">Add sales tax</label><select id="est_tax_preset">
+            ${TAX_PRESETS.map(t=>`<option value="${t.id}" ${t.id===sugTax.id?"selected":""}>${t.name}</option>`).join("")}
+            <option value="custom">Custom (e.g. PST or QST)</option>
+          </select></div>
+          <div class="field"><label for="est_tax_label">Label</label><input id="est_tax_label" value="${sugTax.label}"></div>
+          <div class="field"><label for="est_tax_rate">Rate %</label><input id="est_tax_rate" type="number" step="0.001" min="0" value="${sugTax.rate}"></div>
+        </div>
+        <div><button class="btn ghost small" type="submit">Add tax line</button></div>
+      </form>
+      <div class="field no-print" style="margin-top:12px;"><label for="est_notes">Notes printed on the estimate (scope, what's not included, deposit asked for)</label><textarea id="est_notes" rows="2">${escapeHtml(est.notes||"")}</textarea></div>
+      <div class="row no-print" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:440px;margin-top:10px;">
+        <div class="field"><label for="estStatusSelect">Status</label><select id="estStatusSelect">
+          ${EST_STATUSES.filter(st=>st!=="Invoiced").map(st=>`<option ${est.status===st?"selected":""}>${st}</option>`).join("")}
+        </select></div>
+        <div class="field"><label for="estValidInput">Valid until</label><input id="estValidInput" type="date" value="${escapeHtml(est.validUntil||"")}"></div>
+      </div>`}
+    </div>
+  `;
+  const rerender = ()=>{ saveState(); renderEstimates(panel); };
+  const conv = document.getElementById("estConvert");
+  if(conv) conv.onclick = ()=>{
+    const inv = convertEstimateToInvoice(est);
+    if(!inv) return;
+    logAudit("Estimates", `Turned estimate ${estimateNo(est)} (${est.customer}) into invoice ${invoiceNo(inv)} (${money(invoiceTotal(inv))})`);
+    saveState(); runAutomations();
+    activeInvoiceId = inv.id; editingItemId = null; activeTab = "invoices"; render();
+  };
+  const openInv = document.getElementById("estOpenInvoice");
+  if(openInv) openInv.onclick = ()=>{ activeInvoiceId = linkedInv.id; editingItemId = null; activeTab = "invoices"; render(); };
+  document.getElementById("estEmail").addEventListener("click", ()=>{
+    if(est.status==="Draft") est.status = "Sent";
+    logAudit("Estimates", `Opened an email draft of ${estimateNo(est)} to ${est.customer}`); saveState();
+  });
+  document.getElementById("estPrint").onclick = ()=>{ logAudit("Estimates", `Printed estimate ${estimateNo(est)}: ${est.customer}`); saveState(); printCurrentDoc(); };
+  document.getElementById("estClose").onclick = ()=>{ activeEstimateId = null; editingEstItemId = null; renderEstimates(panel); };
+  if(locked) return;
+  document.getElementById("estItemForm").onsubmit = (ev)=>{
+    ev.preventDefault();
+    const desc = val("est_item_desc"), unit = parseFloat(val("est_item_amount")), qtyRaw = val("est_item_qty");
+    const qty = qtyRaw==="" ? 1 : parseFloat(qtyRaw);
+    if(!desc || isNaN(unit) || isNaN(qty)) return;
+    const amount = round2(qty*unit);
+    if(editing) Object.assign(editing, {desc, qty, unit, amount});
+    else est.items.push({id:uid(), desc, qty, unit, amount});
+    logAudit("Estimates", `${editing?"Edited":"Added"} line item on ${estimateNo(est)} (${est.customer}): ${desc} (${money(amount)})`);
+    editingEstItemId = null; rerender();
+    const d = document.getElementById("est_item_desc"); if(d) d.focus();
+  };
+  const cancel = document.getElementById("estItemCancel");
+  if(cancel) cancel.onclick = ()=>{ editingEstItemId = null; renderEstimates(panel); };
+  const descIn = document.getElementById("est_item_desc");
+  descIn.addEventListener("input", ()=>{
+    const match = state.catalog.find(c=>c.name===descIn.value);
+    const amt = document.getElementById("est_item_amount");
+    if(match && !amt.value) amt.value = match.price;
+  });
+  detail.querySelectorAll("[data-editestitem]").forEach(x=>{ x.onclick = ()=>{ editingEstItemId = x.dataset.editestitem; renderEstimates(panel); document.getElementById("est_item_desc").focus(); }; });
+  detail.querySelectorAll("[data-delestitem]").forEach(x=>{ x.onclick = ()=>{ est.items = est.items.filter(i=>i.id!==x.dataset.delestitem); if(editingEstItemId===x.dataset.delestitem) editingEstItemId = null; rerender(); }; });
+  const preset = document.getElementById("est_tax_preset");
+  preset.onchange = ()=>{ const p = TAX_PRESETS.find(t=>t.id===preset.value); document.getElementById("est_tax_label").value = p ? p.label : ""; document.getElementById("est_tax_rate").value = p ? p.rate : ""; };
+  document.getElementById("estTaxForm").onsubmit = (ev)=>{
+    ev.preventDefault();
+    const label = val("est_tax_label") || "Tax", rate = parseFloat(val("est_tax_rate"));
+    if(isNaN(rate) || rate<0) return;
+    if(!Array.isArray(est.taxes)) est.taxes = [];
+    est.taxes.push({id:uid(), label, rate}); rerender();
+  };
+  detail.querySelectorAll("[data-delesttax]").forEach(x=>{ x.onclick = ()=>{ est.taxes = (est.taxes||[]).filter(t=>t.id!==x.dataset.delesttax); rerender(); }; });
+  document.getElementById("est_notes").onchange = (ev)=>{ est.notes = ev.target.value; rerender(); };
+  document.getElementById("estStatusSelect").onchange = (ev)=>{ est.status = ev.target.value; logAudit("Estimates", `${estimateNo(est)} (${est.customer}) marked ${est.status}`); rerender(); };
+  document.getElementById("estValidInput").onchange = (ev)=>{ est.validUntil = ev.target.value; rerender(); };
+}
+
 /* ========================= CRM ========================= */
+/* ---- Customer statement ----
+   Everything billed to one customer and everything they've paid, with a
+   running balance and how late what's still owed is. The figures come from
+   the invoices and payments themselves; nothing is estimated. */
+let activeStatementId = null;
+/* ---- Customer page ----
+   One place for everything about a customer: their details (editable), what
+   they've been billed and paid, every invoice and estimate, and the next
+   follow-up. Invoices and estimates are matched by the customer's name or
+   company, the same way the statement does it. */
+let activeCustomerId = null;
+function customerNameMatches(c, name){
+  const names = [lc(c.name), lc(c.company)].filter(Boolean);
+  return names.includes(lc(name));
+}
+function customerHistory(c){
+  const invoices = state.invoices.filter(i=>customerNameMatches(c, i.customer))
+    .sort((a,b)=>String(b.issueDate||"").localeCompare(String(a.issueDate||"")) || (Number(b.number)||0)-(Number(a.number)||0));
+  const estimates = (state.estimates||[]).filter(e=>customerNameMatches(c, e.customer))
+    .sort((a,b)=>(Number(b.number)||0)-(Number(a.number)||0));
+  const sent = invoices.filter(i=>i.status!=="Draft");
+  const billed = round2(sent.reduce((t,i)=>t+invoiceTotal(i),0));
+  const paid = round2(sent.reduce((t,i)=>t+Math.min(invoiceTotal(i), invoicePaidAmount(i)),0));
+  return {invoices, estimates, billed, paid, owes: customerOwes(c)};
+}
+/* ---- Finding customers in a long list ----
+   A filter box (name, company, email, phone, notes), a status filter, and a
+   sort: by name, by who owes you most, or by the soonest follow-up. */
+let custView = {q:"", status:"", sort:"name"};
+const CUSTOMER_STATUSES = ["Lead","Prospect","Customer","Repeat Customer","Inactive"];
+function filterCustomers(list, view){
+  view = view || custView;
+  const words = lc(view.q).split(/\s+/).filter(Boolean);
+  let out = list.filter(c=>{
+    if(view.status && c.status!==view.status) return false;
+    const hay = [c.name, c.company, c.email, c.phone, c.notes].map(lc).join(" ");
+    return words.every(w=>hay.includes(w));
+  });
+  const byName = (a,b)=>String(a.name).localeCompare(String(b.name));
+  if(view.sort==="owes") out = out.map(c=>({c, o:customerOwes(c)})).sort((a,b)=>b.o-a.o || byName(a.c,b.c)).map(x=>x.c);
+  else if(view.sort==="follow") out.sort((a,b)=>(a.followUp?0:1)-(b.followUp?0:1) || String(a.followUp||"").localeCompare(String(b.followUp||"")) || byName(a,b));
+  else out.sort(byName);
+  return out;
+}
+/* ---- Import customers from a spreadsheet ----
+   Most owners already keep a list in Excel, Google Sheets or another app.
+   Any CSV with a header row works: the columns are found by their names
+   (Name, Company, Email, Phone, Status, Follow-up, Notes, and common
+   variants like "Customer", "Business", "Mobile" or "First name" + "Last
+   name"). A Foreman export comes back in as it went out. Rows with no name
+   and people already in Foreman (same email, or same name) are skipped. */
+let custImport = null;
+function guessCustomerColumns(header){
+  const norm = header.map(h=>lc(h).replace(/[^a-z]/g,""));
+  const find = (...names)=>norm.findIndex(h=>names.includes(h));
+  return {
+    name: find("name","customer","customername","contact","contactname","fullname","client","clientname","displayname"),
+    first: find("firstname","first","givenname"),
+    last: find("lastname","last","surname","familyname"),
+    company: find("company","companyname","business","businessname","organization","organisation"),
+    email: find("email","emailaddress","email1","primaryemail"),
+    phone: find("phone","phonenumber","mobile","mobilephone","cell","cellphone","telephone","tel","primaryphone"),
+    status: find("status","type","customertype"),
+    followUp: find("followup","followupon","followupdate","nextfollowup"),
+    notes: find("notes","note","comments","comment","memo")
+  };
+}
+function parseCustomerCSV(text, existing){
+  const rows = parseCSV(text).filter(r=>r.some(x=>String(x).trim()!==""));
+  if(rows.length<2) return {error:"There's no list in that file. It needs a header row (like Name, Email, Phone) and at least one customer under it."};
+  const col = guessCustomerColumns(rows[0]);
+  if(col.name<0 && col.first<0 && col.company<0) return {error:"Foreman couldn't find a Name or Company column. Check the first row of the file names its columns, for example Name, Company, Email, Phone."};
+  const at = (r,i)=>i>=0 && r[i]!=null ? String(r[i]).trim() : "";
+  const seenEmail = new Set((existing||[]).map(c=>lc(c.email)).filter(Boolean));
+  const seenName = new Set((existing||[]).map(c=>lc(c.name)).filter(Boolean));
+  const out = []; let noName = 0, dupes = 0, badDates = 0;
+  for(const r of rows.slice(1)){
+    let name = at(r,col.name) || [at(r,col.first), at(r,col.last)].filter(Boolean).join(" ") || at(r,col.company);
+    if(!name){ noName++; continue; }
+    const email = at(r,col.email);
+    if((email && seenEmail.has(lc(email))) || seenName.has(lc(name))){ dupes++; continue; }
+    if(email) seenEmail.add(lc(email)); seenName.add(lc(name));
+    const st = at(r,col.status);
+    const status = CUSTOMER_STATUSES.find(x=>lc(x)===lc(st)) || (lc(st)==="active" ? "Customer" : "Customer");
+    let followUp = at(r,col.followUp).replace(/\//g,"-");
+    if(followUp && !(/^\d{4}-\d{2}-\d{2}$/.test(followUp) && isSaneDateStr(followUp))){ badDates++; followUp = ""; }
+    out.push({name: name.slice(0,200), company: at(r,col.company).slice(0,200), email: email.slice(0,200), phone: at(r,col.phone).slice(0,60), status, followUp, notes: at(r,col.notes).slice(0,2000)});
+    if(out.length>=5000) break;
+  }
+  return {rows: out, noName, dupes, badDates};
+}
+function openCustomerPage(id){ activeCustomerId = id; activeStatementId = null; goTab("crm"); }
+function renderCustomerPage(panel, c){
+  const box = document.getElementById("custDetail");
+  if(!box) return;
+  const h = customerHistory(c);
+  const t = todayStr();
+  const fu = c.followUp ? (c.followUp < t ? `was due ${escapeHtml(c.followUp)}` : c.followUp===t ? "due today" : `on ${escapeHtml(c.followUp)}`) : "none set";
+  const statuses = ["Lead","Prospect","Customer","Repeat Customer","Inactive"];
+  if(c.status && !statuses.includes(c.status)) statuses.push(c.status);
+  box.innerHTML = `
+    <section class="panel cust-page" id="custPage" aria-labelledby="cpTitle" style="padding:20px;">
+      <div class="toprow">
+        <div>
+          <h3 class="title" id="cpTitle" tabindex="-1" style="margin:0 0 2px;">${escapeHtml(c.name)}</h3>
+          <p class="sub" style="margin:0;">${[c.company && lc(c.company)!==lc(c.name) ? escapeHtml(c.company) : "", `<span class="status-tag ${c.status==='Lead'?'lead':c.status==='Inactive'?'inactive':'customer'}">${escapeHtml(c.status||"Customer")}</span>`, c.email ? `<a href="mailto:${escapeHtml(c.email)}">${escapeHtml(c.email)}</a>` : "", c.phone ? `<a href="tel:${escapeHtml(c.phone.replace(/[^0-9+]/g,""))}">${escapeHtml(c.phone)}</a>` : ""].filter(Boolean).join(" · ")}</p>
+        </div>
+        <div>
+          <button class="btn primary small" type="button" id="cpNewInv">New invoice</button>
+          <button class="btn ghost small" type="button" id="cpStatement">Statement</button>
+          <button class="btn ghost small" type="button" id="cpClose">Close</button>
+        </div>
+      </div>
+      <div class="grid cols-3" style="margin:14px 0;">
+        <div class="card"><div class="k">Billed</div><div class="v" id="cpBilled">${money(h.billed)}</div></div>
+        <div class="card"><div class="k">Paid</div><div class="v pos" id="cpPaid">${money(h.paid)}</div></div>
+        <div class="card"><div class="k">Owes you</div><div class="v ${h.owes>0?"neg":""}" id="cpOwes">${money(h.owes)}</div></div>
+      </div>
+      <div class="cp-follow" id="cpFollow">
+        <div><strong>Follow-up:</strong> <span id="cpFollowWhen">${fu}</span></div>
+        <div class="cp-follow-btns">
+          ${c.followUp ? `<button class="btn ghost small" type="button" id="cpFollowDone">Followed up</button>` : ""}
+          <button class="btn ghost small" type="button" data-cpfollow="7">In 1 week</button>
+          <button class="btn ghost small" type="button" data-cpfollow="14">In 2 weeks</button>
+          <button class="btn ghost small" type="button" data-cpfollow="30">In a month</button>
+        </div>
+      </div>
+      <h4 class="cp-h">Invoices</h4>
+      <table id="cpInvoices">
+        <thead><tr><th>No.</th><th>Date</th><th style="text-align:right;">Total</th><th style="text-align:right;">Still owed</th><th>Status</th></tr></thead>
+        <tbody>${h.invoices.length ? h.invoices.map(i=>`<tr>
+          <td><button type="button" class="link-btn" data-cpinv="${i.id}">${escapeHtml(invoiceNo(i))}</button></td>
+          <td style="white-space:nowrap;">${escapeHtml(i.issueDate||"—")}</td>
+          <td style="text-align:right;">${money(invoiceTotal(i))}</td>
+          <td style="text-align:right;">${i.status==="Sent" ? money(invoiceBalance(i)) : "—"}</td>
+          <td>${escapeHtml(invoiceStatusDisplay(i))}</td></tr>`).join("")
+          : `<tr><td colspan="5"><div class="empty">No invoices for ${escapeHtml(c.name)} yet.</div></td></tr>`}</tbody>
+      </table>
+      <h4 class="cp-h">Estimates</h4>
+      <table id="cpEstimates">
+        <thead><tr><th>No.</th><th style="text-align:right;">Total</th><th>Status</th></tr></thead>
+        <tbody>${h.estimates.length ? h.estimates.map(e=>`<tr>
+          <td><button type="button" class="link-btn" data-cpest="${e.id}">${escapeHtml(estimateNo(e))}</button></td>
+          <td style="text-align:right;">${money(invoiceTotal(e))}</td>
+          <td>${escapeHtml(estimateStatusDisplay(e))}</td></tr>`).join("")
+          : `<tr><td colspan="3"><div class="empty">No estimates for ${escapeHtml(c.name)} yet.</div></td></tr>`}</tbody>
+      </table>
+      <details class="cp-edit" id="cpEditBox">
+        <summary>Edit details</summary>
+        <form id="cpForm" style="margin-top:12px;">
+          <div class="row" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px;">
+            <div class="field"><label for="cp_name">Name</label><input id="cp_name" required value="${escapeHtml(c.name)}"></div>
+            <div class="field"><label for="cp_company">Company</label><input id="cp_company" value="${escapeHtml(c.company||"")}"></div>
+            <div class="field"><label for="cp_status">Status</label><select id="cp_status">${statuses.map(x=>`<option${x===c.status?" selected":""}>${escapeHtml(x)}</option>`).join("")}</select></div>
+            <div class="field"><label for="cp_email">Email</label><input id="cp_email" type="email" value="${escapeHtml(c.email||"")}"></div>
+            <div class="field"><label for="cp_phone">Phone</label><input id="cp_phone" value="${escapeHtml(c.phone||"")}"></div>
+            <div class="field"><label for="cp_followup">Follow up on</label><input id="cp_followup" type="date" value="${escapeHtml(c.followUp||"")}"></div>
+          </div>
+          <div class="field"><label for="cp_notes">Notes</label><textarea id="cp_notes">${escapeHtml(c.notes||"")}</textarea></div>
+          ${(h.invoices.length || h.estimates.length) ? `<label class="cp-check"><input type="checkbox" id="cp_rename" checked> If the name changes, change it on their ${h.invoices.length+h.estimates.length} invoice${h.invoices.length+h.estimates.length===1?"":"s"} and estimates too</label>` : ""}
+          <div><button class="btn primary" type="submit">Save changes</button></div>
+        </form>
+      </details>
+    </section>`;
+  const rerender = ()=>{ saveState(); renderCrm(panel); };
+  document.getElementById("cpClose").onclick = ()=>{ activeCustomerId = null; renderCrm(panel); };
+  document.getElementById("cpStatement").onclick = ()=>{ activeStatementId = c.id; renderCrm(panel); const d = document.getElementById("invDetail"); if(d && d.scrollIntoView) d.scrollIntoView({block:"start"}); };
+  document.getElementById("cpNewInv").onclick = ()=>{
+    const inv = createInvoice({customer: c.company && lc(c.company)!==lc(c.name) ? c.company : c.name});
+    logAudit("Invoices", `Started invoice ${invoiceNo(inv)} for ${c.name} from their customer page`);
+    saveState(); activeInvoiceId = inv.id; editingItemId = null; goTab("invoices");
+  };
+  const done = document.getElementById("cpFollowDone");
+  if(done) done.onclick = ()=>{ rememberUndo(`Cleared follow-up for ${c.name}`); c.followUp = ""; logAudit("Customers", `Followed up with ${c.name}`); rerender(); };
+  box.querySelectorAll("[data-cpfollow]").forEach(b=>{ b.onclick = ()=>{
+    rememberUndo(`Changed follow-up for ${c.name}`);
+    c.followUp = addDays(Number(b.dataset.cpfollow));
+    logAudit("Customers", `Set a follow-up with ${c.name} for ${c.followUp}`); rerender();
+  }; });
+  box.querySelectorAll("[data-cpinv]").forEach(b=>{ b.onclick = ()=>{ activeInvoiceId = b.dataset.cpinv; editingItemId = null; goTab("invoices"); }; });
+  box.querySelectorAll("[data-cpest]").forEach(b=>{ b.onclick = ()=>{ activeEstimateId = b.dataset.cpest; editingEstItemId = null; goTab("estimates"); }; });
+  document.getElementById("cpForm").onsubmit = (e)=>{
+    e.preventDefault();
+    const name = val("cp_name");
+    if(!name) return;
+    rememberUndo(`Edited customer ${c.name}`);
+    const oldNames = [c.name, c.company].filter(Boolean).map(lc);
+    const renameBox = document.getElementById("cp_rename");
+    const newCompany = val("cp_company");
+    if(renameBox && renameBox.checked){
+      const swap = (doc)=>{
+        const n = lc(doc.customer);
+        if(c.company && n===lc(c.company) && lc(c.company)!==lc(c.name)) { if(newCompany) doc.customer = newCompany; }
+        else if(oldNames.includes(n)) doc.customer = name;
+      };
+      h.invoices.forEach(swap); h.estimates.forEach(swap);
+    }
+    c.name = name; c.company = newCompany; c.status = document.getElementById("cp_status").value;
+    c.email = val("cp_email"); c.phone = val("cp_phone"); c.followUp = val("cp_followup"); c.notes = val("cp_notes");
+    logAudit("Customers", `Updated details for ${c.name}`);
+    saveState(); runAutomations(); renderCrm(panel);
+  };
+}
+function customerInvoices(c){
+  const names = [lc(c.name), lc(c.company)].filter(Boolean);
+  return state.invoices.filter(i=>i.status!=="Draft" && names.includes(lc(i.customer)));
+}
+function customerOwes(c){ return round2(customerInvoices(c).filter(i=>i.status==="Sent").reduce((s,i)=>s+invoiceBalance(i),0)); }
+function computeStatement(c, today){
+  today = today || startOfToday();
+  const invs = customerInvoices(c);
+  const rows = [];
+  invs.forEach(i=>{
+    const n = Number(i.number)||0;
+    rows.push({date: invoiceIssued(i)||"", kind:"invoice", seq:n, label:`Invoice ${invoiceNo(i)}${i.dueDate?` (due ${i.dueDate})`:""}`, charge: invoiceTotal(i), payment:0});
+    const pays = invoicePayments(i);
+    if(pays.length) pays.forEach((p,ix)=>rows.push({date:p.date||"", kind:"payment", seq:n+ix/1000, label:`Payment on ${invoiceNo(i)}${p.method?` — ${p.method}`:""}`, charge:0, payment:Number(p.amount)||0}));
+    else if(i.financeLogged){
+      const t = state.finance.transactions.find(t=>t.invoiceId===i.id);
+      rows.push({date:(t && t.date) || invoiceIssued(i) || "", kind:"payment", seq:n, label:`Payment on ${invoiceNo(i)}`, charge:0, payment:invoiceTotal(i)});
+    }
+  });
+  // by date; on the same day, bills before payments, then in invoice order
+  rows.sort((a,b)=>String(a.date).localeCompare(String(b.date)) || (a.kind===b.kind ? 0 : a.kind==="invoice" ? -1 : 1) || a.seq-b.seq);
+  let run = 0;
+  rows.forEach(r=>{ run = round2(run + r.charge - r.payment); r.balance = run; });
+  const buckets = AGING_BUCKETS.map(label=>({label, total:0}));
+  invs.filter(i=>i.status==="Sent" && invoiceBalance(i)>0).forEach(i=>{
+    const late = i.dueDate ? Math.round((today - parseDay(i.dueDate))/86400000) : 0;
+    const ix = late<=0 ? 0 : late<=30 ? 1 : late<=60 ? 2 : late<=90 ? 3 : 4;
+    buckets[ix].total = round2(buckets[ix].total + invoiceBalance(i));
+  });
+  return {rows, buckets, owing: round2(buckets.reduce((s,b)=>s+b.total,0)),
+    billed: round2(rows.reduce((s,r)=>s+r.charge,0)), paid: round2(rows.reduce((s,r)=>s+r.payment,0))};
+}
+function statementMailto(c, st){
+  const b = state.business;
+  const lines = st.rows.map(r=>`${r.date}  ${r.label}  ${r.charge?money(r.charge):"-"+money(r.payment)}`).slice(-25);
+  const body = `Hi ${c.name},\n\nHere is your account statement${b.name?` from ${b.name}`:""} as of ${todayStr()}.\n\n${lines.join("\n")}\n\nAmount owing: ${money(st.owing)}${(b.invoiceTerms||"").trim()?`\n\n${b.invoiceTerms.trim()}`:""}\n\nThanks,\n${signOff()}`;
+  const to = String(c.email||"").replace(/[^\w.+@-]/g,"");
+  return `mailto:${to}?subject=${encodeURIComponent(`Account statement from ${b.name||"us"}`)}&body=${encodeURIComponent(body)}`;
+}
+function renderStatement(panel, c){
+  const detail = document.getElementById("invDetail");
+  if(!detail) return;
+  const b = state.business;
+  const st = computeStatement(c);
+  const fromLines = [b.location, b.phone, b.email, b.website].filter(Boolean).map(escapeHtml);
+  detail.innerHTML = `
+    <div class="panel invoice-sheet doc-branded" style="padding:20px;${docAccentStyle()}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--line);">
+        <div class="doc-from">
+          ${docLogoHtml()}
+          <div class="doc-bizname" style="font-family:var(--serif);font-weight:800;font-size:1.25rem;letter-spacing:-.02em;">${b.name ? escapeHtml(b.name) : `<span class="no-print" style="color:var(--error);">Add your business name in Business Setup</span>`}</div>
+          ${fromLines.length ? `<div style="font-size:.8rem;color:var(--text-dim);line-height:1.5;margin-top:4px;">${fromLines.join("<br>")}</div>` : ""}
+        </div>
+        <div style="text-align:right;">
+          <div class="doc-title" style="font-weight:800;font-size:1.05rem;letter-spacing:.06em;">STATEMENT</div>
+          <div style="font-size:.82rem;line-height:1.6;">As of ${todayStr()}</div>
+        </div>
+      </div>
+      <div class="toprow">
+        <div>
+          <div style="font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-dim);">Account</div>
+          <div style="font-weight:700;">${escapeHtml(c.name)}</div>
+          ${[c.company && lc(c.company)!==lc(c.name) ? c.company : "", c.email, c.phone].filter(Boolean).length ? `<div style="font-size:.8rem;color:var(--text-dim);line-height:1.5;">${[c.company && lc(c.company)!==lc(c.name) ? c.company : "", c.email, c.phone].filter(Boolean).map(escapeHtml).join("<br>")}</div>` : ""}
+        </div>
+        <div>
+          <a class="btn ghost small no-print" id="stEmail" href="${escapeHtml(statementMailto(c, st))}" title="Opens your email app with the statement written out. Nothing is sent until you press Send there.">Email</a>
+          <button class="btn ghost small no-print" type="button" id="stPrint">Print / Save as PDF</button>
+          <button class="btn ghost small no-print" type="button" id="stClose">Close</button>
+        </div>
+      </div>
+      <table style="margin:14px 0;" id="stRows">
+        <thead><tr><th>Date</th><th>Details</th><th style="text-align:right;">Billed</th><th style="text-align:right;">Paid</th><th style="text-align:right;">Balance</th></tr></thead>
+        <tbody>${st.rows.length ? st.rows.map(r=>`<tr><td style="white-space:nowrap;">${escapeHtml(r.date)}</td><td>${escapeHtml(r.label)}</td><td style="text-align:right;">${r.charge?money(r.charge):""}</td><td style="text-align:right;">${r.payment?money(r.payment):""}</td><td style="text-align:right;">${money(r.balance)}</td></tr>`).join("")
+          : `<tr><td colspan="5"><div class="empty">No invoices sent to ${escapeHtml(c.name)} yet. (Drafts aren't included.)</div></td></tr>`}</tbody>
+        <tfoot><tr><td colspan="4" style="text-align:right;font-weight:700;">Amount owing</td><td style="text-align:right;font-weight:700;" id="stOwing">${money(st.owing)}</td></tr></tfoot>
+      </table>
+      ${st.owing>0 ? `<table class="keep-cols" style="margin:0 0 10px;"><thead><tr>${st.buckets.map(x=>`<th style="text-align:right;">${x.label}</th>`).join("")}</tr></thead><tbody><tr>${st.buckets.map(x=>`<td style="text-align:right;">${money(x.total)}</td>`).join("")}</tr></tbody></table>` : ""}
+      ${(b.invoiceTerms||"").trim() ? `<div style="font-size:.8rem;color:var(--text-dim);white-space:pre-wrap;">${escapeHtml(b.invoiceTerms)}</div>` : ""}
+    </div>`;
+  document.getElementById("stEmail").addEventListener("click", ()=>{ logAudit("Customers", `Opened an email draft of the statement for ${c.name}`); saveState(); });
+  document.getElementById("stPrint").onclick = ()=>{ logAudit("Customers", `Printed statement for ${c.name}`); saveState(); printCurrentDoc(); };
+  document.getElementById("stClose").onclick = ()=>{ activeStatementId = null; renderCrm(panel); };
+}
+
+function custRowsHtml(shown, total){
+  if(!total) return `<tr><td colspan="6"><div class="empty">No customers yet.</div></td></tr>`;
+  if(!shown.length) return `<tr><td colspan="6"><div class="empty">No customers match. <button type="button" class="link-btn" id="custClearFilter">Show everyone</button></div></td></tr>`;
+  return shown.map(c=>`
+          <tr>
+            <td><button type="button" class="link-btn" data-cust="${c.id}" aria-label="Open ${escapeHtml(c.name)}">${escapeHtml(c.name)}</button>${c.email?`<div style="color:var(--text-dim);font-size:.76rem;">${escapeHtml(c.email)}</div>`:""}</td>
+            <td>${escapeHtml(c.company||"—")}</td>
+            <td><span class="status-tag ${c.status==='Lead'?'lead':c.status==='Inactive'?'inactive':'customer'}">${escapeHtml(c.status)}</span></td>
+            <td>${escapeHtml(c.followUp||"—")}</td>
+            <td style="text-align:right;">${(()=>{ const o = customerOwes(c); return o>0 ? money(o) : "—"; })()}</td>
+            <td style="white-space:nowrap;"><button class="btn ghost small" data-statement="${c.id}">Statement</button><button class="btn ghost small" data-del="${c.id}">Remove</button></td>
+          </tr>`).join("");
+}
 function renderCrm(panel){
   const list = [...state.customers].sort((a,b)=>a.name.localeCompare(b.name));
   panel.innerHTML = `
@@ -1964,19 +3171,35 @@ function renderCrm(panel){
       <div class="field"><label>Notes</label><textarea id="c_notes"></textarea></div>
       <div><button class="btn primary" type="submit">Add customer</button></div>
     </form>
+    <details class="inline-form" id="custImportPanel" ${custImport?"open":""} style="padding:12px 14px;">
+      <summary style="cursor:pointer;font-weight:600;">Import customers from a spreadsheet (CSV)</summary>
+      <div id="custImportBox" style="margin-top:10px;">
+        <p class="sub" style="margin:0 0 10px;">In Excel or Google Sheets, use File, then Download or Save As, and pick CSV. Foreman finds the Name, Company, Email, Phone, Status, Follow-up and Notes columns by their headings, shows you the list first, and skips anyone already here.</p>
+        <label class="btn ghost small" style="cursor:pointer;position:relative;">Choose a CSV file<input type="file" id="custFile" accept=".csv,text/csv,text/plain" style="position:absolute;opacity:0;width:1px;height:1px;"></label>
+        ${custImport && custImport.error ? `<div class="warn-box" id="custImportError" role="alert" style="margin-top:10px;">${escapeHtml(custImport.error)}</div><div style="margin-top:8px;"><button class="btn ghost small" type="button" id="custImportCancel">Close</button></div>` : ""}
+        ${custImport && custImport.rows ? `
+          <div id="custImportPreview" style="margin-top:12px;">
+            <p style="margin:0 0 8px;"><strong id="custImportCount">${custImport.rows.length} new customer${custImport.rows.length===1?"":"s"}</strong> found in ${escapeHtml(custImport.file||"the file")}.${custImport.dupes?` ${custImport.dupes} already in Foreman will be skipped.`:""}${custImport.noName?` ${custImport.noName} row${custImport.noName===1?"":"s"} with no name will be skipped.`:""}${custImport.badDates?` ${custImport.badDates} follow-up date${custImport.badDates===1?" wasn't":"s weren't"} in a form like 2027-01-31 and ${custImport.badDates===1?"was":"were"} left blank.`:""}</p>
+            ${custImport.rows.length ? `<div class="scroll"><table class="keep-cols"><thead><tr><th>Name</th><th>Company</th><th>Email</th><th>Phone</th><th>Status</th></tr></thead><tbody>${custImport.rows.slice(0,8).map(r=>`<tr><td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.company||"—")}</td><td>${escapeHtml(r.email||"—")}</td><td>${escapeHtml(r.phone||"—")}</td><td>${escapeHtml(r.status)}</td></tr>`).join("")}</tbody></table></div>${custImport.rows.length>8?`<p class="sub" style="margin:6px 0 0;">…and ${custImport.rows.length-8} more.</p>`:""}` : ""}
+            <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+              ${custImport.rows.length ? `<button class="btn primary small" type="button" id="custImportAdd">Add ${custImport.rows.length} customer${custImport.rows.length===1?"":"s"}</button>` : ""}
+              <button class="btn ghost small" type="button" id="custImportCancel">Cancel</button>
+            </div>
+          </div>` : ""}
+      </div>
+    </details>
+    ${list.length ? `<div class="cust-tools" role="search" aria-label="Find customers">
+      <input type="search" id="custFilter" placeholder="Find a customer" aria-label="Find a customer by name, company, email, phone or notes" value="${escapeHtml(custView.q)}">
+      <select id="custStatusFilter" aria-label="Show customers with this status"><option value="">All statuses</option>${CUSTOMER_STATUSES.map(x=>`<option${x===custView.status?" selected":""}>${x}</option>`).join("")}</select>
+      <select id="custSort" aria-label="Sort customers"><option value="name"${custView.sort==="name"?" selected":""}>Sort by name</option><option value="owes"${custView.sort==="owes"?" selected":""}>Owes you most</option><option value="follow"${custView.sort==="follow"?" selected":""}>Follow-up soonest</option></select>
+      <span class="sub" id="custCount" aria-live="polite">${(()=>{ const n = filterCustomers(list).length; return n===list.length ? `${list.length} customer${list.length===1?"":"s"}` : `Showing ${n} of ${list.length}`; })()}</span>
+    </div>` : ""}
     <table>
-      <thead><tr><th>Name</th><th>Company</th><th>Status</th><th>Follow-up</th><th></th></tr></thead>
-      <tbody>
-        ${list.length? list.map(c=>`
-          <tr>
-            <td>${escapeHtml(c.name)}${c.email?`<div style="color:var(--text-dim);font-size:.76rem;">${escapeHtml(c.email)}</div>`:""}</td>
-            <td>${escapeHtml(c.company||"—")}</td>
-            <td><span class="status-tag ${c.status==='Lead'?'lead':c.status==='Inactive'?'inactive':'customer'}">${c.status}</span></td>
-            <td>${c.followUp||"—"}</td>
-            <td><button class="btn ghost small" data-del="${c.id}">Remove</button></td>
-          </tr>`).join("") : `<tr><td colspan="5"><div class="empty">No customers yet.</div></td></tr>`}
-      </tbody>
+      <thead><tr><th>Name</th><th>Company</th><th>Status</th><th>Follow-up</th><th style="text-align:right;">Owes you</th><th></th></tr></thead>
+      <tbody id="custRows">${custRowsHtml(filterCustomers(list), list.length)}</tbody>
     </table>
+    <div id="custDetail" style="margin-top:22px;"></div>
+    <div id="invDetail" style="margin-top:22px;"></div>
   `;
   const exportCustBtn = document.getElementById("exportCust");
   if(exportCustBtn) exportCustBtn.onclick = ()=>{
@@ -1993,14 +3216,66 @@ function renderCrm(panel){
     logAudit("Customers", `Added customer: ${name}`);
     saveState(); runAutomations(); renderCrm(panel);
   };
+  const wireRows = ()=>{
   panel.querySelectorAll("[data-del]").forEach(b=>{
     b.onclick = ()=>{
       const c = state.customers.find(x=>x.id===b.dataset.del);
+      if(c) rememberUndo(`Removed customer ${c.name}`);
       state.customers = state.customers.filter(c=>c.id!==b.dataset.del);
       if(c) logAudit("Customers", `Removed customer: ${c.name}`);
+      if(activeStatementId===b.dataset.del) activeStatementId = null;
+      if(activeCustomerId===b.dataset.del) activeCustomerId = null;
       saveState(); renderCrm(panel);
     };
   });
+  panel.querySelectorAll("[data-statement]").forEach(b=>{
+    b.onclick = ()=>{ activeStatementId = b.dataset.statement; renderCrm(panel); const d = document.getElementById("invDetail"); if(d && d.scrollIntoView) d.scrollIntoView({block:"start"}); };
+  });
+  panel.querySelectorAll("[data-cust]").forEach(b=>{
+    b.onclick = ()=>{ activeCustomerId = b.dataset.cust; activeStatementId = null; renderCrm(panel);
+      const t = document.getElementById("cpTitle"); if(t){ if(t.scrollIntoView) t.scrollIntoView({block:"start"}); t.focus(); } };
+  });
+  const clear = document.getElementById("custClearFilter");
+  if(clear) clear.onclick = ()=>{ custView = {q:"", status:"", sort:custView.sort}; renderCrm(panel); const f = document.getElementById("custFilter"); if(f) f.focus(); };
+  };
+  wireRows();
+  const redrawRows = ()=>{
+    const shown = filterCustomers(list);
+    document.getElementById("custRows").innerHTML = custRowsHtml(shown, list.length);
+    const cnt = document.getElementById("custCount");
+    if(cnt) cnt.textContent = shown.length===list.length ? `${list.length} customer${list.length===1?"":"s"}` : `Showing ${shown.length} of ${list.length}`;
+    wireRows();
+  };
+  const cf = document.getElementById("custFilter");
+  if(cf) cf.addEventListener("input", ()=>{ custView.q = cf.value; redrawRows(); });
+  const cs = document.getElementById("custStatusFilter");
+  if(cs) cs.onchange = ()=>{ custView.status = cs.value; redrawRows(); };
+  const so = document.getElementById("custSort");
+  if(so) so.onchange = ()=>{ custView.sort = so.value; redrawRows(); };
+  const cfile = document.getElementById("custFile");
+  if(cfile) cfile.onchange = (e)=>{
+    const file = e.target.files && e.target.files[0];
+    if(!file) return;
+    const rd = new FileReader();
+    rd.onload = ()=>{ custImport = Object.assign(parseCustomerCSV(rd.result, state.customers), {file: file.name}); renderCrm(panel);
+      const focus = document.getElementById("custImportAdd") || document.getElementById("custImportError") || document.getElementById("custImportCancel"); if(focus){ if(focus.id==="custImportError") focus.tabIndex = -1; focus.focus(); } };
+    rd.readAsText(file);
+  };
+  const ciCancel = document.getElementById("custImportCancel");
+  if(ciCancel) ciCancel.onclick = ()=>{ custImport = null; renderCrm(panel); };
+  const ciAdd = document.getElementById("custImportAdd");
+  if(ciAdd) ciAdd.onclick = ()=>{
+    const rows = custImport.rows;
+    rememberUndo(`Imported ${rows.length} customer${rows.length===1?"":"s"}`);
+    const now = new Date().toISOString();
+    rows.forEach(r=>state.customers.push(Object.assign({id:uid()}, r, {_added:now})));
+    logAudit("Customers", `Imported ${rows.length} customer${rows.length===1?"":"s"} from ${custImport.file||"a CSV file"}`);
+    custImport = null; saveState(); runAutomations(); renderCrm(panel);
+  };
+  const cpCust = activeCustomerId && state.customers.find(x=>x.id===activeCustomerId);
+  if(cpCust) renderCustomerPage(panel, cpCust); else activeCustomerId = null;
+  const stCust = activeStatementId && state.customers.find(x=>x.id===activeStatementId);
+  if(stCust) renderStatement(panel, stCust);
   wireAutomationQueueButtons(panel, "customers", ()=>renderCrm(panel));
 }
 
@@ -2164,6 +3439,7 @@ function renderCatalog(panel){
   panel.querySelectorAll("[data-del]").forEach(b=>{
     b.onclick = ()=>{
       const c = state.catalog.find(x=>x.id===b.dataset.del);
+      if(c) rememberUndo(`Removed ${c.name} from the catalog`);
       state.catalog = state.catalog.filter(x=>x.id!==b.dataset.del);
       if(c) logAudit("Catalog", `Removed catalog item: ${c.name}`);
       saveState(); renderCatalog(panel);
@@ -2271,6 +3547,7 @@ function renderTasks(panel){
   panel.querySelectorAll("[data-del]").forEach(b=>{
     b.onclick = ()=>{
       const t = state.tasks.find(x=>x.id===b.dataset.del);
+      if(t) rememberUndo(`Removed task: ${t.title}`);
       state.tasks = state.tasks.filter(t=>t.id!==b.dataset.del);
       if(t) logAudit("Tasks", `Removed task: ${t.title}`);
       saveState(); renderTasks(panel);
@@ -2463,7 +3740,7 @@ function renderMarketing(panel){
     }, {saveLabel:"Save this draft", local});
   };
   panel.querySelectorAll("[data-del]").forEach(b=>{
-    b.onclick = ()=>{ state.content = state.content.filter(c=>c.id!==b.dataset.del); logAudit("Marketing", "Removed a content draft"); saveState(); renderMarketing(panel); };
+    b.onclick = ()=>{ rememberUndo("Removed a content draft"); state.content = state.content.filter(c=>c.id!==b.dataset.del); logAudit("Marketing", "Removed a content draft"); saveState(); renderMarketing(panel); };
   });
   wireAutomationQueueButtons(panel, "marketing", ()=>renderMarketing(panel));
 }
@@ -2620,6 +3897,7 @@ function renderVendors(panel){
   panel.querySelectorAll("[data-del]").forEach(b=>{
     b.onclick = ()=>{
       const v = state.vendors.find(x=>x.id===b.dataset.del);
+      if(v) rememberUndo(`Removed vendor ${v.name}`);
       state.vendors = state.vendors.filter(x=>x.id!==b.dataset.del);
       if(v) logAudit("Vendors", `Removed vendor: ${v.name}`);
       saveState(); renderVendors(panel);
@@ -2703,6 +3981,7 @@ function renderInventory(panel){
   panel.querySelectorAll("[data-del]").forEach(b=>{
     b.onclick = ()=>{
       const i = state.inventory.find(x=>x.id===b.dataset.del);
+      if(i) rememberUndo(`Removed ${i.name} from inventory`);
       state.inventory = state.inventory.filter(x=>x.id!==b.dataset.del);
       if(i) logAudit("Inventory", `Removed item: ${i.name}`);
       saveState(); renderInventory(panel);
@@ -2734,6 +4013,39 @@ function addInterval(dateStr, freq){
   d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth()+1, 0).getDate()));
   return todayStr(d);
 }
+// Days to pay, read from the owner's own invoice note ("Net 15", "within 30
+// days"); 30 when the note doesn't say.
+function invoiceTermsDays(){
+  const m = String(state.business.invoiceTerms||"").match(/net\s*(\d{1,3})\b|within\s*(\d{1,3})\s*days/i);
+  const n = m ? Number(m[1]||m[2]) : 30;
+  return n>0 && n<=365 ? n : 30;
+}
+// The "Bill recurring revenue" task the automation made for this cycle is done once it's billed.
+function closeRecurringTask(r, billedOn){
+  state.tasks.forEach(t=>{ if(t.sourceId==="recurring_"+r.id+"_"+billedOn && t.status!=="Done") t.status = "Done"; });
+}
+function recurringDue(r, today){
+  return r.status==="active" && isSaneDateStr(r.nextDate) && r.nextDate <= todayStr(today||startOfToday());
+}
+// Turns one billing cycle into a Sent invoice (with the usual sales tax), so it
+// counts as money owed, shows on the customer's statement and gets a reminder,
+// then moves the schedule to the next cycle.
+function invoiceFromRecurring(r){
+  const t = todayStr();
+  const billedOn = isSaneDateStr(r.nextDate) ? r.nextDate : t;
+  const issue = billedOn < t ? billedOn : t;
+  const freq = r.frequency.charAt(0).toUpperCase()+r.frequency.slice(1);
+  const amount = round2(Number(r.amount)||0);
+  const inv = createInvoice({customer:r.customer, dueDate: addDays(invoiceTermsDays(), issue), status:"Sent",
+    items:[{id:uid(), desc:`${freq} service for ${billedOn}`, qty:1, unit:amount, amount}]});
+  inv.issueDate = issue;
+  inv.recurringId = r.id;
+  closeRecurringTask(r, billedOn);
+  r.nextDate = addInterval(billedOn, r.frequency);
+  r.lastInvoiceId = inv.id;
+  logAudit("Recurring Revenue", `Invoice ${invoiceNo(inv)} made for ${r.customer} (${money(invoiceTotal(inv))}), next billing ${r.nextDate}`);
+  return inv;
+}
 function monthlyEquivalent(r){
   const amt = Number(r.amount||0);
   if(r.frequency==="weekly") return amt*4.345;
@@ -2744,10 +4056,14 @@ function renderRecurring(panel){
   const list = [...state.recurring].sort((a,b)=>(a.nextDate||"9999").localeCompare(b.nextDate||"9999"));
   const activeList = list.filter(r=>r.status==="active");
   const mrr = activeList.reduce((s,r)=>s+monthlyEquivalent(r),0);
+  const dueList = activeList.filter(r=>recurringDue(r));
   panel.innerHTML = `
     <div class="toprow">
       <div><h2 class="title" style="margin-bottom:2px;">Recurring Revenue${botTag("finance")}</h2><p class="sub" style="margin:0;">Customers billed on a schedule — weekly, monthly, or yearly — separate from one-off invoices.</p></div>
-      <button class="btn ghost small" id="exportRec" ${list.length? "" : "disabled"}>Export CSV</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        ${dueList.length ? `<button class="btn primary small" id="invoiceDueRec">Invoice ${dueList.length} due now</button>` : ""}
+        <button class="btn ghost small" id="exportRec" ${list.length? "" : "disabled"}>Export CSV</button>
+      </div>
     </div>
     <div class="grid cols-2" style="margin-bottom:20px;">
       <div class="card"><div class="k">Monthly recurring revenue (approx)</div><div class="v pos">${money(mrr)}</div></div>
@@ -2772,15 +4088,16 @@ function renderRecurring(panel){
             <td>${escapeHtml(r.customer)}</td>
             <td>${money(r.amount)}</td>
             <td>${r.frequency}</td>
-            <td>${r.nextDate}</td>
+            <td>${r.nextDate}${recurringDue(r)?` <span class="pill warn" style="padding:1px 7px;font-size:.7rem;">Due</span>`:""}</td>
             <td>
-              <select data-status="${r.id}">
+              <select aria-label="Status for ${escapeHtml(r.customer)}" data-status="${r.id}">
                 <option ${r.status==='active'?'selected':''}>active</option>
                 <option ${r.status==='paused'?'selected':''}>paused</option>
               </select>
             </td>
             <td>
-              <button class="btn ghost small" data-advance="${r.id}">Mark billed & advance</button>
+              <button class="btn ghost small" data-recinv="${r.id}" title="Make a Sent invoice with your usual sales tax, then move to the next date">Make invoice</button>
+              <button class="btn ghost small" data-advance="${r.id}" title="Already paid: log the income in Finance and move to the next date">Mark billed & advance</button>
               <button class="btn ghost small" data-del="${r.id}">Remove</button>
             </td>
           </tr>`).join("") : `<tr><td colspan="6"><div class="empty">No recurring revenue tracked yet.</div></td></tr>`}
@@ -2814,6 +4131,21 @@ function renderRecurring(panel){
       if(r){ r.status = sel.value; logAudit("Recurring Revenue", `${r.customer} marked ${sel.value}`); saveState(); renderRecurring(panel); }
     };
   });
+  panel.querySelectorAll("[data-recinv]").forEach(b=>{
+    b.onclick = ()=>{
+      const r = state.recurring.find(x=>x.id===b.dataset.recinv);
+      if(!r) return;
+      const inv = invoiceFromRecurring(r);
+      saveState(); runAutomations(); renderRecurring(panel);
+      flashSaved(`Invoice ${invoiceNo(inv)} made for ${r.customer}.`);
+    };
+  });
+  const dueBtn = document.getElementById("invoiceDueRec");
+  if(dueBtn) dueBtn.onclick = ()=>{
+    const made = dueList.map(r=>invoiceFromRecurring(r));
+    saveState(); runAutomations(); renderRecurring(panel);
+    flashSaved(`${made.length} invoice${made.length===1?"":"s"} made: ${made.map(invoiceNo).join(", ")}.`);
+  };
   panel.querySelectorAll("[data-advance]").forEach(b=>{
     b.onclick = ()=>{
       const r = state.recurring.find(x=>x.id===b.dataset.advance);
@@ -2824,6 +4156,7 @@ function renderRecurring(panel){
         date:billedOn, notes:`Recurring billing: ${r.customer} (${r.frequency})`
       });
       logAudit("Recurring Revenue", `Billed ${r.customer} for ${money(r.amount)}, logged to Finance, advanced to next ${r.frequency} cycle`);
+      closeRecurringTask(r, r.nextDate);
       r.nextDate = addInterval(r.nextDate, r.frequency);
       saveState(); renderRecurring(panel);
     };
@@ -2831,6 +4164,7 @@ function renderRecurring(panel){
   panel.querySelectorAll("[data-del]").forEach(b=>{
     b.onclick = ()=>{
       const r = state.recurring.find(x=>x.id===b.dataset.del);
+      if(r) rememberUndo(`Removed recurring billing for ${r.customer}`);
       state.recurring = state.recurring.filter(x=>x.id!==b.dataset.del);
       if(r) logAudit("Recurring Revenue", `Removed: ${r.customer}`);
       saveState(); renderRecurring(panel);
@@ -3498,6 +4832,7 @@ function renderDocuments(panel){
   panel.querySelectorAll("[data-del]").forEach(b=>{
     b.onclick = ()=>{
       const d = state.documents.find(x=>x.id===b.dataset.del);
+      if(d) rememberUndo(`Removed document ${d.name}`);
       state.documents = state.documents.filter(x=>x.id!==b.dataset.del);
       if(d) logAudit("Documents", `Removed document: ${d.name}`);
       saveState(); renderDocuments(panel);
@@ -3771,7 +5106,7 @@ function localTimeZone(){ try{ return Intl.DateTimeFormat().resolvedOptions().ti
 // overdue or due on the day it runs, not just on the day this was synced.
 function buildAutomationRecords(){
   return {
-    invoices: state.invoices.filter(i=>i.status!=="Paid" && i.status!=="Draft").map(i=>({number: invoiceNo(i), customer: i.customer||"", total: Number(invoiceTotal(i).toFixed(2)), dueDate: i.dueDate||"", status: i.status||""})),
+    invoices: state.invoices.filter(i=>i.status!=="Paid" && i.status!=="Draft").map(i=>({number: invoiceNo(i), customer: i.customer||"", total: Number(invoiceTotal(i).toFixed(2)), balance: Number(invoiceBalance(i).toFixed(2)), dueDate: i.dueDate||"", status: i.status||""})),
     recurring: state.recurring.filter(r=>r.status==="active" && r.nextDate).map(r=>({customer: r.customer||"", amount: Number(r.amount||0), nextDate: r.nextDate})),
     inventory: state.inventory.filter(i=>Number(i.reorderAt||0)>0).map(i=>({name: i.name||"", quantity: Number(i.quantity||0), reorderAt: Number(i.reorderAt||0)})),
     customers: state.customers.filter(c=>c.followUp).map(c=>({name: c.name||"", followUp: c.followUp})),
@@ -4040,7 +5375,7 @@ function draftReminder(inv){
   const days = inv.dueDate ? Math.max(0, Math.round((startOfToday()-parseDay(inv.dueDate))/86400000)) : 0;
   const terms = (state.business.invoiceTerms||"").trim();
   return { subject:`Reminder: invoice ${invoiceNo(inv)} from ${state.business.name||"us"}`,
-    body:`Hi ${inv.customer},\n\nA quick reminder that invoice ${invoiceNo(inv)} for ${money(invoiceTotal(inv))}${inv.dueDate?` was due on ${inv.dueDate}${days?` (${days} day${days===1?"":"s"} ago)`:""}`:" is still open"}. If it's already on its way, thank you, and please ignore this note.${terms?`\n\n${terms}`:""}\n\nThanks,\n${signOff()}` };
+    body:`Hi ${inv.customer},\n\nA quick reminder that invoice ${invoiceNo(inv)} for ${money(invoiceTotal(inv))}${invoicePaidAmount(inv)>0?` (${money(invoiceBalance(inv))} still owed after your payment of ${money(invoicePaidAmount(inv))})`:""}${inv.dueDate?` was due on ${inv.dueDate}${days?` (${days} day${days===1?"":"s"} ago)`:""}`:" is still open"}. If it's already on its way, thank you, and please ignore this note.${terms?`\n\n${terms}`:""}\n\nThanks,\n${signOff()}` };
 }
 function draftCheckIn(c){
   return { subject:`Checking in from ${state.business.name||"us"}`,
@@ -4407,8 +5742,10 @@ function buildBusinessContext(){
   if(state.business.goalRevenue) lines.push(`Monthly revenue goal: ${state.business.goalRevenue}`);
   lines.push(`Finance (all time): revenue $${f.income.toFixed(2)}, expenses $${f.expense.toFixed(2)}, profit $${f.profit.toFixed(2)}, from ${state.finance.transactions.length} logged transaction(s).`);
   lines.push(`Finance (this month): revenue $${m.income.toFixed(2)}, expenses $${m.expense.toFixed(2)}, profit $${(m.income-m.expense).toFixed(2)}.`);
-  lines.push(`Invoices: ${unpaid.length} unpaid worth $${unpaid.reduce((s,i)=>s+invoiceTotal(i),0).toFixed(2)}, ${overdueInv.length} overdue.`);
-  if(unpaid.length) lines.push(list([...unpaid].sort((a,b)=>String(a.dueDate||"9999").localeCompare(String(b.dueDate||"9999"))), i=>`Invoice ${invoiceNo(i)} — ${i.customer} — $${invoiceTotal(i).toFixed(2)} — ${invoiceStatusDisplay(i)}${i.dueDate?`, due ${i.dueDate}`:""}`));
+  lines.push(`Invoices: ${unpaid.length} unpaid worth $${unpaid.reduce((s,i)=>s+invoiceBalance(i),0).toFixed(2)}, ${overdueInv.length} overdue.`);
+  if(unpaid.length) lines.push(list([...unpaid].sort((a,b)=>String(a.dueDate||"9999").localeCompare(String(b.dueDate||"9999"))), i=>`Invoice ${invoiceNo(i)} — ${i.customer} — $${invoiceTotal(i).toFixed(2)}${invoicePaidAmount(i)>0?` ($${invoiceBalance(i).toFixed(2)} still owed)`:""} — ${invoiceStatusDisplay(i)}${i.dueDate?`, due ${i.dueDate}`:""}`));
+  const openEst = (state.estimates||[]).filter(e=>e.status==="Sent" && estimateStatusDisplay(e)!=="Expired");
+  if(openEst.length) lines.push(`Estimates waiting on an answer: ${openEst.length} worth $${openEst.reduce((s,e)=>s+invoiceTotal(e),0).toFixed(2)} (${openEst.map(e=>`${estimateNo(e)} ${e.customer}`).slice(0,8).join("; ")}).`);
   lines.push(`Pipeline: ${openDeals.length} open deal(s) worth $${openDeals.reduce((s,d)=>s+Number(d.value||0),0).toFixed(2)}; ${wonDeals.length} won so far.`);
   if(openDeals.length) lines.push(list([...openDeals].sort((a,b)=>Number(b.value||0)-Number(a.value||0)), d=>`${d.name} — ${d.stage} — $${Number(d.value||0).toFixed(2)}${d.stageChangedAt?`, in this stage since ${d.stageChangedAt}`:""}`));
   if(stalled.length) lines.push(`Stalled deals (14+ days in the same stage): ${stalled.map(d=>d.name).join(", ")}`);
@@ -4904,11 +6241,11 @@ function computePnL(start, end){
 const AGING_BUCKETS = ["Not due yet","1–30 days late","31–60 days late","61–90 days late","Over 90 days late"];
 function computeMoneyOwed(today){
   today = today || startOfToday();
-  const open = state.invoices.filter(i=>i.status==="Sent" && invoiceTotal(i)>0);
+  const open = state.invoices.filter(i=>i.status==="Sent" && invoiceBalance(i)>0);
   const rows = open.map(i=>{
     const late = i.dueDate ? Math.round((today - parseDay(i.dueDate))/86400000) : 0;
     const bucket = late<=0 ? 0 : late<=30 ? 1 : late<=60 ? 2 : late<=90 ? 3 : 4;
-    return {inv:i, customer:i.customer||"(no customer)", total:invoiceTotal(i), late:Math.max(0,late), bucket};
+    return {inv:i, customer:i.customer||"(no customer)", total:invoiceBalance(i), late:Math.max(0,late), bucket};
   }).sort((a,b)=>b.late-a.late || b.total-a.total);
   const buckets = AGING_BUCKETS.map((label,ix)=>({label, total: round2(rows.filter(r=>r.bucket===ix).reduce((s,r)=>s+r.total,0)), count: rows.filter(r=>r.bucket===ix).length}));
   return {rows, buckets, total: round2(rows.reduce((s,r)=>s+r.total,0))};
@@ -5059,7 +6396,60 @@ function watchControlNames(){
   nameControls(document.body);
 }
 
+/* ---- Undo a removal ----
+   Removing something is one click in most sections. For ten seconds after,
+   an Undo bar (or Ctrl/Cmd+Z when not typing) puts everything back exactly
+   as it was. Work that can't be undone, like deleting a stored receipt photo,
+   waits until the ten seconds are up. */
+const UNDO_MS = 10000;
+let undoSnap = null, undoTimer = null, undoLater = [];
+function finishUndoWindow(){
+  const later = undoLater; undoLater = []; undoSnap = null;
+  clearTimeout(undoTimer); undoTimer = null;
+  later.forEach(fn=>{ try{ fn(); }catch(e){} });
+  const bar = document.getElementById("undoBar"); if(bar) bar.hidden = true;
+}
+function rememberUndo(label){
+  if(undoSnap) finishUndoWindow();
+  undoSnap = {label, json: JSON.stringify(state), tab: activeTab};
+  setTimeout(showUndoBar, 0);
+}
+function afterUndoWindow(fn){ if(undoSnap) undoLater.push(fn); else fn(); }
+function showUndoBar(){
+  if(!undoSnap) return;
+  let bar = document.getElementById("undoBar");
+  if(!bar){
+    bar = document.createElement("div"); bar.id = "undoBar"; bar.className = "undo-bar"; bar.setAttribute("role","status");
+    bar.innerHTML = `<span id="undoText"></span><button type="button" class="btn small" id="undoBtn">Undo</button>`;
+    document.body.appendChild(bar);
+    bar.querySelector("#undoBtn").onclick = ()=>undoLast();
+  }
+  bar.querySelector("#undoText").textContent = undoSnap.label;
+  bar.hidden = false;
+  clearTimeout(undoTimer); undoTimer = setTimeout(finishUndoWindow, UNDO_MS);
+}
+function undoLast(){
+  if(!undoSnap) return false;
+  const snap = undoSnap;
+  undoLater = []; undoSnap = null; clearTimeout(undoTimer); undoTimer = null;
+  state = JSON.parse(snap.json); normalizeState();
+  logAudit("Undo", `Put back: ${snap.label}`);
+  saveState(); activeTab = snap.tab; render();
+  const bar = document.getElementById("undoBar"); if(bar) bar.hidden = true;
+  flashSaved("Put back.");
+  return true;
+}
+function wireUndoKeys(){
+  document.addEventListener("keydown", e=>{
+    if(!(e.ctrlKey||e.metaKey) || e.shiftKey || e.altKey || String(e.key).toLowerCase()!=="z" || !undoSnap) return;
+    const t = e.target; const tag = t && t.tagName;
+    if(tag==="INPUT" || tag==="TEXTAREA" || tag==="SELECT" || (t && t.isContentEditable)) return;
+    e.preventDefault(); undoLast();
+  });
+}
+
 function render(){
+  applyAppearance();
   renderTabs();
   renderMobileNav();
   updateHeader();
@@ -5068,6 +6458,7 @@ function render(){
   else if(activeTab==="setup") renderSetup(panel);
   else if(activeTab==="finance") renderFinance(panel);
   else if(activeTab==="invoices") renderInvoices(panel);
+  else if(activeTab==="estimates") renderEstimates(panel);
   else if(activeTab==="recurring") renderRecurring(panel);
   else if(activeTab==="payroll") renderPayroll(panel);
   else if(activeTab==="crm") renderCrm(panel);
@@ -5092,6 +6483,8 @@ function render(){
 
 (async function init(){
   wireMobileChrome();
+  wireSearch();
+  wireUndoKeys();
   watchControlNames();
   await loadAll();
   ensureAutomationDefaults();

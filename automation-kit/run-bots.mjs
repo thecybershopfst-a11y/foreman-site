@@ -80,8 +80,10 @@ const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const CHECKS = [
   { id: "invoices", match: /invoice|overdue|unpaid|owe|past due|late pay|outstanding|collect/i,
     amounts: true,
-    find: (r, today, n, over) => (r.invoices || []).filter((i) => i.status === "Sent" && i.dueDate && daysBetween(i.dueDate, today) > (n || 0) && i.total > (over ?? -1))
-      .map((i) => `Invoice ${i.number} for ${i.customer} (${money(i.total)}) was due ${i.dueDate}, ${plural(daysBetween(i.dueDate, today), "day", "days")} ago, and is still unpaid.`) },
+    // balance is what's still owed after any part payments (older synced records only have total)
+    find: (r, today, n, over) => (r.invoices || []).map((i) => ({ ...i, owed: i.balance ?? i.total }))
+      .filter((i) => i.status === "Sent" && i.dueDate && i.owed > 0 && daysBetween(i.dueDate, today) > (n || 0) && i.owed > (over ?? -1))
+      .map((i) => `Invoice ${i.number} for ${i.customer} (${i.owed < i.total ? `${money(i.owed)} of ${money(i.total)} still owed` : money(i.total)}) was due ${i.dueDate}, ${plural(daysBetween(i.dueDate, today), "day", "days")} ago, and is still unpaid.`) },
   { id: "recurring", match: /recurring|subscription|retainer|billing|bill (my|our|the)? ?(regular|recurring|monthly)/i,
     amounts: true,
     find: (r, today, n, over) => (r.recurring || []).filter((x) => daysBetween(today, x.nextDate) <= (n ?? 7) && x.amount > (over ?? -1))

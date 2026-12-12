@@ -132,137 +132,254 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>if(window.matchMedia && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('js');</script>
 <style>
+  /* Foreman brand: ink and harbour-night backgrounds, amber for action, teal for "good". */
   :root{
-    --ink:#12161C; --ink-soft:#1E2530; --side-bg:#0D1015;
-    --canvas:#EEF1F0; --panel:#FFFFFF;
-    --amber:#AD7A2E; --amber-dim:#F1E4CC; --amber-deep:#8F6524;
-    --teal:#1F6E5C; --teal-dim:#D9EAE5;
-    --line:#D7DCDD; --text-dim:#5B6670;
+    --ink:#12161C; --ink-soft:#1E2530; --night:#0D1015; --night-2:#141A22; --night-line:#232C38;
+    --canvas:#EEF1F0; --panel:#FFFFFF; --paper:#F7F8F7;
+    --amber:#AD7A2E; --amber-bright:#D9B871; --amber-dim:#F1E4CC; --amber-deep:#8F6524; --amber-press:#76531D; --amber-ink:#7A561E;
+    --teal:#1F6E5C; --teal-bright:#4FA98A; --teal-dim:#D9EAE5;
+    --line:#D7DCDD; --text-dim:#56616B; --on-night:#B8C0C8; --on-night-dim:#8E97A1;
     --serif:"Archivo",-apple-system,sans-serif;
     --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    /* type scale (1.25) */
+    --fs-xs:.78rem; --fs-sm:.9rem; --fs-md:1rem; --fs-lg:1.125rem; --fs-xl:1.4rem;
+    --fs-h2:clamp(1.85rem,1.2rem + 2.2vw,2.6rem); --fs-h1:clamp(2.2rem,1.25rem + 2.9vw,3.45rem);
+    --radius:14px; --shadow-lg:0 30px 70px -20px rgba(8,11,15,.55), 0 12px 24px -12px rgba(8,11,15,.35);
+    --shadow-md:0 14px 34px -18px rgba(18,22,28,.35);
   }
   *{box-sizing:border-box; margin:0; padding:0;}
-  html{scroll-behavior:smooth;}
-  body{background:var(--canvas); color:var(--ink); font-family:var(--sans); -webkit-font-smoothing:antialiased; line-height:1.5;}
-  .container{max-width:1120px; margin:0 auto; padding:0 24px;}
+  html{scroll-behavior:smooth; scroll-padding-top:84px;}
+  body{background:var(--canvas); color:var(--ink); font-family:var(--sans); font-size:var(--fs-md); -webkit-font-smoothing:antialiased; line-height:1.6; text-rendering:optimizeLegibility;}
+  .container{max-width:1160px; margin:0 auto; padding:0 24px;}
   a{color:inherit;}
   img,svg{display:block; max-width:100%;}
+  img{height:auto;}
+  :focus-visible{outline:2px solid var(--amber); outline-offset:3px; border-radius:4px;}
+  .skip{position:absolute; left:-999px; top:8px; background:#fff; color:var(--ink); padding:8px 14px; border-radius:6px; z-index:200;}
+  .skip:focus{left:8px;}
 
-  nav.topnav{position:sticky; top:0; z-index:100; background:rgba(13,16,21,0.96); backdrop-filter:blur(8px); border-bottom:1px solid #232C38;}
+  /* ---------- navigation ---------- */
+  nav.topnav{position:sticky; top:0; z-index:100; background:rgba(13,16,21,0.9); backdrop-filter:saturate(1.4) blur(10px); -webkit-backdrop-filter:saturate(1.4) blur(10px); border-bottom:1px solid var(--night-line);}
   nav.topnav .container{display:flex; align-items:center; justify-content:space-between; min-height:68px; flex-wrap:wrap; gap:10px 0; padding-top:8px; padding-bottom:8px;}
   .navlogo{display:block; height:36px; width:auto;}
-  nav.topnav a:focus-visible, .navtoggle-input:focus-visible + .navtoggle-btn{outline:2px solid var(--amber); outline-offset:3px; border-radius:4px;}
-  @media (max-width:480px){ .navlogo{height:30px;} }
+  @media (max-width:480px){
+    nav.topnav .container{flex-wrap:nowrap;}
+    .navlogo{height:26px;}
+    .nav-cta{padding:8px 13px;}
+  }
   .navlinks{display:flex; gap:28px; align-items:center; position:relative;}
-  .navlinks a{color:#AEB7C0; font-size:.9rem; font-weight:500; text-decoration:none;}
+  .navlinks-menu{display:flex; gap:28px; align-items:center;}
+  .navlinks a{color:var(--on-night); font-size:var(--fs-sm); font-weight:500; text-decoration:none; transition:color .15s;}
   .navlinks a:hover{color:#fff;}
-  .nav-cta{background:var(--amber); color:#fff; padding:9px 18px; border-radius:6px; font-weight:700; font-size:.86rem; text-decoration:none;}
-  .nav-cta:hover{background:var(--amber-deep);}
-  @media (max-width:760px){ .navlinks a:not(.nav-cta){display:none;} }
+  .nav-cta{background:var(--amber-deep); color:#fff !important; padding:9px 18px; border-radius:8px; font-weight:700 !important; font-size:.86rem !important; text-decoration:none; transition:background .15s, transform .15s;}
+  .nav-cta:hover{background:var(--amber-press);}
   .navtoggle-input{position:absolute; opacity:0; width:1px; height:1px; pointer-events:none;}
-  .navtoggle-btn{display:none; cursor:pointer; color:#AEB7C0; font-size:1.5rem; line-height:1; padding:6px 2px; user-select:none;}
+  .navtoggle-btn{display:none; cursor:pointer; color:var(--on-night); font-size:1.5rem; line-height:1; padding:6px 4px; user-select:none;}
   .navtoggle-btn:hover{color:#fff;}
+  .navtoggle-input:focus-visible + .navtoggle-btn{outline:2px solid var(--amber); outline-offset:3px; border-radius:4px;}
   @media (max-width:760px){
     .navtoggle-btn{display:block; order:2;}
-    .navlinks-menu{display:none; position:absolute; top:100%; left:0; right:0; background:#0D1015; border-bottom:1px solid #232C38; flex-direction:column; padding:6px 24px 20px; gap:16px;}
+    .navlinks{gap:16px;}
+    .navlinks-menu{display:none; position:absolute; top:calc(100% + 9px); right:-24px; width:100vw; max-width:100vw; background:var(--night); border-bottom:1px solid var(--night-line); flex-direction:column; align-items:flex-start; padding:10px 24px 22px; gap:16px;}
     .navtoggle-input:checked ~ .navlinks-menu{display:flex;}
-    .navtoggle-input:checked ~ .navlinks-menu a:not(.nav-cta){display:block;}
     .nav-cta{order:1;}
   }
 
-  .hero{background:var(--side-bg); color:#fff; padding:96px 0 110px; position:relative; overflow:hidden;}
-  .hero:before{content:""; position:absolute; top:-200px; right:-160px; width:560px; height:560px; border-radius:50%; background:radial-gradient(circle, rgba(173,122,46,0.18), transparent 70%);}
-  .hero .container{position:relative;}
-  .eyebrow{display:inline-flex; align-items:center; gap:8px; background:rgba(173,122,46,0.14); border:1px solid rgba(173,122,46,0.35); color:#D9B871; padding:6px 14px; border-radius:20px; font-size:.8rem; font-weight:600; margin-bottom:28px;}
-  .eyebrow .dot{width:6px; height:6px; border-radius:50%; background:var(--amber);}
-  h1{font-family:var(--serif); font-weight:800; font-size:3.4rem; line-height:1.08; letter-spacing:-.02em; max-width:820px; margin-bottom:22px;}
-  h1 span{color:var(--amber);}
-  .hero-lead{font-size:1.2rem; color:#B8C0C8; max-width:620px; line-height:1.6; margin-bottom:40px;}
-  .hero-ctas{display:flex; gap:14px; flex-wrap:wrap; margin-bottom:56px;}
-  .btn{display:inline-flex; align-items:center; gap:8px; padding:14px 26px; border-radius:8px; font-weight:700; font-size:.98rem; text-decoration:none; border:none; cursor:pointer; font-family:var(--sans);}
-  .btn-primary{background:var(--amber); color:#fff;}
-  .btn-primary:hover{background:var(--amber-deep);}
-  .btn-ghost{background:transparent; color:#fff; border:1.5px solid #3A4453;}
-  .btn-ghost:hover{border-color:#5A6575; background:rgba(255,255,255,0.04);}
-  @media (max-width:640px){ h1{font-size:2.3rem;} .hero{padding:64px 0 70px;} }
-  .tagline{font-family:var(--serif); font-style:italic; font-size:1.3rem; color:var(--amber); margin-bottom:18px;}
+  /* ---------- buttons ---------- */
+  .btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:48px; padding:13px 26px; border-radius:10px; font-weight:700; font-size:.98rem; text-decoration:none; border:none; cursor:pointer; font-family:var(--sans); transition:background .15s, border-color .15s, transform .15s, box-shadow .15s;}
+  .btn-primary{background:var(--amber-deep); color:#fff; box-shadow:0 8px 22px -10px rgba(143,101,36,.9);}
+  .btn-primary:hover{background:var(--amber-press); transform:translateY(-1px);}
+  .btn-ghost{background:rgba(255,255,255,.03); color:#fff; border:1.5px solid #3A4453;}
+  .btn-ghost:hover{border-color:#6A7585; background:rgba(255,255,255,0.07);}
+  .btn .arr{transition:transform .15s;}
+  .btn:hover .arr{transform:translateX(3px);}
 
-  .stat-row{display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:#232C38; border:1px solid #232C38; border-radius:10px; overflow:hidden;}
-  .stat-row .stat{background:#12161C; padding:22px 20px;}
-  .stat .num{font-family:var(--serif); font-weight:800; font-size:1.6rem; color:var(--amber);}
-  .stat .label{font-size:.8rem; color:#8E97A1; margin-top:4px;}
-  @media (max-width:700px){ .stat-row{grid-template-columns:repeat(2,1fr);} }
+  /* ---------- hero ---------- */
+  .hero{background:var(--night); color:#fff; padding:84px 0 96px; position:relative; overflow:hidden; isolation:isolate;}
+  .hero:before{content:""; position:absolute; z-index:-1; top:-260px; right:-200px; width:760px; height:760px; border-radius:50%; background:radial-gradient(circle, rgba(173,122,46,0.22), transparent 65%);}
+  .hero:after{content:""; position:absolute; z-index:-1; bottom:-320px; left:-260px; width:720px; height:720px; border-radius:50%; background:radial-gradient(circle, rgba(31,110,92,0.22), transparent 65%);}
+  .hero-grid{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:48px; align-items:center;}
+  .eyebrow{display:inline-flex; align-items:center; gap:8px; background:rgba(173,122,46,0.12); border:1px solid rgba(173,122,46,0.35); color:var(--amber-bright); padding:6px 14px; border-radius:20px; font-size:var(--fs-xs); font-weight:600; margin-bottom:26px; line-height:1.4;}
+  .eyebrow .dot{flex:none; width:6px; height:6px; border-radius:50%; background:var(--amber);}
+  .tagline{font-family:var(--serif); font-style:italic; font-size:var(--fs-xl); line-height:1.3; color:var(--amber-bright); margin-bottom:14px;}
+  h1{font-family:var(--serif); font-weight:800; font-size:var(--fs-h1); line-height:1.05; letter-spacing:-.025em; margin-bottom:22px; text-wrap:balance;}
+  h1 span{background:linear-gradient(100deg,#E2B866,#C48E3A 60%,#E2B866); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .hero-lead{font-size:var(--fs-lg); color:var(--on-night); max-width:560px; line-height:1.65; margin-bottom:34px;}
+  .hero-ctas{display:flex; gap:14px; flex-wrap:wrap; margin-bottom:18px;}
+  .hero-note{font-size:var(--fs-xs); color:var(--on-night-dim);}
+  .hero-visual{position:relative; padding:0 0 34px 34px;}
+  .frame{background:#1A2029; border:1px solid #2C3644; border-radius:12px; overflow:hidden; box-shadow:var(--shadow-lg);}
+  .frame-bar{display:flex; gap:6px; align-items:center; padding:9px 12px; background:#151B23; border-bottom:1px solid #232C38;}
+  .frame-bar i{width:9px; height:9px; border-radius:50%; background:#2C3644;}
+  .frame-bar span{margin-left:10px; font-size:.7rem; color:var(--on-night-dim); font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+  .frame img{width:100%; aspect-ratio:16/10; object-fit:cover; object-position:top left;}
+  .hero-visual .frame{transform:perspective(1600px) rotateY(-6deg) rotateX(2deg); transform-origin:left center;}
+  .phone{position:absolute; left:0; bottom:0; width:27%; min-width:120px; border-radius:22px; padding:6px; background:#0A0D11; border:1px solid #2C3644; box-shadow:var(--shadow-lg);}
+  .phone img{border-radius:16px; width:100%; aspect-ratio:390/664; object-fit:cover; object-position:top;}
+  @media (max-width:960px){
+    .hero-grid{grid-template-columns:1fr; gap:44px;}
+    .hero-visual{max-width:640px;}
+    .hero-visual .frame{transform:none;}
+  }
+  @media (max-width:640px){ .hero{padding:56px 0 64px;} .hero-visual{padding:0 0 26px 22px;} }
 
-  section{padding:88px 0;}
-  .section-head{max-width:640px; margin-bottom:56px;}
-  .kicker{font-size:.82rem; font-weight:700; color:var(--amber-deep); text-transform:uppercase; letter-spacing:.06em; margin-bottom:12px;}
-  h2{font-family:var(--serif); font-weight:800; font-size:2.1rem; letter-spacing:-.01em; line-height:1.18; margin-bottom:14px;}
-  .section-lead{color:var(--text-dim); font-size:1.05rem; line-height:1.6;}
+  .stat-row{display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--night-line); border:1px solid var(--night-line); border-radius:12px; overflow:hidden; margin-top:64px;}
+  .stat-row .stat{background:rgba(18,22,28,.92); padding:22px 22px;}
+  .stat .num{font-family:var(--serif); font-weight:800; font-size:2rem; line-height:1.1; color:var(--amber-bright);}
+  .stat .label{font-size:.84rem; color:var(--on-night); margin-top:6px; line-height:1.45;}
+  @media (max-width:760px){ .stat-row{grid-template-columns:repeat(2,1fr); margin-top:48px;} }
 
-  .feature-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:2px; background:var(--line); border:1px solid var(--line); border-radius:12px; overflow:hidden;}
-  .feature{background:var(--panel); padding:30px 26px;}
-  .feature .ficon{width:40px; height:40px; border-radius:9px; background:var(--amber-dim); display:flex; align-items:center; justify-content:center; margin-bottom:18px;}
-  .feature .ficon svg{width:20px; height:20px; stroke:var(--amber-deep);}
-  .feature h3{font-family:var(--serif); font-weight:700; font-size:1.05rem; margin-bottom:8px;}
-  .feature p{color:var(--text-dim); font-size:.92rem; line-height:1.55;}
-  @media (max-width:820px){ .feature-grid{grid-template-columns:1fr;} }
+  /* ---------- sections ---------- */
+  section{padding:104px 0;}
+  @media (max-width:640px){ section{padding:72px 0;} }
+  .section-head{max-width:660px; margin-bottom:52px;}
+  .section-head.center{margin-left:auto; margin-right:auto; text-align:center;}
+  .kicker{display:inline-block; font-size:var(--fs-xs); font-weight:700; color:var(--amber-ink); text-transform:uppercase; letter-spacing:.09em; margin-bottom:14px;}
+  h2{font-family:var(--serif); font-weight:800; font-size:var(--fs-h2); letter-spacing:-.02em; line-height:1.12; margin-bottom:16px; text-wrap:balance;}
+  h3{font-family:var(--serif); font-weight:700; letter-spacing:-.005em;}
+  .section-lead{color:var(--text-dim); font-size:var(--fs-lg); line-height:1.65;}
+  .on-panel{background:var(--panel); border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
 
-  .demo-section{background:var(--ink); color:#fff;}
-  .demo-panel{background:#1A2029; border:1px solid #2C3644; border-radius:14px; padding:44px; display:grid; grid-template-columns:1.1fr 1fr; gap:44px; align-items:center;}
+  /* features */
+  .feature-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:18px;}
+  .feature{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:30px 28px; transition:transform .2s, box-shadow .2s, border-color .2s;}
+  .feature:hover{transform:translateY(-3px); box-shadow:var(--shadow-md); border-color:#C9D0D2;}
+  .feature .ficon{width:44px; height:44px; border-radius:11px; background:var(--amber-dim); display:flex; align-items:center; justify-content:center; margin-bottom:20px;}
+  .feature .ficon svg{width:21px; height:21px; stroke:var(--amber-deep);}
+  .feature h3{font-size:1.1rem; margin-bottom:8px;}
+  .feature p{color:var(--text-dim); font-size:.94rem; line-height:1.6;}
+  @media (max-width:900px){ .feature-grid{grid-template-columns:1fr 1fr;} }
+  @media (max-width:600px){ .feature-grid{grid-template-columns:1fr;} }
+
+  /* tour */
+  .tour{display:grid; gap:96px;}
+  .tour-row{display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:56px; align-items:center;}
+  .tour-row:nth-child(even) .tour-copy{order:2;}
+  .tour-copy h3{font-size:1.65rem; line-height:1.2; margin-bottom:14px;}
+  .tour-copy p{color:var(--text-dim); font-size:1.02rem; margin-bottom:16px;}
+  .ticks{list-style:none; display:grid; gap:8px;}
+  .ticks li{position:relative; padding-left:28px; font-size:.95rem;}
+  .ticks li:before{content:""; position:absolute; left:0; top:.28em; width:18px; height:18px; border-radius:50%; background:var(--teal-dim) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F6E5C' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12l4 4 8-8'/%3E%3C/svg%3E") center/12px no-repeat;}
+  .tour .frame{background:var(--panel); border-color:var(--line); box-shadow:var(--shadow-md);}
+  .tour .frame-bar{background:var(--paper); border-color:var(--line);}
+  .tour .frame-bar i{background:#D2D7D9;}
+  .tour .frame-bar span{color:var(--text-dim);}
+  @media (max-width:900px){
+    .tour{gap:64px;}
+    .tour-row{grid-template-columns:1fr; gap:26px;}
+    .tour-row:nth-child(even) .tour-copy{order:0;}
+  }
+
+  /* everything list */
+  .all-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:14px 28px; list-style:none;}
+  .all-grid li{position:relative; padding:14px 0 14px 30px; border-top:1px solid var(--line); font-size:.95rem; line-height:1.5;}
+  .all-grid li b{display:block; font-weight:600;}
+  .all-grid li span{color:var(--text-dim); font-size:.88rem;}
+  .all-grid li:before{content:""; position:absolute; left:0; top:17px; width:18px; height:18px; border-radius:50%; background:var(--teal-dim) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F6E5C' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12l4 4 8-8'/%3E%3C/svg%3E") center/12px no-repeat;}
+  @media (max-width:900px){ .all-grid{grid-template-columns:1fr 1fr;} }
+  @media (max-width:600px){ .all-grid{grid-template-columns:1fr;} }
+
+  /* about */
+  .about{display:grid; grid-template-columns:auto minmax(0,1fr); gap:32px; align-items:center; max-width:820px; margin:0 auto;}
+  .about-mark{width:84px; height:84px; border-radius:20px; background:var(--night); display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow-md);}
+  .about-mark img{width:56px; height:56px;}
+  .about blockquote{font-family:var(--serif); font-size:1.3rem; line-height:1.5; font-weight:600; letter-spacing:-.005em;}
+  .about cite{display:block; margin-top:12px; font-style:normal; color:var(--text-dim); font-size:.9rem;}
+  @media (max-width:600px){ .about{grid-template-columns:1fr; text-align:center;} .about-mark{margin:0 auto;} .about blockquote{font-size:1.12rem;} }
+
+  /* demo */
+  .demo-section{background:var(--ink); color:#fff; position:relative; overflow:hidden; isolation:isolate;}
+  .demo-section:before{content:""; position:absolute; z-index:-1; inset:auto -200px -300px auto; width:700px; height:700px; border-radius:50%; background:radial-gradient(circle, rgba(173,122,46,0.16), transparent 65%);}
+  .demo-panel{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:56px; align-items:center;}
   .demo-panel h2{color:#fff;}
-  .demo-panel .section-lead{color:#AEB7C0;}
-  .demo-mock{background:#0D1015; border:1px solid #2C3644; border-radius:10px; padding:18px; font-family:ui-monospace,monospace; font-size:.76rem; color:#8E97A1;}
-  .demo-mock .bar{display:flex; gap:6px; margin-bottom:14px;}
-  .demo-mock .bar i{width:9px; height:9px; border-radius:50%; background:#2C3644;}
-  .demo-mock .row{display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid #1E2530;}
-  .demo-mock .row b{color:#D9B871; font-weight:600;}
-  .demo-list{list-style:none; margin:22px 0 28px;}
-  .demo-list li{padding:8px 0 8px 22px; position:relative; font-size:.92rem; color:#D5DADF;}
-  .demo-list li:before{content:"→"; position:absolute; left:0; color:var(--amber);}
-  @media (max-width:820px){ .demo-panel{grid-template-columns:1fr; padding:28px;} }
+  .demo-panel .kicker{color:var(--amber-bright);}
+  .demo-panel .section-lead{color:var(--on-night);}
+  .demo-list{list-style:none; margin:24px 0 32px; display:grid; gap:10px;}
+  .demo-list li{padding-left:26px; position:relative; color:#D5DADF;}
+  .demo-list li:before{content:"→"; position:absolute; left:0; color:var(--amber-bright);}
+  @media (max-width:900px){ .demo-panel{grid-template-columns:1fr; gap:36px;} }
 
-  .pricing-card{background:var(--panel); border:2px solid var(--ink); border-radius:14px; padding:44px; max-width:520px; margin:0 auto; text-align:center;}
-  .pricing-card .price{font-family:var(--serif); font-weight:800; font-size:3.2rem; letter-spacing:-.02em; margin:18px 0 4px;}
-  .pricing-card .price small{font-size:1.1rem; font-weight:600; color:var(--text-dim);}
-  .pricing-card .price-note{color:var(--text-dim); font-size:.9rem; margin-bottom:30px;}
+  /* pricing */
+  .pricing-card{position:relative; background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:46px 44px 40px; max-width:540px; margin:0 auto; text-align:center; box-shadow:0 40px 80px -40px rgba(18,22,28,.35);}
+  .pricing-card:before{content:""; position:absolute; inset:0 0 auto 0; height:6px; border-radius:20px 20px 0 0; background:linear-gradient(90deg,var(--amber-deep),var(--amber),var(--teal));}
+  .pricing-card .price{font-family:var(--serif); font-weight:800; font-size:3.6rem; letter-spacing:-.03em; margin:14px 0 4px; line-height:1.1;}
+  .pricing-card .price small{font-size:1.05rem; font-weight:600; color:var(--text-dim); letter-spacing:0;}
+  .pricing-card .price-note{color:var(--text-dim); font-size:.92rem; margin-bottom:30px;}
   .pricing-list{list-style:none; text-align:left; margin-bottom:34px;}
-  .pricing-list li{padding:9px 0; border-bottom:1px solid var(--line); font-size:.94rem; display:flex; gap:10px;}
+  .pricing-list li{padding:11px 0 11px 30px; border-bottom:1px solid var(--line); font-size:.95rem; position:relative;}
   .pricing-list li:last-child{border-bottom:none;}
-  .pricing-list li:before{content:"✓"; color:var(--teal); font-weight:700;}
+  .pricing-list li:before{content:""; position:absolute; left:0; top:14px; width:18px; height:18px; border-radius:50%; background:var(--teal-dim) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F6E5C' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12l4 4 8-8'/%3E%3C/svg%3E") center/12px no-repeat;}
+  @media (max-width:520px){ .pricing-card{padding:40px 22px 30px;} .pricing-card .price{font-size:3rem;} }
 
-  .contact-grid{display:grid; grid-template-columns:1fr 1fr; gap:44px; align-items:start;}
-  .contact-info-card{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:30px;}
-  .contact-info-card .clabel{font-size:.78rem; font-weight:700; color:var(--amber-deep); text-transform:uppercase; letter-spacing:.05em; margin-bottom:8px;}
-  .contact-info-card .cval{font-size:1.15rem; font-weight:600; margin-bottom:24px;}
+  /* buy */
+  .buy-box{max-width:640px; margin:0 auto; text-align:center;}
+  .buy-box .btn{font-size:1.05rem; padding:16px 34px;}
+  .fine{font-size:.82rem; color:var(--text-dim);}
+
+  /* faq */
+  .faq{display:grid; gap:12px;}
+  .faq details{background:var(--panel); border:1px solid var(--line); border-radius:12px; transition:border-color .15s, box-shadow .15s;}
+  .faq details[open]{border-color:#C9D0D2; box-shadow:var(--shadow-md);}
+  .faq summary{list-style:none; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:16px; padding:18px 22px; font-family:var(--serif); font-weight:700; font-size:1.05rem;}
+  .faq summary::-webkit-details-marker{display:none;}
+  .faq summary:after{content:"+"; flex:none; width:28px; height:28px; border-radius:50%; background:var(--amber-dim); color:var(--amber-deep); display:flex; align-items:center; justify-content:center; font-size:1.2rem; font-weight:700; transition:transform .2s;}
+  .faq details[open] summary:after{transform:rotate(45deg);}
+  .faq summary:focus-visible{outline-offset:-2px; border-radius:12px;}
+  .faq details p{padding:0 22px 20px; color:var(--text-dim); line-height:1.7;}
+
+  /* contact */
+  .contact-info-card{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:30px; box-shadow:var(--shadow-md);}
+  .contact-info-card .clabel{font-size:var(--fs-xs); font-weight:700; color:var(--amber-ink); text-transform:uppercase; letter-spacing:.08em; margin-bottom:8px;}
+  .contact-info-card .cval{font-size:1.2rem; font-weight:600;}
   .contact-info-card a{text-decoration:none; color:var(--ink);}
-  .contact-info-card a:hover{color:var(--amber-deep);}
-  .contact-info-card p{color:var(--text-dim); font-size:.9rem; line-height:1.6;}
-  .contact-form{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:30px;}
-  .contact-form label{display:block; font-size:.8rem; font-weight:700; margin-bottom:6px; color:var(--ink);}
-  .contact-form input, .contact-form textarea{width:100%; padding:11px 13px; border:1px solid var(--line); border-radius:7px; font-family:var(--sans); font-size:.92rem; margin-bottom:16px; background:#FCFCFB;}
-  .contact-form textarea{min-height:100px; resize:vertical;}
-  .contact-form button{width:100%; justify-content:center;}
-  .form-status{font-size:.85rem; margin-top:12px; min-height:1.2em;}
-  @media (max-width:760px){ .contact-grid{grid-template-columns:1fr;} }
+  .contact-info-card a:hover{color:var(--amber-deep); text-decoration:underline;}
 
-  .final-cta{background:var(--side-bg); color:#fff; text-align:center;}
-  .final-cta h2{color:#fff; max-width:600px; margin:0 auto 16px;}
-  .final-cta .section-lead{color:#AEB7C0; max-width:480px; margin:0 auto 36px;}
+  /* closing */
+  .final-cta{background:var(--night); color:#fff; text-align:center; position:relative; overflow:hidden; isolation:isolate;}
+  .final-cta:before{content:""; position:absolute; z-index:-1; left:50%; top:-280px; width:900px; height:600px; transform:translateX(-50%); border-radius:50%; background:radial-gradient(ellipse, rgba(173,122,46,0.2), transparent 65%);}
+  .final-cta h2{color:#fff; max-width:660px; margin:0 auto 16px;}
+  .final-cta .section-lead{color:var(--on-night); max-width:480px; margin:0 auto 36px;}
 
-  footer{background:var(--side-bg); color:#6C7580; padding:36px 0; border-top:1px solid #232C38;}
+  footer{background:var(--night); color:var(--on-night-dim); padding:36px 0; border-top:1px solid var(--night-line);}
   footer .container{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; font-size:.82rem;}
-  footer a{color:#8E97A1; text-decoration:none;}
+  footer a{color:var(--on-night); text-decoration:none;}
+  footer a:hover{color:#fff; text-decoration:underline;}
+
+  /* new in this version */
+  .new-badge{display:inline-block; background:var(--teal); color:#fff; font-size:.68rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; padding:3px 9px; border-radius:20px; vertical-align:middle;}
+  .new-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px;}
+  .new-card{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; display:flex; flex-direction:column; transition:transform .2s, box-shadow .2s;}
+  .new-card:hover{transform:translateY(-3px); box-shadow:var(--shadow-md);}
+  .new-card img{width:100%; aspect-ratio:16/10; object-fit:cover; object-position:top left; border-bottom:1px solid var(--line);}
+  .new-card div{padding:20px 22px 24px;}
+  .new-card h3{font-size:1.08rem; margin-bottom:6px;}
+  .new-card p{color:var(--text-dim); font-size:.93rem;}
+  .new-more{margin-top:28px;}
+  @media (max-width:900px){ .new-grid{grid-template-columns:1fr 1fr;} }
+  @media (max-width:600px){ .new-grid{grid-template-columns:1fr;} }
+
+  /* gentle reveal on scroll; off for people who ask for less motion, and without JavaScript */
+  .js .reveal{opacity:0; transform:translateY(18px); transition:opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1);}
+  .js .reveal.in{opacity:1; transform:none;}
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto;}
+    .js .reveal{opacity:1; transform:none; transition:none;}
+    *,*:before,*:after{transition:none !important;}
+    .hero-visual .frame{transform:none;}
+  }
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
-<nav class="topnav">
+<nav class="topnav" aria-label="Main">
   <div class="container">
     <img src="logo-nav.png" alt="Foreman OS, by Roger Flynn" class="navlogo" width="218" height="36">
     <div class="navlinks">
       <input type="checkbox" id="navtoggle" class="navtoggle-input" aria-label="Open menu">
-      <label for="navtoggle" class="navtoggle-btn" aria-label="Open menu">☰</label>
+      <label for="navtoggle" class="navtoggle-btn" aria-hidden="true">☰</label>
       <div class="navlinks-menu">
         <a href="#features">Product</a>
         <a href="#demo">Demo</a>
@@ -277,58 +394,73 @@
 
 <header class="hero">
   <div class="container">
-    <div class="eyebrow"><span class="dot"></span> Built in Nova Scotia · Priced in CAD · Your own private copy — not a shared account</div>
-    <p class="tagline">Every workplace needs a Foreman.</p>
-    <h1>The back office for a small business, run by <span>people you name</span>.</h1>
-    <p class="hero-lead">Finance, invoicing, customers, pipeline, inventory, and recurring revenue — tracked in one program instead of five subscriptions you don't have time to learn. Named department bots handle the day-to-day. A Supervisor answers real questions using your real numbers.</p>
-    <div class="hero-ctas">
-      <a href="#buy" class="btn btn-primary">Get Foreman →</a>
-      <a href="#demo" class="btn btn-ghost">Try the live demo</a>
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow"><span class="dot"></span> Built in Nova Scotia · Priced in CAD · Your own private copy — not a shared account</div>
+        <p class="tagline">Every workplace needs a Foreman.</p>
+        <h1>The back office for a small business, run by <span>people you name</span>.</h1>
+        <p class="hero-lead">Finance, invoicing, customers, pipeline, inventory, and recurring revenue — tracked in one program instead of five subscriptions you don't have time to learn. Named department bots handle the day-to-day. A Supervisor answers real questions using your real numbers.</p>
+        <div class="hero-ctas">
+          <a href="#buy" class="btn btn-primary">Get Foreman <span class="arr" aria-hidden="true">→</span></a>
+          <a href="#demo" class="btn btn-ghost">Try the live demo</a>
+        </div>
+        <p class="hero-note">One-time purchase. Yours to keep, no recurring fee, ever.</p>
+      </div>
+      <div class="hero-visual">
+        <div class="frame">
+          <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>Foreman OS · Dashboard</span></div>
+          <img src="screens/app-dashboard.webp" width="1440" height="900" fetchpriority="high" alt="The Foreman OS dashboard for a sample coffee roaster: a health line for each department bot, what needs attention today, and revenue, profit, money owed and GST/HST to set aside.">
+        </div>
+        <div class="phone">
+          <img src="screens/app-phone-dashboard.webp" width="1170" height="1992" loading="lazy" alt="The same dashboard on a phone.">
+        </div>
+      </div>
     </div>
     <div class="stat-row">
       <div class="stat"><div class="num">1</div><div class="label">Private copy, yours alone</div></div>
-      <div class="stat"><div class="num">6</div><div class="label">Named department bots</div></div>
+      <div class="stat"><div class="num">6</div><div class="label">Named bots: five departments and a Supervisor</div></div>
       <div class="stat"><div class="num">7</div><div class="label">Automations that run every time you open it</div></div>
       <div class="stat"><div class="num">$0</div><div class="label">Extra tools to subscribe to</div></div>
     </div>
   </div>
 </header>
 
+<main id="main">
 <section id="features">
   <div class="container">
-    <div class="section-head">
+    <div class="section-head reveal">
       <div class="kicker">What's inside</div>
       <h2>Everything a service business actually runs on.</h2>
       <p class="section-lead">Not a CRM with AI bolted on — a working back office, with the arithmetic done for you and nothing left to invent.</p>
     </div>
     <div class="feature-grid">
-      <div class="feature">
-        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></svg></div>
+      <div class="feature reveal">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></svg></div>
         <h3>Finance, invoicing & budgets</h3>
         <p>Real totals, computed in code — never an AI-estimated number on anything with a dollar sign.</p>
       </div>
-      <div class="feature">
-        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M17 11a4 4 0 100-8 4 4 0 000 8zM1 21v-2a4 4 0 014-4h8a4 4 0 014 4v2"/></svg></div>
+      <div class="feature reveal">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M17 11a4 4 0 100-8 4 4 0 000 8zM1 21v-2a4 4 0 014-4h8a4 4 0 014 4v2"/></svg></div>
         <h3>CRM & sales pipeline</h3>
         <p>Customers, deals, and follow-ups that actually connect to your invoices — not a separate spreadsheet.</p>
       </div>
-      <div class="feature">
-        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg></div>
+      <div class="feature reveal">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg></div>
         <h3>Inventory & recurring revenue</h3>
         <p>Reorder points and billing cycles that flag themselves automatically — no spreadsheet to remember to check.</p>
       </div>
-      <div class="feature">
-        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div>
+      <div class="feature reveal">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div>
         <h3>Named department bots</h3>
         <p>Finance, Sales, Marketing, Operations, Customers — every task has a name attached, so you always know whose job it is.</p>
       </div>
-      <div class="feature">
-        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+      <div class="feature reveal">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
         <h3>A Supervisor for real decisions</h3>
         <p>Ask a real question, grounded in your real data — not a script, and it never acts without your say-so.</p>
       </div>
-      <div class="feature">
-        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div>
+      <div class="feature reveal">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div>
         <h3>Real AI-drafted content</h3>
         <p>Marketing posts and business documents, drafted on request by a free AI that runs on your own device. Prefer Claude? Copy the prompt into your own account instead.</p>
       </div>
@@ -336,18 +468,162 @@
   </div>
 </section>
 
-<section id="about" style="background:var(--panel); border-top:1px solid var(--line); border-bottom:1px solid var(--line);">
-  <div class="container" style="max-width:720px; text-align:center;">
-    <div class="kicker">Who's behind this</div>
-    <p class="section-lead" style="margin:0 auto;">Foreman OS is built by Roger Flynn — I run the back office for a small business myself and got tired of stitching together five subscriptions to do it. Foreman OS is that back office, built as one file you own outright, no account required.</p>
+<section id="tour" class="on-panel" aria-labelledby="tour-title">
+  <div class="container">
+    <div class="section-head center reveal">
+      <div class="kicker">A closer look</div>
+      <h2 id="tour-title">This is the actual program, not a mock-up.</h2>
+      <p class="section-lead">Every screenshot on this page is the live demo's sample company, Tidewater Coffee Roasters, exactly as Foreman shows it.</p>
+    </div>
+    <div class="tour">
+      <div class="tour-row">
+        <div class="tour-copy reveal">
+          <div class="kicker">Invoicing</div>
+          <h3>Invoices with your sales tax already on them.</h3>
+          <p>Choose your sales tax once in Business Setup and every new invoice starts with it as its own line, with your GST/HST registration number printed on the invoice.</p>
+          <ul class="ticks">
+            <li>Totals computed in code, never estimated</li>
+            <li>Change or add tax lines on any invoice</li>
+            <li>Print it, or save it as a PDF, from your browser</li>
+          </ul>
+        </div>
+        <div class="frame reveal">
+          <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>Invoices</span></div>
+          <img src="screens/app-invoice.webp" width="1440" height="900" loading="lazy" alt="An invoice to Lunenburg Yacht Club with three line items, the business's GST/HST number, and buttons to email, duplicate or print it.">
+        </div>
+      </div>
+      <div class="tour-row">
+        <div class="tour-copy reveal">
+          <div class="kicker">Customers & pipeline</div>
+          <h3>Deals that turn into invoices.</h3>
+          <p>Customers, deals, and follow-ups that actually connect to your invoices — not a separate spreadsheet.</p>
+          <ul class="ticks">
+            <li>Move each deal through its stages as it progresses</li>
+            <li>A won deal becomes an invoice with one click</li>
+            <li>Lost deals stay visible in the summary</li>
+          </ul>
+        </div>
+        <div class="frame reveal">
+          <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>Sales Pipeline</span></div>
+          <img src="screens/app-pipeline.webp" width="1440" height="900" loading="lazy" alt="The sales pipeline with deals in Quote, Negotiation and Won columns, and a Create invoice button on the won deal.">
+        </div>
+      </div>
+      <div class="tour-row">
+        <div class="tour-copy reveal">
+          <div class="kicker">Inventory & recurring revenue</div>
+          <h3>Stock and billing that flag themselves.</h3>
+          <p>Reorder points and billing cycles that flag themselves automatically — no spreadsheet to remember to check.</p>
+          <ul class="ticks">
+            <li>Set a reorder point on anything you stock</li>
+            <li>Track equipment alongside inventory</li>
+            <li>Recurring billing shows what is due next</li>
+          </ul>
+        </div>
+        <div class="frame reveal">
+          <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>Inventory &amp; Equipment</span></div>
+          <img src="screens/app-inventory.webp" width="1440" height="900" loading="lazy" alt="The inventory list, with green coffee beans marked as below their reorder point.">
+        </div>
+      </div>
+      <div class="tour-row">
+        <div class="tour-copy reveal">
+          <div class="kicker">Tax time</div>
+          <h3>Ready for your accountant.</h3>
+          <p>A year-end tax summary CSV, plus a CSV export for every module and a one-click full backup of everything. Nothing is locked in.</p>
+          <ul class="ticks">
+            <li>GST/HST rate suggested from your province</li>
+            <li>Year-end tax summary in one click</li>
+            <li>Bookkeeping and invoicing, not a tax-filing service</li>
+          </ul>
+        </div>
+        <div class="frame reveal">
+          <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>Tax Prep</span></div>
+          <img src="screens/app-taxprep.webp" width="1440" height="900" loading="lazy" alt="The Tax Prep page: a GST/HST worksheet for the quarter showing tax collected, input tax credits and net tax owing.">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="new" aria-labelledby="new-title">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="kicker">New in this version <span class="new-badge">New</span></div>
+      <h2 id="new-title">More of the back office, done for you.</h2>
+      <p class="section-lead">The latest version adds the paperwork small businesses asked for most, with the same rule as everything else: real numbers, computed in code.</p>
+    </div>
+    <div class="new-grid">
+      <article class="new-card reveal">
+        <img src="screens/app-estimate.webp" width="1440" height="900" loading="lazy" alt="An estimate for a sample customer with line items, a valid-until date and a button to turn it into an invoice.">
+        <div><h3>Estimates and quotes</h3><p>Send an estimate, and turn it into an invoice in one click once the customer says yes.</p></div>
+      </article>
+      <article class="new-card reveal">
+        <img src="screens/app-statement.webp" width="1440" height="900" loading="lazy" alt="A customer statement listing invoices and payments with the balance still owed.">
+        <div><h3>Part payments and statements</h3><p>Record a deposit or a partial payment, and send a customer statement showing what is still owed.</p></div>
+      </article>
+      <article class="new-card reveal">
+        <img src="screens/app-dashboard-dark.webp" width="1440" height="900" loading="lazy" alt="The Foreman dashboard in dark mode.">
+        <div><h3>Charts, dark mode and your colours</h3><p>Six months of money in and out at a glance, a dark mode, colour themes, and your logo and colour on invoices.</p></div>
+      </article>
+      <article class="new-card reveal">
+        <img src="screens/app-search.webp" width="1440" height="900" loading="lazy" alt="Search across customers, invoices, estimates and more, opened with Ctrl+K.">
+        <div><h3>Search everything</h3><p>Press Ctrl+K (or ⌘K on a Mac) to find any customer, invoice or estimate in a second.</p></div>
+      </article>
+      <article class="new-card reveal">
+        <img src="screens/app-vehicle.webp" width="1440" height="900" loading="lazy" alt="The Vehicle Log with three business trips, 206.4 business kilometres for the year, and odometer readings to fill in.">
+        <div><h3>Vehicle Log</h3><p>Log each business trip the way the CRA asks, and Foreman works out your business-use share of vehicle costs.</p></div>
+      </article>
+      <article class="new-card reveal">
+        <img src="screens/app-finance.webp" width="1440" height="900" loading="lazy" alt="The Finance page, where a bank statement can be imported and receipts attached to expenses.">
+        <div><h3>Bank import and receipt photos</h3><p>Import your bank's statement file instead of typing it in, and keep a photo of each receipt with its expense.</p></div>
+      </article>
+    </div>
+    <ul class="ticks new-more reveal">
+      <li>A "Needs you today" list on the dashboard: late invoices, billing that is due, overdue tasks</li>
+      <li>Undo for ten seconds after removing anything</li>
+    </ul>
+  </div>
+</section>
+
+<section id="everything" aria-labelledby="everything-title">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="kicker">Everything in the box</div>
+      <h2 id="everything-title">One file. All of this.</h2>
+    </div>
+    <ul class="all-grid reveal">
+      <li><b>Finance, invoicing & budgets</b><span>Real totals, computed in code</span></li>
+      <li><b>CRM & sales pipeline</b><span>Customers, deals and follow-ups</span></li>
+      <li><b>Inventory & recurring revenue</b><span>Reorder points and billing cycles</span></li>
+      <li><b>Five named department bots</b><span>Finance, Sales, Marketing, Operations, Customers</span></li>
+      <li><b>A Supervisor</b><span>Answers questions from your real numbers</span></li>
+      <li><b>AI-drafted marketing and documents</b><span>Free AI on your own device, or your own Claude account</span></li>
+      <li><b>GST/HST by province</b><span>Your registration number printed on invoices</span></li>
+      <li><b>Year-end tax summary</b><span>A ready-made CSV for your accountant</span></li>
+      <li><b>Employees and pay runs</b><span>Alongside vendors, locations, tasks and documents</span></li>
+      <li><b>CSV export for every module</b><span>Plus a one-click full JSON backup</span></li>
+      <li><b>Automatic daily backups</b><span>A real file saved to your Downloads folder</span></li>
+      <li><b>App Lock and an audit log</b><span>A lock screen, and a record of every action</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="about" class="on-panel">
+  <div class="container">
+    <div class="about reveal">
+      <div class="about-mark"><img src="apple-touch-icon.png" width="180" height="180" alt=""></div>
+      <div>
+        <div class="kicker">Who's behind this</div>
+        <blockquote>Foreman OS is built by Roger Flynn — I run the back office for a small business myself and got tired of stitching together five subscriptions to do it. Foreman OS is that back office, built as one file you own outright, no account required.</blockquote>
+      </div>
+    </div>
   </div>
 </section>
 
 <section id="demo" class="demo-section">
   <div class="container">
     <div class="demo-panel">
-      <div>
-        <div class="kicker" style="color:#D9B871;">See it in action</div>
+      <div class="reveal">
+        <div class="kicker">See it in action</div>
         <h2>Nothing to install. Click, and you're inside a working business.</h2>
         <p class="section-lead">The demo boots straight into a fully populated sample company — invoices, customers, a stalled deal, low stock, the works — so you can see how it actually runs before you commit to anything.</p>
         <ul class="demo-list">
@@ -355,16 +631,11 @@
           <li>Click around freely — nothing you do here is saved</li>
           <li>No account, no signup, just open it</li>
         </ul>
-        <a href="foreman-demo.html" class="btn btn-primary">Open the live demo →</a>
+        <a href="foreman-demo.html" class="btn btn-primary">Open the live demo <span class="arr" aria-hidden="true">→</span></a>
       </div>
-      <div class="demo-mock">
-        <div class="bar"><i></i><i></i><i></i></div>
-        <div class="row"><span>Revenue (all time)</span><b>$2,655.00</b></div>
-        <div class="row"><span>Overdue invoice flagged</span><b>Lunenburg Yacht Club</b></div>
-        <div class="row"><span>Stock reorder triggered</span><b>Green coffee beans</b></div>
-        <div class="row"><span>Deal won → handed to Marketing</span><b>Harbourview Inn</b></div>
-        <div class="row"><span>Supervisor</span><b>Harbor</b></div>
-        <div class="row" style="border-bottom:none;"><span>Status</span><b style="color:#4FA98A;">● Live</b></div>
+      <div class="frame reveal">
+        <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>Foreman OS · Live demo</span></div>
+        <img src="screens/app-finance.webp" width="1440" height="900" loading="lazy" alt="The Finance page of the live demo, listing the sample company's income and expenses.">
       </div>
     </div>
   </div>
@@ -372,12 +643,12 @@
 
 <section id="pricing">
   <div class="container">
-    <div class="section-head" style="margin-left:auto; margin-right:auto; text-align:center;">
+    <div class="section-head center reveal">
       <div class="kicker">Pricing</div>
       <h2>One purchase. Your own copy, forever.</h2>
       <p class="section-lead">No subscription, no shared account, no monthly bill from us. You own the copy — you can even host it yourself for free.</p>
     </div>
-    <div class="pricing-card">
+    <div class="pricing-card reveal">
       <div class="kicker">Foreman OS — Standard License</div>
       <div class="price">$199<small> CAD one-time</small></div>
       <div class="price-note">One-time purchase. Yours to keep, no recurring fee, ever.</div>
@@ -389,78 +660,78 @@
         <li>Built-in automatic daily backups</li>
         <li>Yours to keep — no recurring fee, ever</li>
       </ul>
-      <a href="#buy" class="btn btn-primary" style="width:100%; justify-content:center;">Get Foreman →</a>
+      <a href="#buy" class="btn btn-primary" style="width:100%;">Get Foreman <span class="arr" aria-hidden="true">→</span></a>
     </div>
   </div>
 </section>
 
-<section id="buy" style="background:var(--panel); border-top:1px solid var(--line); border-bottom:1px solid var(--line);">
-  <div class="container" style="max-width:640px; text-align:center;">
+<section id="buy" class="on-panel">
+  <div class="container buy-box reveal">
     <div class="kicker">Get started</div>
     <h2>Ready for your own copy?</h2>
     <p class="section-lead" style="margin:0 auto 32px;">Secure checkout, powered by Stripe.</p>
-    <a href="https://buy.stripe.com/aFa14n1XP20C0sU6BW2Ry01" class="btn btn-primary" style="font-size:1.05rem; padding:16px 34px;">Buy Foreman — $199 CAD →</a>
-    <p style="font-size:.8rem; color:var(--text-dim); margin-top:12px;">One-time purchase. Yours to keep, no recurring fee, ever.</p>
-    <p style="font-size:.85rem; color:var(--text-dim); margin-top:18px; max-width:480px; margin-left:auto; margin-right:auto;">You'll land straight on your download page the moment you pay, with setup steps right there — no waiting on an email. No server, no hosting account, no setup beyond that. Your data stays in your own browser, on your own device.</p>
-    <p style="font-size:.8rem; color:var(--text-dim); margin-top:10px;">Questions first? <a href="#contact" style="color:var(--amber-deep);">Contact me</a> instead.</p>
+    <a href="https://buy.stripe.com/aFa14n1XP20C0sU6BW2Ry01" class="btn btn-primary">Buy Foreman — $199 CAD <span class="arr" aria-hidden="true">→</span></a>
+    <p class="fine" style="margin-top:12px;">One-time purchase. Yours to keep, no recurring fee, ever.</p>
+    <p class="fine" style="font-size:.88rem; margin:18px auto 0; max-width:480px;">You'll land straight on your download page the moment you pay, with setup steps right there — no waiting on an email. No server, no hosting account, no setup beyond that. Your data stays in your own browser, on your own device.</p>
+    <p class="fine" style="margin-top:10px;">Questions first? <a href="#contact" style="color:var(--amber-deep); font-weight:600;">Contact me</a> instead.</p>
   </div>
 </section>
 
-<section id="faq" style="background:var(--panel); border-top:1px solid var(--line); border-bottom:1px solid var(--line);">
-  <div class="container" style="max-width:760px;">
-    <div class="section-head" style="text-align:center; margin-left:auto; margin-right:auto;">
+<section id="faq">
+  <div class="container" style="max-width:800px;">
+    <div class="section-head center reveal">
       <div class="kicker">Before you buy</div>
       <h2>Questions people ask first</h2>
     </div>
-    <div style="display:grid; gap:24px; margin-top:8px;">
-      <div>
-        <h3 style="font-family:var(--serif); font-size:1.05rem; margin-bottom:6px;">What if I lose the file?</h3>
-        <p style="color:var(--text-dim);">I'll always re-send you a fresh copy of the app, free. Your actual business data lives only in your own browser, though — hang onto the daily backup file it saves to your Downloads folder, since that's what lets you restore everything into a new copy if something goes wrong.</p>
-      </div>
-      <div>
-        <h3 style="font-family:var(--serif); font-size:1.05rem; margin-bottom:6px;">Do updates cost extra?</h3>
-        <p style="color:var(--text-dim);">Your purchase covers the current version. A future major version may be released separately — nothing recurring, ever, but not an automatic free upgrade either.</p>
-      </div>
-      <div>
-        <h3 style="font-family:var(--serif); font-size:1.05rem; margin-bottom:6px;">Is my data really local-only?</h3>
-        <p style="color:var(--text-dim);">Yes. Foreman OS runs entirely in your browser with no server, and your business data stays there. The built-in AI is free and runs on your own device: turn it on in Data & Backup and it downloads a small open model once (about 620 MB, from Hugging Face), then writes Marketing, Supervisor and Documents drafts right in your browser without sending anything about your business anywhere. If you'd rather use Claude, Foreman copies a ready-made prompt for you to paste into your own Claude account, so nothing leaves until you paste it yourself.</p>
-      </div>
-      <div>
-        <h3 style="font-family:var(--serif); font-size:1.05rem; margin-bottom:6px;">What are the automatic daily backups?</h3>
-        <p style="color:var(--text-dim);">Once a day, on your first save, Foreman OS writes a real .json backup file to your device's Downloads folder automatically — so a cleared browser or a new device doesn't mean lost data. It's a local file, not a cloud backup.</p>
-      </div>
-      <div>
-        <h3 style="font-family:var(--serif); font-size:1.05rem; margin-bottom:6px;">Is Foreman OS actually Canadian-made?</h3>
-        <p style="color:var(--text-dim);">Yes — built in Nova Scotia by a single developer, not a venture-backed startup. Pricing is in CAD, and because everything runs locally in your browser, your business data never has to leave Canada.</p>
-      </div>
-      <div>
-        <h3 style="font-family:var(--serif); font-size:1.05rem; margin-bottom:6px;">Does it handle GST/HST and Canadian invoicing?</h3>
-        <p style="color:var(--text-dim);">Yes. Choose your sales tax once in Business Setup (Foreman suggests your province's GST/HST rate from your address, for example 14% HST in Nova Scotia) and every new invoice starts with it as its own line, with your GST/HST registration number printed on the invoice. You can change or add tax lines on any invoice. There's also a year-end tax summary CSV. Foreman OS doesn't file taxes anywhere — it's bookkeeping and invoicing, not a tax service.</p>
-      </div>
-      <div>
-        <h3 style="font-family:var(--serif); font-size:1.05rem; margin-bottom:6px;">Can I get my data out — for my accountant, or if I switch tools?</h3>
-        <p style="color:var(--text-dim);">Yes. Every module — finance, invoices, customers, pipeline, catalog, inventory, vendors, recurring revenue, tasks, employees and pay runs, locations and documents — has its own CSV export built in, plus a one-click full JSON backup of everything. There's even a ready-made tax summary CSV at year-end. Nothing is locked in.</p>
-      </div>
-      <div>
-        <h3 style="font-family:var(--serif); font-size:1.05rem; margin-bottom:6px;">Is there a login or password protecting my data?</h3>
-        <p style="color:var(--text-dim);">Yes, optionally — set an App Lock password in the Data & Backup tab and the app shows a lock screen before it opens. It's a screen lock, not encryption: the data itself still sits in the browser's storage, so it's a deterrent for a shared or unattended computer, not protection against a technical attacker. There's also a built-in audit log showing every action taken in the app, so you always know what changed and when.</p>
-      </div>
-      <div>
-        <h3 style="font-family:var(--serif); font-size:1.05rem; margin-bottom:6px;">Can I use Foreman on more than one computer, or switch devices?</h3>
-        <p style="color:var(--text-dim);">By default, your data lives in one browser on one device — it won't automatically follow you to a new computer. To move it, export a backup (or use the daily auto-backup file) and import it on the other copy. There's an in-app option to connect a separate sync backend if you want the same business reachable from multiple devices, but that backend isn't something I currently package or provide setup instructions for — most owners are better off with the export/import flow above.</p>
-      </div>
+    <div class="faq">
+      <details open>
+        <summary>What if I lose the file?</summary>
+        <p>I'll always re-send you a fresh copy of the app, free. Your actual business data lives only in your own browser, though — hang onto the daily backup file it saves to your Downloads folder, since that's what lets you restore everything into a new copy if something goes wrong.</p>
+      </details>
+      <details>
+        <summary>Do updates cost extra?</summary>
+        <p>Your purchase covers the current version. A future major version may be released separately — nothing recurring, ever, but not an automatic free upgrade either.</p>
+      </details>
+      <details>
+        <summary>Is my data really local-only?</summary>
+        <p>Yes. Foreman OS runs entirely in your browser with no server, and your business data stays there. The built-in AI is free and runs on your own device: turn it on in Data & Backup and it downloads a small open model once (about 620 MB, from Hugging Face), then writes Marketing, Supervisor and Documents drafts right in your browser without sending anything about your business anywhere. If you'd rather use Claude, Foreman copies a ready-made prompt for you to paste into your own Claude account, so nothing leaves until you paste it yourself.</p>
+      </details>
+      <details>
+        <summary>What are the automatic daily backups?</summary>
+        <p>Once a day, on your first save, Foreman OS writes a real .json backup file to your device's Downloads folder automatically — so a cleared browser or a new device doesn't mean lost data. It's a local file, not a cloud backup.</p>
+      </details>
+      <details>
+        <summary>Is Foreman OS actually Canadian-made?</summary>
+        <p>Yes — built in Nova Scotia by a single developer, not a venture-backed startup. Pricing is in CAD, and because everything runs locally in your browser, your business data never has to leave Canada.</p>
+      </details>
+      <details>
+        <summary>Does it handle GST/HST and Canadian invoicing?</summary>
+        <p>Yes. Choose your sales tax once in Business Setup (Foreman suggests your province's GST/HST rate from your address, for example 14% HST in Nova Scotia) and every new invoice starts with it as its own line, with your GST/HST registration number printed on the invoice. You can change or add tax lines on any invoice. There's also a year-end tax summary CSV. Foreman OS doesn't file taxes anywhere — it's bookkeeping and invoicing, not a tax service.</p>
+      </details>
+      <details>
+        <summary>Can I get my data out — for my accountant, or if I switch tools?</summary>
+        <p>Yes. Every module — finance, invoices, customers, pipeline, catalog, inventory, vendors, recurring revenue, tasks, employees and pay runs, locations and documents — has its own CSV export built in, plus a one-click full JSON backup of everything. There's even a ready-made tax summary CSV at year-end. Nothing is locked in.</p>
+      </details>
+      <details>
+        <summary>Is there a login or password protecting my data?</summary>
+        <p>Yes, optionally — set an App Lock password in the Data & Backup tab and the app shows a lock screen before it opens. It's a screen lock, not encryption: the data itself still sits in the browser's storage, so it's a deterrent for a shared or unattended computer, not protection against a technical attacker. There's also a built-in audit log showing every action taken in the app, so you always know what changed and when.</p>
+      </details>
+      <details>
+        <summary>Can I use Foreman on more than one computer, or switch devices?</summary>
+        <p>By default, your data lives in one browser on one device — it won't automatically follow you to a new computer. To move it, export a backup (or use the daily auto-backup file) and import it on the other copy. There's an in-app option to connect a separate sync backend if you want the same business reachable from multiple devices, but that backend isn't something I currently package or provide setup instructions for — most owners are better off with the export/import flow above.</p>
+      </details>
     </div>
   </div>
 </section>
 
-<section id="contact">
+<section id="contact" class="on-panel">
   <div class="container" style="max-width:520px; text-align:center;">
-    <div class="section-head" style="margin-left:auto; margin-right:auto; text-align:center;">
+    <div class="section-head center reveal">
       <div class="kicker">Contact</div>
       <h2>Questions, or ready to buy?</h2>
       <p class="section-lead">Email me directly — checked regularly.</p>
     </div>
-    <div class="contact-info-card">
+    <div class="contact-info-card reveal">
       <div class="clabel">Email</div>
       <div class="cval"><a href="mailto:roger@foreman-os.ca">roger@foreman-os.ca</a></div>
     </div>
@@ -468,12 +739,13 @@
 </section>
 
 <section class="final-cta">
-  <div class="container">
+  <div class="container reveal">
     <h2>Stop stitching together five tools you don't have time to learn.</h2>
     <p class="section-lead">One program. Your own copy. Set up in minutes.</p>
-    <a href="#buy" class="btn btn-primary">Get Foreman →</a>
+    <a href="#buy" class="btn btn-primary">Get Foreman <span class="arr" aria-hidden="true">→</span></a>
   </div>
 </section>
+</main>
 
 <footer>
   <div class="container">
@@ -482,5 +754,32 @@
   </div>
 </footer>
 
+<script>
+  // Sections fade up as they come into view (the "js" class is set in the head
+  // only when the browser can do this and motion is welcome).
+  (function(){
+    document.querySelectorAll('.navlinks-menu a').forEach(function(a){ a.addEventListener('click', function(){ document.getElementById('navtoggle').checked = false; }); });
+    if(!document.documentElement.classList.contains('js')) return;
+    // Show each section once its top comes into view, and anything already
+    // scrolled past (a jump link, a restored scroll position) straight away.
+    var left = [].slice.call(document.querySelectorAll('.reveal')), queued = false;
+    function check(){
+      queued = false;
+      var edge = window.innerHeight * 0.94;
+      left = left.filter(function(el){
+        if(el.getBoundingClientRect().top < edge){ el.classList.add('in'); return false; }
+        return true;
+      });
+      if(!left.length){ window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); }
+    }
+    function onScroll(){ if(!queued){ queued = true; requestAnimationFrame(check); } }
+    window.addEventListener('scroll', onScroll, {passive:true});
+    window.addEventListener('resize', onScroll);
+    // a picture finishing loading moves what's below it: look again
+    document.addEventListener('load', onScroll, true);
+    window.addEventListener('beforeprint', function(){ left.forEach(function(el){ el.classList.add('in'); }); });
+    check();
+  })();
+</script>
 </body>
 </html>
