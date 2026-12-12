@@ -1,0 +1,10 @@
+name = "foreman-automation"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+# Created once, manually, the first time you deploy (see README.md in this
+# folder) — Cloudflare's dashboard will walk you through "Create a KV
+# namespace" and give you the id to paste in below.
+[[kv_namespaces]]
+binding = "FOREMAN_KV"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Download Foreman OS</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0D1015; --paper:#F3EEE2; --paper-panel:#FFFEF9; --paper-line:#DCD2B8;
+  --brass:#AD7A2E; --brass-dim:#F1E4CC; --brass-deep:#8F6524;
+  --teal:#1F6E5C; --teal-dim:#D9EAE5;
+  --text-dim-paper:#6B6355;
+  --serif:"Archivo",-apple-system,sans-serif;
+  --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{background:var(--paper); color:var(--ink); font-family:var(--sans); line-height:1.55; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;}
+.card{background:var(--paper-panel); border:1px solid var(--paper-line); border-radius:12px; max-width:480px; width:100%; padding:40px 36px; text-align:center;}
+h1{font-family:var(--serif); font-size:1.5rem; margin-bottom:10px;}
+p{color:var(--text-dim-paper); font-size:.95rem; margin-bottom:26px;}
+.btn{display:inline-flex; align-items:center; gap:9px; padding:14px 28px; border-radius:6px; font-weight:700; font-size:1rem; text-decoration:none; border:none; cursor:pointer; font-family:var(--sans); background:var(--brass); color:#fff; transition:background .15s;}
+.btn:hover{background:var(--brass-deep);}
+.btn:disabled{opacity:.6; cursor:default;}
+.status{margin-top:16px; font-size:.85rem; color:var(--text-dim-paper); min-height:1.2em;}
+.status.ok{color:var(--teal);}
+.status.err{color:#B23B27;}
+.note{margin-top:28px; padding-top:20px; border-top:1px solid var(--paper-line); font-size:.8rem; color:var(--text-dim-paper); text-align:left;}
+.steps{text-align:left; margin:0 0 26px; padding-left:20px; color:var(--ink); font-size:.92rem;}
+.steps li{margin-bottom:10px;}
+.steps strong{color:var(--brass-deep);}
+.emailnote{background:var(--brass-dim); border:1px solid var(--paper-line); border-radius:8px; padding:12px 16px; font-size:.82rem; color:var(--ink); margin-top:18px; text-align:left;}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Your Foreman file</h1>
+  <p id="lead">Thanks for buying Foreman OS. Your download of <strong>business-os.html</strong> starts below — here's how to get set up.</p>
+  <a class="btn" id="dl" href="#">Download business-os.html</a>
+  <div class="status" id="status"></div>
+
+  <ol class="steps">
+    <li><strong>Save it somewhere permanent</strong> — your Desktop or a "Foreman" folder works well. Don't leave it in a temp or downloads-cleanup folder.</li>
+    <li><strong>Open the file</strong> by double-clicking it — it opens in your regular browser (Chrome, Edge, Safari, Firefox). No install, no account, no server.</li>
+    <li><strong>Keep that same file and browser</strong> going forward — your business data lives inside your browser's local storage on this one device, tied to this file.</li>
+    <li><strong>Let the daily backup happen</strong> — once a day, on your first save, Foreman writes a real <code>.json</code> backup to your Downloads folder automatically. Keep those backups; they're what let you restore everything if your browser data is ever cleared or you move to a new device.</li>
+  </ol>
+
+  <div class="emailnote">Bookmark this page before you close it: this exact link lets you download your copy again later. Lost the file, or something not working? Just email <strong>roger@foreman-os.ca</strong> and I'll send you a fresh copy personally.</div>
+  <div class="note">The file is checked against your Stripe payment before it's sent, so this page only works from the link Stripe opened after you paid.</div>
+</div>
+<script>
+// The file isn't on this website. A small download service checks your
+// Stripe checkout is paid, then sends the current business-os.html.
+const DELIVERY_URL = 'https://foreman-downloads.netlify.app';
+const btn = document.getElementById('dl');
+const status = document.getElementById('status');
+const sessionId = new URLSearchParams(location.search).get('session_id') || '';
+
+if (!/^cs_(live|test)_[A-Za-z0-9]{10,200}$/.test(sessionId)) {
+  btn.style.display = 'none';
+  document.getElementById('lead').textContent = "This page needs the link Stripe opened after your purchase. If you've paid and landed here without it, email roger@foreman-os.ca and you'll get your copy personally.";
+  status.className = 'status err';
+} else {
+  btn.href = DELIVERY_URL + '/api/download?session_id=' + encodeURIComponent(sessionId);
+  status.textContent = 'Your download should start by itself. If it doesn\u2019t, press the button.';
+  // Start once automatically. The service answers with the file as an
+  // attachment, so this page stays open with the setup steps.
+  setTimeout(() => { location.href = btn.href; }, 600);
+}
+</script>
+</body>
+</html>

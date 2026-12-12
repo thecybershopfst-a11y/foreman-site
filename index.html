@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Foreman OS — Every Workplace Needs a Foreman | Canadian Small Business Software, One-Time Payment</title>
+<meta name="description" content="Foreman OS is a one-time-purchase business operating system built in Nova Scotia, Canada: finance, invoicing, CRM, pipeline, inventory, and recurring revenue in one file — priced in CAD, data stored locally so it never has to leave Canada. No subscription, no monthly bill.">
+<link rel="canonical" href="https://foreman-os.ca/">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="keywords" content="Canadian small business software, small business software Canada, CRM Canada, invoicing software Canada, one-time purchase business software, no subscription business software, Nova Scotia software, made in Canada software">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Foreman OS — Every Workplace Needs a Foreman">
+<meta property="og:description" content="Finance, CRM, inventory, and recurring revenue in one file. Built in Nova Scotia, priced in CAD, no subscription ever. Try the free demo.">
+<meta property="og:url" content="https://foreman-os.ca/">
+<meta property="og:locale" content="en_CA">
+<meta property="og:image" content="https://foreman-os.ca/social/landing-hero.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Foreman OS — Every Workplace Needs a Foreman">
+<meta name="twitter:description" content="Finance, CRM, inventory, and recurring revenue in one file. Built in Nova Scotia, priced in CAD, no subscription ever.">
+<meta name="twitter:image" content="https://foreman-os.ca/social/landing-hero.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Foreman OS",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any (runs in a web browser)",
+  "url": "https://foreman-os.ca/",
+  "description": "A single-file, self-contained business operating system for small businesses: finance, invoicing, CRM/sales pipeline, inventory, and recurring revenue, with named AI department bots and a Supervisor bot.",
+  "offers": {
+    "@type": "Offer",
+    "price": "199.00",
+    "priceCurrency": "CAD",
+    "availability": "https://schema.org/InStock",
+    "areaServed": "CA"
+  },
+  "creator": {
+    "@type": "Person",
+    "name": "Roger Flynn"
+  },
+  "countryOfOrigin": {
+    "@type": "Country",
+    "name": "Canada"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What if I lose the file?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "I'll always re-send you a fresh copy of the app, free. Your actual business data lives only in your own browser, though — hang onto the daily backup file it saves to your Downloads folder, since that's what lets you restore everything into a new copy if something goes wrong."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do updates cost extra?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Your purchase covers the current version. A future major version may be released separately — nothing recurring, ever, but not an automatic free upgrade either."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is my data really local-only?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Foreman OS runs entirely in your browser with no server, and your business data stays there. The built-in AI is free and runs on your own device: turn it on in Data & Backup and it downloads a small open model once (about 620 MB, from Hugging Face), then writes Marketing, Supervisor and Documents drafts right in your browser without sending anything about your business anywhere. If you'd rather use Claude, Foreman copies a ready-made prompt for you to paste into your own Claude account, so nothing leaves until you paste it yourself."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What are the automatic daily backups?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Once a day, on your first save, Foreman OS writes a real .json backup file to your device's Downloads folder automatically — so a cleared browser or a new device doesn't mean lost data. It's a local file, not a cloud backup."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is Foreman OS actually Canadian-made?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes — built in Nova Scotia by a single developer, not a venture-backed startup. Pricing is in CAD, and because everything runs locally in your browser, your business data never has to leave Canada."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does it handle GST/HST and Canadian invoicing?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Choose your sales tax once in Business Setup (Foreman suggests your province's GST/HST rate from your address, for example 14% HST in Nova Scotia) and every new invoice starts with it as its own line, with your GST/HST registration number printed on the invoice. You can change or add tax lines on any invoice. There's also a year-end tax summary CSV. Foreman OS doesn't file taxes anywhere — it's bookkeeping and invoicing, not a tax service."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I get my data out — for my accountant, or if I switch tools?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Every module — finance, invoices, customers, pipeline, catalog, inventory, vendors, recurring revenue, tasks, employees and pay runs, locations and documents — has its own CSV export built in, plus a one-click full JSON backup of everything. There's even a ready-made tax summary CSV at year-end. Nothing is locked in."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is there a login or password protecting my data?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, optionally — set an App Lock password in the Data & Backup tab and the app shows a lock screen before it opens. It's a screen lock, not encryption: the data itself still sits in the browser's storage, so it's a deterrent for a shared or unattended computer, not protection against a technical attacker. There's also a built-in audit log showing every action taken in the app, so you always know what changed and when."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I use Foreman on more than one computer, or switch devices?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "By default, your data lives in one browser on one device — it won't automatically follow you to a new computer. To move it, export a backup (or use the daily auto-backup file) and import it on the other copy. There's an in-app option to connect a separate sync backend if you want the same business reachable from multiple devices, but that backend isn't something I currently package or provide setup instructions for — most owners are better off with the export/import flow above."
+      }
+    }
+  ]
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#12161C; --ink-soft:#1E2530; --side-bg:#0D1015;
+    --canvas:#EEF1F0; --panel:#FFFFFF;
+    --amber:#AD7A2E; --amber-dim:#F1E4CC; --amber-deep:#8F6524;
+    --teal:#1F6E5C; --teal-dim:#D9EAE5;
+    --line:#D7DCDD; --text-dim:#5B6670;
+    --serif:"Archivo",-apple-system,sans-serif;
+    --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--canvas); color:var(--ink); font-family:var(--sans); -webkit-font-smoothing:antialiased; line-height:1.5;}
+  .container{max-width:1120px; margin:0 auto; padding:0 24px;}
+  a{color:inherit;}
+  img,svg{display:block; max-width:100%;}
+
+  nav.topnav{position:sticky; top:0; z-index:100; background:rgba(13,16,21,0.96); backdrop-filter:blur(8px); border-bottom:1px solid #232C38;}
+  nav.topnav .container{display:flex; align-items:center; justify-content:space-between; min-height:68px; flex-wrap:wrap; gap:10px 0; padding-top:8px; padding-bottom:8px;}
+  .navlogo{display:block; height:36px; width:auto;}
+  nav.topnav a:focus-visible, .navtoggle-input:focus-visible + .navtoggle-btn{outline:2px solid var(--amber); outline-offset:3px; border-radius:4px;}
+  @media (max-width:480px){ .navlogo{height:30px;} }
+  .navlinks{display:flex; gap:28px; align-items:center; position:relative;}
+  .navlinks a{color:#AEB7C0; font-size:.9rem; font-weight:500; text-decoration:none;}
+  .navlinks a:hover{color:#fff;}
+  .nav-cta{background:var(--amber); color:#fff; padding:9px 18px; border-radius:6px; font-weight:700; font-size:.86rem; text-decoration:none;}
+  .nav-cta:hover{background:var(--amber-deep);}
+  @media (max-width:760px){ .navlinks a:not(.nav-cta){display:none;} }
+  .navtoggle-input{position:absolute; opacity:0; width:1px; height:1px; pointer-events:none;}
+  .navtoggle-btn{display:none; cursor:pointer; color:#AEB7C0; font-size:1.5rem; line-height:1; padding:6px 2px; user-select:none;}
+  .navtoggle-btn:hover{color:#fff;}
+  @media (max-width:760px){
+    .navtoggle-btn{display:block; order:2;}
+    .navlinks-menu{display:none; position:absolute; top:100%; left:0; right:0; background:#0D1015; border-bottom:1px solid #232C38; flex-direction:column; padding:6px 24px 20px; gap:16px;}
+    .navtoggle-input:checked ~ .navlinks-menu{display:flex;}
+    .navtoggle-input:checked ~ .navlinks-menu a:not(.nav-cta){display:block;}
+    .nav-cta{order:1;}
+  }
+
+  .hero{background:var(--side-bg); color:#fff; padding:96px 0 110px; position:relative; overflow:hidden;}
+  .hero:before{content:""; position:absolute; top:-200px; right:-160px; width:560px; height:560px; border-radius:50%; background:radial-gradient(circle, rgba(173,122,46,0.18), transparent 70%);}
+  .hero .container{position:relative;}
+  .eyebrow{display:inline-flex; align-items:center; gap:8px; background:rgba(173,122,46,0.14); border:1px solid rgba(173,122,46,0.35); color:#D9B871; padding:6px 14px; border-radius:20px; font-size:.8rem; font-weight:600; margin-bottom:28px;}
+  .eyebrow .dot{width:6px; height:6px; border-radius:50%; background:var(--amber);}
+  h1{font-family:var(--serif); font-weight:800; font-size:3.4rem; line-height:1.08; letter-spacing:-.02em; max-width:820px; margin-bottom:22px;}
+  h1 span{color:var(--amber);}
+  .hero-lead{font-size:1.2rem; color:#B8C0C8; max-width:620px; line-height:1.6; margin-bottom:40px;}
+  .hero-ctas{display:flex; gap:14px; flex-wrap:wrap; margin-bottom:56px;}
+  .btn{display:inline-flex; align-items:center; gap:8px; padding:14px 26px; border-radius:8px; font-weight:700; font-size:.98rem; text-decoration:none; border:none; cursor:pointer; font-family:var(--sans);}
+  .btn-primary{background:var(--amber); color:#fff;}
+  .btn-primary:hover{background:var(--amber-deep);}
+  .btn-ghost{background:transparent; color:#fff; border:1.5px solid #3A4453;}
+  .btn-ghost:hover{border-color:#5A6575; background:rgba(255,255,255,0.04);}
+  @media (max-width:640px){ h1{font-size:2.3rem;} .hero{padding:64px 0 70px;} }
+  .tagline{font-family:var(--serif); font-style:italic; font-size:1.3rem; color:var(--amber); margin-bottom:18px;}
+
+  .stat-row{display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:#232C38; border:1px solid #232C38; border-radius:10px; overflow:hidden;}
+  .stat-row .stat{background:#12161C; padding:22px 20px;}
+  .stat .num{font-family:var(--serif); font-weight:800; font-size:1.6rem; color:var(--amber);}
+  .stat .label{font-size:.8rem; color:#8E97A1; margin-top:4px;}
+  @media (max-width:700px){ .stat-row{grid-template-columns:repeat(2,1fr);} }
+
+  section{padding:88px 0;}
+  .section-head{max-width:640px; margin-bottom:56px;}
+  .kicker{font-size:.82rem; font-weight:700; color:var(--amber-deep); text-transform:uppercase; letter-spacing:.06em; margin-bottom:12px;}
+  h2{font-family:var(--serif); font-weight:800; font-size:2.1rem; letter-spacing:-.01em; line-height:1.18; margin-bottom:14px;}
+  .section-lead{color:var(--text-dim); font-size:1.05rem; line-height:1.6;}
+
+  .feature-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:2px; background:var(--line); border:1px solid var(--line); border-radius:12px; overflow:hidden;}
+  .feature{background:var(--panel); padding:30px 26px;}
+  .feature .ficon{width:40px; height:40px; border-radius:9px; background:var(--amber-dim); display:flex; align-items:center; justify-content:center; margin-bottom:18px;}
+  .feature .ficon svg{width:20px; height:20px; stroke:var(--amber-deep);}
+  .feature h3{font-family:var(--serif); font-weight:700; font-size:1.05rem; margin-bottom:8px;}
+  .feature p{color:var(--text-dim); font-size:.92rem; line-height:1.55;}
+  @media (max-width:820px){ .feature-grid{grid-template-columns:1fr;} }
+
+  .demo-section{background:var(--ink); color:#fff;}
+  .demo-panel{background:#1A2029; border:1px solid #2C3644; border-radius:14px; padding:44px; display:grid; grid-template-columns:1.1fr 1fr; gap:44px; align-items:center;}
+  .demo-panel h2{color:#fff;}
+  .demo-panel .section-lead{color:#AEB7C0;}
+  .demo-mock{background:#0D1015; border:1px solid #2C3644; border-radius:10px; padding:18px; font-family:ui-monospace,monospace; font-size:.76rem; color:#8E97A1;}
+  .demo-mock .bar{display:flex; gap:6px; margin-bottom:14px;}
+  .demo-mock .bar i{width:9px; height:9px; border-radius:50%; background:#2C3644;}
+  .demo-mock .row{display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid #1E2530;}
+  .demo-mock .row b{color:#D9B871; font-weight:600;}
+  .demo-list{list-style:none; margin:22px 0 28px;}
+  .demo-list li{padding:8px 0 8px 22px; position:relative; font-size:.92rem; color:#D5DADF;}
+  .demo-list li:before{content:"→"; position:absolute; left:0; color:var(--amber);}
+  @media (max-width:820px){ .demo-panel{grid-template-columns:1fr; padding:28px;} }
+
+  .pricing-card{background:var(--panel); border:2px solid var(--ink); border-radius:14px; padding:44px; max-width:520px; margin:0 auto; text-align:center;}
+  .pricing-card .price{font-family:var(--serif); font-weight:800; font-size:3.2rem; letter-spacing:-.02em; margin:18px 0 4px;}
+  .pricing-card .price small{font-size:1.1rem; font-weight:600; color:var(--text-dim);}
+  .pricing-card .price-note{color:var(--text-dim); font-size:.9rem; margin-bottom:30px;}
+  .pricing-list{list-style:none; text-align:left; margin-bottom:34px;}
+  .pricing-list li{padding:9px 0; border-bottom:1px solid var(--line); font-size:.94rem; display:flex; gap:10px;}
+  .pricing-list li:last-child{border-bottom:none;}
+  .pricing-list li:before{content:"✓"; color:var(--teal); font-weight:700;}
+
+  .contact-grid{display:grid; grid-template-columns:1fr 1fr; gap:44px; align-items:start;}
+  .contact-info-card{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:30px;}
+  .contact-info-card .clabel{font-size:.78rem; font-weight:700; color:var(--amber-deep); text-transform:uppercase; letter-spacing:.05em; margin-bottom:8px;}
+  .contact-info-card .cval{font-size:1.15rem; font-weight:600; margin-bottom:24px;}
+  .contact-info-card a{text-decoration:none; color:var(--ink);}
+  .contact-info-card a:hover{color:var(--amber-deep);}
+  .contact-info-card p{color:var(--text-dim); font-size:.9rem; line-height:1.6;}
+  .contact-form{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:30px;}
+  .contact-form label{display:block; font-size:.8rem; font-weight:700; margin-bottom:6px; color:var(--ink);}
+  .contact-form input, .contact-form textarea{width:100%; padding:11px 13px; border:1px solid var(--line); border-radius:7px; font-family:var(--sans); font-size:.92rem; margin-bottom:16px; background:#FCFCFB;}
+  .contact-form textarea{min-height:100px; resize:vertical;}
+  .contact-form button{width:100%; justify-content:center;}
+  .form-status{font-size:.85rem; margin-top:12px; min-height:1.2em;}
+  @media (max-width:760px){ .contact-grid{grid-template-columns:1fr;} }
+
+  .final-cta{background:var(--side-bg); color:#fff; text-align:center;}
+  .final-cta h2{color:#fff; max-width:600px; margin:0 auto 16px;}
+  .final-cta .section-lead{color:#AEB7C0; max-width:480px; margin:0 auto 36px;}
+
+  footer{background:var(--side-bg); color:#6C7580; padding:36px 0; border-top:1px solid #232C38;}
+  footer .container{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; font-size:.82rem;}
+  footer a{color:#8E97A1; text-decoration:none;}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="container">
+    <img src="logo-nav.png" alt="Foreman OS, by Roger Flynn" class="navlogo" width="218" height="36">
+    <div class="navlinks">
+      <input type="checkbox" id="navtoggle" class="navtoggle-input" aria-label="Open menu">
+      <label for="navtoggle" class="navtoggle-btn" aria-label="Open menu">☰</label>
+      <div class="navlinks-menu">
+        <a href="#features">Product</a>
+        <a href="#demo">Demo</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <a href="#buy" class="nav-cta">Get Foreman</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container">
+    <div class="eyebrow"><span class="dot"></span> Built in Nova Scotia · Priced in CAD · Your own private copy — not a shared account</div>
+    <p class="tagline">Every workplace needs a Foreman.</p>
+    <h1>The back office for a small business, run by <span>people you name</span>.</h1>
+    <p class="hero-lead">Finance, invoicing, customers, pipeline, inventory, and recurring revenue — tracked in one program instead of five subscriptions you don't have time to learn. Named department bots handle the day-to-day. A Supervisor answers real questions using your real numbers.</p>
+    <div class="hero-ctas">
+      <a href="#buy" class="btn btn-primary">Get Foreman →</a>
+      <a href="#demo" class="btn btn-ghost">Try the live demo</a>
+    </div>
+    <div class="stat-row">
+      <div class="stat"><div class="num">1</div><div class="label">Private copy, yours alone</div></div>
+      <div class="stat"><div class="num">6</div><div class="label">Named department bots</div></div>
+      <div class="stat"><div class="num">7</div><div class="label">Automations that run every time you open it</div></div>
+      <div class="stat"><div class="num">$0</div><div class="label">Extra tools to subscribe to</div></div>
+    </div>
+  </div>
+</header>
+
+<section id="features">
+  <div class="container">
+    <div class="section-head">
+      <div class="kicker">What's inside</div>
+      <h2>Everything a service business actually runs on.</h2>
+      <p class="section-lead">Not a CRM with AI bolted on — a working back office, with the arithmetic done for you and nothing left to invent.</p>
+    </div>
+    <div class="feature-grid">
+      <div class="feature">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></svg></div>
+        <h3>Finance, invoicing & budgets</h3>
+        <p>Real totals, computed in code — never an AI-estimated number on anything with a dollar sign.</p>
+      </div>
+      <div class="feature">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M17 11a4 4 0 100-8 4 4 0 000 8zM1 21v-2a4 4 0 014-4h8a4 4 0 014 4v2"/></svg></div>
+        <h3>CRM & sales pipeline</h3>
+        <p>Customers, deals, and follow-ups that actually connect to your invoices — not a separate spreadsheet.</p>
+      </div>
+      <div class="feature">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg></div>
+        <h3>Inventory & recurring revenue</h3>
+        <p>Reorder points and billing cycles that flag themselves automatically — no spreadsheet to remember to check.</p>
+      </div>
+      <div class="feature">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div>
+        <h3>Named department bots</h3>
+        <p>Finance, Sales, Marketing, Operations, Customers — every task has a name attached, so you always know whose job it is.</p>
+      </div>
+      <div class="feature">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <h3>A Supervisor for real decisions</h3>
+        <p>Ask a real question, grounded in your real data — not a script, and it never acts without your say-so.</p>
+      </div>
+      <div class="feature">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div>
+        <h3>Real AI-drafted content</h3>
+        <p>Marketing posts and business documents, drafted on request by a free AI that runs on your own device. Prefer Claude? Copy the prompt into your own account instead.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="about" style="background:var(--panel); border-top:1px solid var(--line); border-bottom:1px solid var(--line);">
+  <div class="container" style="max-width:720px; text-align:center;">
+    <div class="kicker">Who's behind this</div>
+    <p class="section-lead" style="margin:0 auto;">Foreman OS is built by Roger Flynn — I run the back office for a small business myself and got tired of stitching together five subscriptions to do it. Foreman OS is that back office, built as one file you own outright, no account required.</p>
+  </div>
+</section>
+
+<section id="demo" class="demo-section">
+  <div class="container">
+    <div class="demo-panel">
+      <div>
+        <div class="kicker" style="color:#D9B871;">See it in action</div>
+        <h2>Nothing to install. Click, and you're inside a working business.</h2>
+        <p class="section-lead">The demo boots straight into a fully populated sample company — invoices, customers, a stalled deal, low stock, the works — so you can see how it actually runs before you commit to anything.</p>
+        <ul class="demo-list">
+          <li>Every module populated at once, real automations already fired</li>
+          <li>Click around freely — nothing you do here is saved</li>
+          <li>No account, no signup, just open it</li>
+        </ul>
+        <a href="foreman-demo.html" class="btn btn-primary">Open the live demo →</a>
+      </div>
+      <div class="demo-mock">
+        <div class="bar"><i></i><i></i><i></i></div>
+        <div class="row"><span>Revenue (all time)</span><b>$2,655.00</b></div>
+        <div class="row"><span>Overdue invoice flagged</span><b>Lunenburg Yacht Club</b></div>
+        <div class="row"><span>Stock reorder triggered</span><b>Green coffee beans</b></div>
+        <div class="row"><span>Deal won → handed to Marketing</span><b>Harbourview Inn</b></div>
+        <div class="row"><span>Supervisor</span><b>Harbor</b></div>
+        <div class="row" style="border-bottom:none;"><span>Status</span><b style="color:#4FA98A;">● Live</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="container">
+    <div class="section-head" style="margin-left:auto; margin-right:auto; text-align:center;">
+      <div class="kicker">Pricing</div>
+      <h2>One purchase. Your own copy, forever.</h2>
+      <p class="section-lead">No subscription, no shared account, no monthly bill from us. You own the copy — you can even host it yourself for free.</p>
+    </div>
+    <div class="pricing-card">
+      <div class="kicker">Foreman OS — Standard License</div>
+      <div class="price">$199<small> CAD one-time</small></div>
+      <div class="price-note">One-time purchase. Yours to keep, no recurring fee, ever.</div>
+      <ul class="pricing-list">
+        <li>Your own private, fully separate copy of Foreman</li>
+        <li>Finance, invoicing, CRM, pipeline, inventory, recurring revenue</li>
+        <li>Named department bots and a Supervisor</li>
+        <li>One file, no setup — open it and go</li>
+        <li>Built-in automatic daily backups</li>
+        <li>Yours to keep — no recurring fee, ever</li>
+      </ul>
+      <a href="#buy" class="btn btn-primary" style="width:100%; justify-content:center;">Get Foreman →</a>
+    </div>
+  </div>
+</section>
+
+<section id="buy" style="background:var(--panel); border-top:1px solid var(--line); border-bottom:1px solid var(--line);">
+  <div class="container" style="max-width:640px; text-align:center;">
+    <div class="kicker">Get started</div>
+    <h2>Ready for your own copy?</h2>
+    <p class="section-lead" style="margin:0 auto 32px;">Secure checkout, powered by Stripe.</p>
+    <a href="https://buy.stripe.com/aFa14n1XP20C0sU6BW2Ry01" class="btn btn-primary" style="font-size:1.05rem; padding:16px 34px;">Buy Foreman — $199 CAD →</a>
+    <p style="font-size:.8rem; color:var(--text-dim); margin-top:12px;">One-time purchase. Yours to keep, no recurring fee, ever.</p>
+    <p style="font-size:.85rem; color:var(--text-dim); margin-top:18px; max-width:480px; margin-left:auto; margin-right:auto;">You'll land straight on your download page the moment you pay, with setup steps right there — no waiting on an email. No server, no hosting account, no setup beyond that. Your data stays in your own browser, on your own device.</p>
+    <p style="font-size:.8rem; color:var(--text-dim); margin-top:10px;">Questions first? <a href="#contact" style="color:var(--amber-deep);">Contact me</a> instead.</p>
+  </div>
+</section>
+
+<section id="faq" style="background:var(--panel); border-top:1px solid var(--line); border-bottom:1px solid var(--line);">
+  <div class="container" style="max-width:760px;">
+    <div class="section-head" style="text-align:center; margin-left:auto; margin-right:auto;">
+      <div class="kicker">Before you buy</div>
+      <h2>Questions people ask first</h2>
+    </div>
+    <div style="display:grid; gap:24px; margin-top:8px;">
+      <div>
+        <h3 style="font-family:var(--serif); font-size:1.05rem; margin-bottom:6px;">What if I lose the file?</h3>
+        <p style="color:var(--text-dim);">I'll always re-send you a fresh copy of the app, free. Your actual business data lives only in your own browser, though — hang onto the daily backup file it saves to your Downloads folder, since that's what lets you restore everything into a new copy if something goes wrong.</p>
+      </div>
+      <div>
+        <h3 style="font-family:var(--serif); font-size:1.05rem; margin-bottom:6px;">Do updates cost extra?</h3>
+        <p style="color:var(--text-dim);">Your purchase covers the current version. A future major version may be released separately — nothing recurring, ever, but not an automatic free upgrade either.</p>
+      </div>
+      <div>
+        <h3 style="font-family:var(--serif); font-size:1.05rem; margin-bottom:6px;">Is my data really local-only?</h3>
+        <p style="color:var(--text-dim);">Yes. Foreman OS runs entirely in your browser with no server, and your business data stays there. The built-in AI is free and runs on your own device: turn it on in Data & Backup and it downloads a small open model once (about 620 MB, from Hugging Face), then writes Marketing, Supervisor and Documents drafts right in your browser without sending anything about your business anywhere. If you'd rather use Claude, Foreman copies a ready-made prompt for you to paste into your own Claude account, so nothing leaves until you paste it yourself.</p>
+      </div>
+      <div>
+        <h3 style="font-family:var(--serif); font-size:1.05rem; margin-bottom:6px;">What are the automatic daily backups?</h3>
+        <p style="color:var(--text-dim);">Once a day, on your first save, Foreman OS writes a real .json backup file to your device's Downloads folder automatically — so a cleared browser or a new device doesn't mean lost data. It's a local file, not a cloud backup.</p>
+      </div>
+      <div>
+        <h3 style="font-family:var(--serif); font-size:1.05rem; margin-bottom:6px;">Is Foreman OS actually Canadian-made?</h3>
+        <p style="color:var(--text-dim);">Yes — built in Nova Scotia by a single developer, not a venture-backed startup. Pricing is in CAD, and because everything runs locally in your browser, your business data never has to leave Canada.</p>
+      </div>
+      <div>
+        <h3 style="font-family:var(--serif); font-size:1.05rem; margin-bottom:6px;">Does it handle GST/HST and Canadian invoicing?</h3>
+        <p style="color:var(--text-dim);">Yes. Choose your sales tax once in Business Setup (Foreman suggests your province's GST/HST rate from your address, for example 14% HST in Nova Scotia) and every new invoice starts with it as its own line, with your GST/HST registration number printed on the invoice. You can change or add tax lines on any invoice. There's also a year-end tax summary CSV. Foreman OS doesn't file taxes anywhere — it's bookkeeping and invoicing, not a tax service.</p>
+      </div>
+      <div>
+        <h3 style="font-family:var(--serif); font-size:1.05rem; margin-bottom:6px;">Can I get my data out — for my accountant, or if I switch tools?</h3>
+        <p style="color:var(--text-dim);">Yes. Every module — finance, invoices, customers, pipeline, catalog, inventory, vendors, recurring revenue, tasks, employees and pay runs, locations and documents — has its own CSV export built in, plus a one-click full JSON backup of everything. There's even a ready-made tax summary CSV at year-end. Nothing is locked in.</p>
+      </div>
+      <div>
+        <h3 style="font-family:var(--serif); font-size:1.05rem; margin-bottom:6px;">Is there a login or password protecting my data?</h3>
+        <p style="color:var(--text-dim);">Yes, optionally — set an App Lock password in the Data & Backup tab and the app shows a lock screen before it opens. It's a screen lock, not encryption: the data itself still sits in the browser's storage, so it's a deterrent for a shared or unattended computer, not protection against a technical attacker. There's also a built-in audit log showing every action taken in the app, so you always know what changed and when.</p>
+      </div>
+      <div>
+        <h3 style="font-family:var(--serif); font-size:1.05rem; margin-bottom:6px;">Can I use Foreman on more than one computer, or switch devices?</h3>
+        <p style="color:var(--text-dim);">By default, your data lives in one browser on one device — it won't automatically follow you to a new computer. To move it, export a backup (or use the daily auto-backup file) and import it on the other copy. There's an in-app option to connect a separate sync backend if you want the same business reachable from multiple devices, but that backend isn't something I currently package or provide setup instructions for — most owners are better off with the export/import flow above.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="container" style="max-width:520px; text-align:center;">
+    <div class="section-head" style="margin-left:auto; margin-right:auto; text-align:center;">
+      <div class="kicker">Contact</div>
+      <h2>Questions, or ready to buy?</h2>
+      <p class="section-lead">Email me directly — checked regularly.</p>
+    </div>
+    <div class="contact-info-card">
+      <div class="clabel">Email</div>
+      <div class="cval"><a href="mailto:roger@foreman-os.ca">roger@foreman-os.ca</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="final-cta">
+  <div class="container">
+    <h2>Stop stitching together five tools you don't have time to learn.</h2>
+    <p class="section-lead">One program. Your own copy. Set up in minutes.</p>
+    <a href="#buy" class="btn btn-primary">Get Foreman →</a>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div>© 2026 Roger Flynn. Foreman OS is a product of Roger Flynn, Berwick, NS. One-time purchase, no refunds after delivery — try the live demo first. Your data stays on your device; I don't collect it.</div>
+    <div><a href="foreman-demo.html">Live demo</a> · <a href="https://bsky.app/profile/foreman-os.ca" target="_blank" rel="noopener">Follow on Bluesky</a> · <a href="press.html">Press kit</a></div>
+  </div>
+</footer>
+
+</body>
+</html>

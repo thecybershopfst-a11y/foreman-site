@@ -1,0 +1,44 @@
+# Foreman OS — unattended standing-instruction check.
+#
+# IMPORTANT: this file only takes effect at .github/workflows/ in your repo
+# root — GitHub only reads workflow files from that exact path. Copy it there
+# along with the automation-kit/ folder (see automation-worker/README.md).
+#
+# Before this runs, add two repository secrets (Settings → Secrets and
+# variables → Actions): FOREMAN_WORKER_URL and FOREMAN_SECRET — see
+# automation-worker/README.md for where those values come from.
+
+name: Foreman unattended automation
+
+on:
+  schedule:
+    # Every 6 hours. Edit the five fields (minute hour day month weekday) to
+    # change this — e.g. "0 9 * * *" for once a day at 9am UTC.
+    - cron: "0 */6 * * *"
+  workflow_dispatch: {}
+
+jobs:
+  check-standing-instructions:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install the free on-device model runtime
+        working-directory: automation-kit
+        # GitHub's runners have no GPU, but onnxruntime-node's installer
+        # sometimes still tries to fetch a CUDA build and 404s. Force the
+        # plain CPU build, which is all this ever needed.
+        run: npm install --onnxruntime-node-install-cuda=skip
+
+      - name: Run the standing-instruction check
+        working-directory: automation-kit
+        env:
+          FOREMAN_WORKER_URL: ${{ secrets.FOREMAN_WORKER_URL }}
+          FOREMAN_SECRET: ${{ secrets.FOREMAN_SECRET }}
+        run: node run-bots.mjs

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Foreman — Business OS</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:#F3EEE2;color:#0D1015;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px;margin:0;line-height:1.55}
+.c{background:#FFFEF9;border:1px solid #DCD2B8;border-radius:12px;max-width:440px;width:100%;padding:32px}
+h1{font-size:1.3rem;margin:0 0 8px}p{color:#6B6355;font-size:.95rem;margin:0 0 18px}
+input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #DCD2B8;border-radius:6px;font-size:1rem;margin-bottom:12px}
+button{background:#AD7A2E;color:#fff;border:0;border-radius:6px;padding:12px 22px;font-weight:700;font-size:1rem;cursor:pointer}
+.err{color:#B23B27;font-size:.88rem;min-height:1.3em;margin-top:10px}a{color:#8F6524}
+</style>
+</head>
+<body>
+<div class="c" id="gate" hidden>
+  <h1>Owner sign-in</h1>
+  <p>This page opens the owner's own copy of Foreman OS. Bought Foreman OS? Your copy is the file you downloaded after paying. Just looking? Try the <a href="foreman-demo.html">live demo</a>.</p>
+  <form id="f"><input id="k" type="password" autocomplete="current-password" placeholder="Owner passphrase" aria-label="Owner passphrase" required>
+  <button type="submit">Open Foreman</button></form>
+  <div class="err" id="e"></div>
+</div>
+<div class="c" id="wait"><h1>Opening Foreman…</h1></div>
+<script>
+/* Owner loader. The real app isn't on this public website any more: this
+   page fetches it from the paid-only download service with the owner's
+   passphrase, then starts it right here, on this same address, so the
+   business data this browser already holds for foreman-os.ca is used as
+   before. The passphrase is remembered in this browser only. */
+const DELIVERY_URL = 'https://foreman-downloads.netlify.app';
+const KEY_NAME = 'foreman-owner-access';
+const gate = document.getElementById('gate'), wait = document.getElementById('wait'), err = document.getElementById('e');
+
+function startApp(html){
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  document.title = doc.title;
+  document.head.innerHTML = doc.head.innerHTML; // styles, fonts, meta (the app has no scripts in its head)
+  // Scripts that come from DOMParser never run. Park each one as inert text
+  // first, so no browser can run it twice, then put a fresh, runnable copy
+  // in its place once the page is in this document, in the same order.
+  const scripts = [];
+  for (const old of doc.body.querySelectorAll('script')) {
+    scripts.push({ attrs: [...old.attributes].map(a => [a.name, a.value]), text: old.textContent });
+    const parked = doc.createElement('script');
+    parked.type = 'text/x-foreman-parked';
+    parked.dataset.i = String(scripts.length - 1);
+    old.replaceWith(parked);
+  }
+  for (const a of doc.body.attributes) document.body.setAttribute(a.name, a.value);
+  document.body.replaceChildren(...[...doc.body.childNodes].map(n => document.adoptNode(n)));
+  for (const parked of [...document.querySelectorAll('script[type="text/x-foreman-parked"]')]) {
+    const info = scripts[Number(parked.dataset.i)];
+    const s = document.createElement('script');
+    for (const [name, value] of info.attrs) s.setAttribute(name, value);
+    s.textContent = info.text;
+    parked.replaceWith(s);
+  }
+}
+
+async function open(key, fromForm){
+  try {
+    const res = await fetch(DELIVERY_URL + '/api/owner', { headers: { 'x-owner-key': key }, cache: 'no-store' });
+    if (res.status === 401) {
+      localStorage.removeItem(KEY_NAME);
+      if (fromForm) err.textContent = "That passphrase didn't work.";
+      showGate();
+      return;
+    }
+    if (!res.ok) throw new Error('status ' + res.status);
+    const html = await res.text();
+    localStorage.setItem(KEY_NAME, key);
+    startApp(html);
+  } catch (e) {
+    showGate();
+    err.textContent = "Couldn't reach the Foreman service. Check your connection and try again.";
+  }
+}
+function showGate(){ wait.hidden = true; gate.hidden = false; }
+document.getElementById('f').addEventListener('submit', (ev) => {
+  ev.preventDefault(); err.textContent = '';
+  open(document.getElementById('k').value.trim(), true);
+});
+const saved = localStorage.getItem(KEY_NAME);
+if (saved) open(saved, false); else showGate();
+</script>
+</body>
+</html>
