@@ -1406,7 +1406,7 @@ function buildDemoData(){
     invoices:[
       {id:"d-inv1", customer:"Harbourview Inn", issueDate:relDate(-34), dueDate:relDate(-4), status:"Paid", created:new Date().toISOString(), items:[{id:"d-i1",desc:"Wholesale case (12 × 340g)",amount:150},{id:"d-i2",desc:"Wholesale case (12 × 340g)",amount:150}]},
       {id:"d-inv2", customer:"Lunenburg Yacht Club", issueDate:relDate(-33), dueDate:relDate(-3), status:"Sent", created:new Date().toISOString(), items:[{id:"d-i3",desc:"Wholesale case (12 × 340g)",amount:150},{id:"d-i4",desc:"Office coffee service — weekly",amount:60},{id:"d-i5",desc:"Delivery",amount:15}]},
-      {id:"d-inv3", customer:"South Shore Community Office", issueDate:relDate(-20), dueDate:relDate(10), status:"Draft", created:new Date().toISOString(), items:[{id:"d-i6",desc:"Office coffee service — weekly",amount:60},{id:"d-i7",desc:"House Blend 340g bag",amount:14}]}
+      {id:"d-inv3", customer:"South Shore Community Office", issueDate:relDate(-20), dueDate:relDate(10), status:"Draft", created:new Date().toISOString(), items:[{id:"d-i6",desc:"Espresso machine cleaning and descaling",qty:1,amount:85},{id:"d-i7",desc:"Barista training for office staff (hours)",qty:2,amount:60}], taxes:[{id:"d-it1",label:"HST",rate:14}]}
     ],
     estimates:[
       {id:"d-est1", number:1001, customer:"South Shore Community Office", issueDate:relDate(-3), validUntil:relDate(27), status:"Sent", created:new Date().toISOString(),
@@ -1471,7 +1471,12 @@ function buildDemoData(){
       {id:"d-t4", title:"Reconcile petty cash for café", priority:"Medium", due:relDate(-1), status:"Open", assignedDept:"finance"},
       {id:"d-t5", title:"Send loyalty member birthday discount", priority:"Low", due:relDate(7), status:"Open", assignedDept:"customers"}
     ],
-    content:[],
+    content:[
+      {id:"d-c1", platform:"Instagram", date:relDate(-1), status:"Draft", topic:"Holiday blend", tone:"Warm", bot:"Wren",
+       text:"Our Harbour Holiday blend is back for the season: dark cocoa, orange peel and a little spice, roasted right here in Lunenburg. Pick up a bag at the café or ask about gift boxes for your team."},
+      {id:"d-c2", platform:"Facebook", date:relDate(0), status:"Draft", topic:"Winter café hours", tone:"Friendly", bot:"Wren",
+       text:"Winter hours start Monday: we're open 7 to 4 on weekdays and 8 to 2 on weekends. The roaster keeps going all week, so online orders still ship every Tuesday and Friday."}
+    ],
     vehicle:{trips:[
       {id:"d-trip1", date:relDate(-6), destination:"Harbourview Inn, Lunenburg", purpose:"Deliver wholesale order", km:6},
       {id:"d-trip2", date:relDate(-9), destination:"Cornerstone Green Coffee, Halifax", purpose:"Pick up green beans", km:196},
@@ -2162,6 +2167,7 @@ function renderFinance(panel){
   panel.querySelectorAll("[data-delbudget]").forEach(b=>{
     b.onclick = ()=>{
       const cat = b.dataset.delbudget;
+      rememberUndo(`Removed budget for ${cat}`);
       delete state.budgets[cat];
       logAudit("Finance", `Removed budget for ${cat}`);
       saveState(); renderFinance(panel);
@@ -2632,7 +2638,10 @@ function renderInvoiceDetail(panel, inv){
   });
   detail.querySelectorAll("[data-delitem]").forEach(b=>{
     b.onclick = ()=>{
+      const it = inv.items.find(i=>i.id===b.dataset.delitem);
+      if(it) rememberUndo(`Removed "${it.desc}" from invoice ${invoiceNo(inv)}`);
       inv.items = inv.items.filter(i=>i.id!==b.dataset.delitem);
+      if(it) logAudit("Invoices", `Removed line "${it.desc}" from ${invoiceNo(inv)}`);
       if(editingItemId===b.dataset.delitem) editingItemId = null;
       saveState(); renderInvoices(panel);
     };
@@ -2655,7 +2664,10 @@ function renderInvoiceDetail(panel, inv){
   };
   detail.querySelectorAll("[data-deltax]").forEach(b=>{
     b.onclick = ()=>{
+      const tx = (inv.taxes||[]).find(t=>t.id===b.dataset.deltax);
+      if(tx) rememberUndo(`Removed ${tx.label} from invoice ${invoiceNo(inv)}`);
       inv.taxes = (inv.taxes||[]).filter(t=>t.id!==b.dataset.deltax);
+      if(tx) logAudit("Invoices", `Removed ${tx.label} ${tx.rate}% from ${invoiceNo(inv)}`);
       saveState(); renderInvoices(panel);
     };
   });
@@ -2977,7 +2989,7 @@ function renderEstimateDetail(panel, est){
     if(match && !amt.value) amt.value = match.price;
   });
   detail.querySelectorAll("[data-editestitem]").forEach(x=>{ x.onclick = ()=>{ editingEstItemId = x.dataset.editestitem; renderEstimates(panel); document.getElementById("est_item_desc").focus(); }; });
-  detail.querySelectorAll("[data-delestitem]").forEach(x=>{ x.onclick = ()=>{ est.items = est.items.filter(i=>i.id!==x.dataset.delestitem); if(editingEstItemId===x.dataset.delestitem) editingEstItemId = null; rerender(); }; });
+  detail.querySelectorAll("[data-delestitem]").forEach(x=>{ x.onclick = ()=>{ const it = est.items.find(i=>i.id===x.dataset.delestitem); if(it){ rememberUndo(`Removed "${it.desc}" from estimate ${estimateNo(est)}`); logAudit("Estimates", `Removed line "${it.desc}" from ${estimateNo(est)}`); } est.items = est.items.filter(i=>i.id!==x.dataset.delestitem); if(editingEstItemId===x.dataset.delestitem) editingEstItemId = null; rerender(); }; });
   const preset = document.getElementById("est_tax_preset");
   preset.onchange = ()=>{ const p = TAX_PRESETS.find(t=>t.id===preset.value); document.getElementById("est_tax_label").value = p ? p.label : ""; document.getElementById("est_tax_rate").value = p ? p.rate : ""; };
   document.getElementById("estTaxForm").onsubmit = (ev)=>{
@@ -2987,7 +2999,7 @@ function renderEstimateDetail(panel, est){
     if(!Array.isArray(est.taxes)) est.taxes = [];
     est.taxes.push({id:uid(), label, rate}); rerender();
   };
-  detail.querySelectorAll("[data-delesttax]").forEach(x=>{ x.onclick = ()=>{ est.taxes = (est.taxes||[]).filter(t=>t.id!==x.dataset.delesttax); rerender(); }; });
+  detail.querySelectorAll("[data-delesttax]").forEach(x=>{ x.onclick = ()=>{ const tx = (est.taxes||[]).find(t=>t.id===x.dataset.delesttax); if(tx){ rememberUndo(`Removed ${tx.label} from estimate ${estimateNo(est)}`); logAudit("Estimates", `Removed ${tx.label} ${tx.rate}% from ${estimateNo(est)}`); } est.taxes = (est.taxes||[]).filter(t=>t.id!==x.dataset.delesttax); rerender(); }; });
   document.getElementById("est_notes").onchange = (ev)=>{ est.notes = ev.target.value; rerender(); };
   document.getElementById("estStatusSelect").onchange = (ev)=>{ est.status = ev.target.value; logAudit("Estimates", `${estimateNo(est)} (${est.customer}) marked ${est.status}`); rerender(); };
   document.getElementById("estValidInput").onchange = (ev)=>{ est.validUntil = ev.target.value; rerender(); };
@@ -3510,6 +3522,7 @@ function renderPipeline(panel){
     b.onclick = ()=>{
       if(b.dataset.armed){
         const d = state.pipeline.find(x=>x.id===b.dataset.deldeal);
+        if(d) rememberUndo(`Removed deal: ${d.name}`);
         state.pipeline = state.pipeline.filter(x=>x.id!==b.dataset.deldeal);
         if(d) logAudit("Pipeline", `Removed deal: ${d.name}`);
         saveState(); renderPipeline(panel);
@@ -4429,6 +4442,7 @@ function renderPayroll(panel){
   panel.querySelectorAll("[data-delemp]").forEach(b=>{
     b.onclick = ()=>{
       const e = state.employees.find(x=>x.id===b.dataset.delemp);
+      if(e) rememberUndo(`Removed ${e.name} from the roster`);
       state.employees = state.employees.filter(x=>x.id!==b.dataset.delemp);
       if(e) logAudit("Payroll", `Removed from roster: ${e.name}`);
       saveState(); renderPayroll(panel);
@@ -4471,6 +4485,7 @@ function renderPayroll(panel){
   panel.querySelectorAll("[data-delrun]").forEach(b=>{
     b.onclick = ()=>{
       const r = state.payRuns.find(x=>x.id===b.dataset.delrun);
+      if(r) rememberUndo(`Removed pay run: ${r.employeeName}`);
       state.payRuns = state.payRuns.filter(x=>x.id!==b.dataset.delrun);
       if(r) logAudit("Payroll", `Removed pay run: ${r.employeeName}`);
       saveState(); renderPayroll(panel);
@@ -4523,6 +4538,7 @@ function renderLocations(panel){
   panel.querySelectorAll("[data-delloc]").forEach(b=>{
     b.onclick = ()=>{
       const l = state.locations.find(x=>x.id===b.dataset.delloc);
+      if(l) rememberUndo(`Removed location: ${l.name}`);
       state.locations = state.locations.filter(x=>x.id!==b.dataset.delloc);
       if(l) logAudit("Locations", `Removed location: ${l.name}`);
       saveState(); renderLocations(panel);
@@ -4622,6 +4638,7 @@ function renderVehicle(panel){
   panel.querySelectorAll("[data-vyear]").forEach(b=>b.onclick = ()=>{ window._vehicleYear = Number(b.dataset.vyear); renderVehicle(panel); });
   panel.querySelectorAll("[data-deltrip]").forEach(b=>b.onclick = ()=>{
     const t = v.trips.find(x=>x.id===b.dataset.deltrip);
+    if(t) rememberUndo(`Removed trip: ${t.destination}`);
     v.trips = v.trips.filter(x=>x.id!==b.dataset.deltrip);
     if(t) logAudit("Vehicle", `Removed trip: ${t.destination} (${t.km} km)`);
     saveState(); renderVehicle(panel);
@@ -6736,6 +6753,7 @@ function renderSupervisor(panel){
     b.onclick = ()=>{
       const dept = b.dataset.instrdept;
       const i = state.botInstructions[dept].find(x=>x.id===b.dataset.delinstr);
+      if(i) rememberUndo(`Removed standing instruction: ${i.text}`);
       state.botInstructions[dept] = state.botInstructions[dept].filter(x=>x.id!==b.dataset.delinstr);
       if(i) logAudit("Supervisor", `Removed standing instruction for ${DEPARTMENTS.find(d=>d.id===dept).label}: ${i.text}`);
       saveState(); renderSupervisor(panel);
@@ -7585,7 +7603,10 @@ function renderAccounting(panel){
   }
   if(acctView==="chart"){
     panel.querySelectorAll("[data-acctname]").forEach(i=>i.onchange = ()=>{ const r = renameAccount(i.dataset.acctname, i.value); if(r.error){ i.value = acctFind(i.dataset.acctname).name; return; } saveState(); });
-    panel.querySelectorAll("[data-acctremove]").forEach(b=>b.onclick = ()=>{ const r = removeAccount(b.dataset.acctremove); if(r.error){ alert(r.error); return; } saveState(); rerender(); });
+    panel.querySelectorAll("[data-acctremove]").forEach(b=>b.onclick = ()=>{
+      const code = b.dataset.acctremove, x = acctFind(code);
+      if(x && !x.role && !acctInUse(code)) rememberUndo(`Removed account ${code} ${x.name}`);
+      const r = removeAccount(code); if(r.error){ alert(r.error); return; } saveState(); rerender(); });
     panel.querySelectorAll("[data-acctmap]").forEach(s=>s.onchange = ()=>{ acctState().map[s.dataset.acctmap] = s.value; logAudit("Accounting", `Finance category ${s.dataset.acctmap} now posts to ${acctLabel(s.value)}`); saveState(); rerender(); });
     on("acctAddForm", "onsubmit", (e)=>{ e.preventDefault(); const r = addAccount({code:val("acct_code"), name:val("acct_name"), type:document.getElementById("acct_type").value}); if(r.error){ document.getElementById("acctAddErr").textContent = r.error; return; } saveState(); rerender(); });
   }
