@@ -488,7 +488,8 @@ function defaultState(){
     automationQueue:{},
     automationSeen:[],
     invoiceCounter:1000,
-    estimateCounter:1000
+    estimateCounter:1000,
+    accounting:{accounts:[], journal:[], map:{}, lockDate:"", closes:[]}
   };
 }
 function logAudit(action, detail){
@@ -736,6 +737,7 @@ const TABS = [
   {id:"dashboard", label:"Dashboard"},
   {id:"setup", label:"Business Setup"},
   {id:"finance", label:"Finance"},
+  {id:"accounting", label:"Accounting"},
   {id:"invoices", label:"Invoices"},
   {id:"estimates", label:"Estimates"},
   {id:"recurring", label:"Recurring Revenue"},
@@ -762,7 +764,7 @@ const TABS = [
 ];
 const NAV_GROUPS = [
   {label:"Overview", tabs:["dashboard","setup"]},
-  {label:"Run the business", tabs:["finance","invoices","estimates","recurring","payroll","crm","pipeline","catalog","tasks","marketing","vendors","inventory","locations","vehicle","documents"]},
+  {label:"Run the business", tabs:["finance","accounting","invoices","estimates","recurring","payroll","crm","pipeline","catalog","tasks","marketing","vendors","inventory","locations","vehicle","documents"]},
   {label:"Intelligence", tabs:["bots","supervisor","automations"]},
   {label:"Connect", tabs:["connectors"]},
   {label:"Records", tabs:["reports","taxprep","craguide","audit","backend"]}
@@ -6721,6 +6723,522 @@ function renderBackendSync(panel){
 
 }
 
+/* ========================= ACCOUNTING ========================= */
+/* ===== Double-entry books =====
+   Accrual basis. Foreman's own records post themselves into a double-entry
+   journal every time the books are read, so the ledger can never drift from
+   the invoices and Finance entries it comes from:
+     invoice (anything but Draft)  Dr Accounts receivable, Cr Sales, Cr
+                                   Interest income (late charges), Cr GST/HST
+     payment on an invoice         Dr Cash and bank, Cr Accounts receivable
+     other income                  Dr Cash and bank, Cr income account, Cr GST/HST
+     expense (incl. payroll, bank  Dr expense account, Dr GST/HST paid (ITCs),
+     import)                       Cr Cash and bank
+   Manual journal entries add to that. Closing a period locks it: no manual
+   entry can be added, changed or removed on or before the lock date, and the
+   books warn if source records dated in a closed period change afterwards. */
+const ACCT_TYPES = [
+  {id:"asset", label:"Assets", normal:"debit"},
+  {id:"liability", label:"Liabilities", normal:"credit"},
+  {id:"equity", label:"Equity", normal:"credit"},
+  {id:"income", label:"Income", normal:"credit"},
+  {id:"expense", label:"Expenses", normal:"debit"}
+];
+// A Canadian small-business starting chart. `match` words decide which Finance
+// categories post where until the owner picks otherwise.
+const DEFAULT_ACCOUNTS = [
+  {code:"1000", name:"Cash and bank", type:"asset", role:"cash"},
+  {code:"1100", name:"Accounts receivable", type:"asset", role:"ar"},
+  {code:"1300", name:"GST/HST paid on purchases (ITCs)", type:"asset", role:"itc"},
+  {code:"1400", name:"Inventory", type:"asset"},
+  {code:"1500", name:"Equipment", type:"asset"},
+  {code:"1510", name:"Vehicles", type:"asset"},
+  {code:"2000", name:"Accounts payable", type:"liability"},
+  {code:"2100", name:"Credit card", type:"liability"},
+  {code:"2200", name:"GST/HST collected", type:"liability", role:"taxpayable"},
+  {code:"2300", name:"Payroll deductions owing", type:"liability"},
+  {code:"2700", name:"Loans", type:"liability"},
+  {code:"3000", name:"Owner's capital", type:"equity"},
+  {code:"3100", name:"Owner's drawings", type:"equity"},
+  {code:"3900", name:"Retained earnings", type:"equity"},
+  {code:"4000", name:"Sales and services", type:"income", role:"sales", match:["sale","invoice","service","wholesale","retail","revenue","subscription billing"]},
+  {code:"4300", name:"Interest income", type:"income", role:"interest", match:["interest"]},
+  {code:"4900", name:"Other income", type:"income", role:"otherincome"},
+  {code:"5000", name:"Cost of goods sold", type:"expense", match:["cost of goods","cogs","materials","stock","inventory","purchases","supplies for resale","beans","ingredients"]},
+  {code:"5100", name:"Advertising and marketing", type:"expense", match:["advertis","marketing","promotion"]},
+  {code:"5200", name:"Bank fees and interest", type:"expense", match:["bank","fee","interest","merchant","stripe","square"]},
+  {code:"5300", name:"Insurance", type:"expense", match:["insurance"]},
+  {code:"5400", name:"Office and supplies", type:"expense", match:["office","supplies","postage","packaging","shipping"]},
+  {code:"5500", name:"Rent", type:"expense", match:["rent","lease"]},
+  {code:"5600", name:"Professional fees", type:"expense", match:["professional","legal","accounting","bookkeep","lawyer"]},
+  {code:"5700", name:"Repairs and maintenance", type:"expense", match:["repair","maintenance"]},
+  {code:"5800", name:"Telephone and utilities", type:"expense", match:["phone","telephone","utilit","internet","hydro","power","electric","heat"]},
+  {code:"5900", name:"Travel", type:"expense", match:["travel","hotel","airfare"]},
+  {code:"6000", name:"Vehicle", type:"expense", match:["vehicle","fuel","gas","mileage","parking","delivery"]},
+  {code:"6100", name:"Wages and payroll", type:"expense", match:["payroll","wage","salar"]},
+  {code:"6200", name:"Meals and entertainment", type:"expense", match:["meal","entertain"]},
+  {code:"6300", name:"Software and subscriptions", type:"expense", match:["software","subscription","saas"]},
+  {code:"6900", name:"Other expenses", type:"expense", role:"otherexpense"}
+];
+function acctState(){
+  if(!state.accounting || typeof state.accounting!=="object" || Array.isArray(state.accounting)) state.accounting = {};
+  const a = state.accounting;
+  if(!Array.isArray(a.accounts) || !a.accounts.length) a.accounts = DEFAULT_ACCOUNTS.map(x=>Object.assign({}, x, x.match?{match:[...x.match]}:{}));
+  if(!Array.isArray(a.journal)) a.journal = [];
+  if(!a.map || typeof a.map!=="object" || Array.isArray(a.map)) a.map = {};
+  if(typeof a.lockDate!=="string") a.lockDate = "";
+  if(!Array.isArray(a.closes)) a.closes = [];
+  // every account a posting needs must exist, even in an edited chart
+  DEFAULT_ACCOUNTS.filter(d=>d.role).forEach(d=>{ if(!a.accounts.some(x=>x.role===d.role)) a.accounts.push(Object.assign({}, d)); });
+  return a;
+}
+function acctByRole(role){ return acctState().accounts.find(x=>x.role===role).code; }
+function acctFind(code){ return acctState().accounts.find(x=>x.code===code); }
+function acctTypeOf(code){ const x = acctFind(code); return x ? x.type : ""; }
+function acctLabel(code){ const x = acctFind(code); return x ? `${x.code} ${x.name}` : code; }
+// Which account a Finance category posts to: the owner's choice first, then
+// the first account whose match words appear in the category, then Other.
+function acctForCategory(type, category){
+  const a = acctState();
+  const key = `${type}:${String(category||"").trim().toLowerCase()}`;
+  if(a.map[key] && acctFind(a.map[key]) && acctTypeOf(a.map[key])===type) return a.map[key];
+  const c = String(category||"").toLowerCase();
+  const hit = a.accounts.find(x=>x.type===type && Array.isArray(x.match) && x.match.some(w=>c.includes(w)));
+  if(hit) return hit.code;
+  return acctByRole(type==="income" ? "otherincome" : "otherexpense");
+}
+function acctCategories(){
+  const seen = {};
+  state.finance.transactions.filter(t=>t.type==="expense" || (t.type==="income" && !acctLinkedInvoice(t))).forEach(t=>{
+    const k = `${t.type}:${String(t.category||"").trim().toLowerCase()}`;
+    if(!seen[k]) seen[k] = {key:k, type:t.type, category:String(t.category||"").trim()||"(no category)", count:0};
+    seen[k].count++;
+  });
+  return Object.values(seen).sort((x,y)=>x.type.localeCompare(y.type) || x.category.localeCompare(y.category));
+}
+function acctLinkedInvoice(t){ return t && t.type==="income" && t.invoiceId ? state.invoices.find(i=>i.id===t.invoiceId) || null : null; }
+function acctLine(account, debit, credit){ return {account, debit:round2(debit||0), credit:round2(credit||0)}; }
+// Every entry in the books, oldest first. Each one balances.
+function buildJournal(){
+  const a = acctState();
+  const cash = acctByRole("cash"), ar = acctByRole("ar"), itc = acctByRole("itc"), taxp = acctByRole("taxpayable"), sales = acctByRole("sales"), interest = acctByRole("interest");
+  const out = [];
+  const paidInvoices = new Set(state.finance.transactions.filter(t=>acctLinkedInvoice(t)).map(t=>t.invoiceId));
+  state.invoices.forEach(inv=>{
+    if(inv.status==="Draft" && !paidInvoices.has(inv.id)) return;
+    const date = invoiceIssued(inv); if(!date) return;
+    const total = invoiceTotal(inv), tax = invoiceTaxTotal(inv);
+    const late = round2((inv.items||[]).filter(i=>i.lateCharge).reduce((s,i)=>s+Number(i.amount||0),0));
+    const revenue = round2(total - tax - late);
+    const lines = [acctLine(ar, total, 0)];
+    if(revenue) lines.push(revenue>0 ? acctLine(sales, 0, revenue) : acctLine(sales, -revenue, 0));
+    if(late) lines.push(acctLine(interest, 0, late));
+    if(tax) lines.push(acctLine(taxp, 0, tax));
+    if(lines.some(l=>l.debit||l.credit)) out.push({id:"inv-"+inv.id, date, source:"Invoice", ref:invoiceNo(inv), memo:`Invoice ${invoiceNo(inv)} to ${inv.customer||"(no customer)"}`, lines, link:{tab:"invoices", invoiceId:inv.id}});
+  });
+  state.finance.transactions.forEach(t=>{
+    if(!t.date) return;
+    const amount = round2(Number(t.amount)||0); if(!amount) return;
+    const tax = txTax(t), net = txNet(t);
+    const inv = acctLinkedInvoice(t);
+    let lines, source, memo;
+    if(inv){
+      lines = [acctLine(cash, amount, 0), acctLine(ar, 0, amount)];
+      source = "Payment"; memo = `Payment on invoice ${invoiceNo(inv)} from ${inv.customer||"(no customer)"}`;
+    } else if(t.type==="income"){
+      lines = [acctLine(cash, amount, 0), acctLine(acctForCategory("income", t.category), 0, net)];
+      if(tax) lines.push(acctLine(taxp, 0, tax));
+      source = "Income"; memo = [t.category, t.notes].filter(Boolean).join(" — ");
+    } else if(t.type==="expense"){
+      lines = [acctLine(acctForCategory("expense", t.category), net, 0)];
+      if(tax) lines.push(acctLine(itc, tax, 0));
+      lines.push(acctLine(cash, 0, amount));
+      source = "Expense"; memo = [t.category, t.notes].filter(Boolean).join(" — ");
+    } else return;
+    out.push({id:"tx-"+t.id, date:t.date, source, ref:"", memo, lines, link:{tab:"finance"}});
+  });
+  a.journal.forEach(j=>out.push({id:"je-"+j.id, date:j.date, source:"Journal entry", ref:j.ref||"", memo:j.memo||"", lines:(j.lines||[]).map(l=>acctLine(l.account, l.debit, l.credit)), manual:j.id}));
+  return out.sort((x,y)=>x.date.localeCompare(y.date) || x.id.localeCompare(y.id));
+}
+// Balance by account over [start, end] (start "" = from the beginning).
+// Debit-normal accounts are positive when debits exceed credits; credit-normal the other way.
+function acctBalances(journal, start, end){
+  const by = {};
+  journal.forEach(e=>{
+    if((start && e.date<start) || (end && e.date>end)) return;
+    e.lines.forEach(l=>{ const b = by[l.account] || (by[l.account] = {debit:0, credit:0}); b.debit += l.debit; b.credit += l.credit; });
+  });
+  Object.values(by).forEach(b=>{ b.debit = round2(b.debit); b.credit = round2(b.credit); });
+  return by;
+}
+function acctSigned(code, b){
+  const normal = (ACCT_TYPES.find(t=>t.id===acctTypeOf(code))||{normal:"debit"}).normal;
+  return round2(normal==="debit" ? b.debit-b.credit : b.credit-b.debit);
+}
+function acctOrdered(){ return [...acctState().accounts].sort((x,y)=>x.code.localeCompare(y.code, undefined, {numeric:true})); }
+function computeTrialBalance(asOf, journal){
+  journal = journal || buildJournal();
+  const by = acctBalances(journal, "", asOf);
+  const rows = acctOrdered().map(x=>{
+    const b = by[x.code] || {debit:0, credit:0};
+    const net = round2(b.debit - b.credit);
+    return {code:x.code, name:x.name, type:x.type, debit: net>0?net:0, credit: net<0?-net:0};
+  }).filter(r=>r.debit||r.credit);
+  Object.keys(by).filter(c=>!acctFind(c)).forEach(c=>{ const net = round2(by[c].debit-by[c].credit); if(net) rows.push({code:c, name:"(account removed)", type:"", debit:net>0?net:0, credit:net<0?-net:0}); });
+  const totalDebit = round2(rows.reduce((s,r)=>s+r.debit,0)), totalCredit = round2(rows.reduce((s,r)=>s+r.credit,0));
+  return {asOf, rows, totalDebit, totalCredit, balanced: Math.abs(totalDebit-totalCredit)<0.005};
+}
+function computeAccrualPnL(start, end, journal){
+  journal = journal || buildJournal();
+  const by = acctBalances(journal, start, end);
+  const pick = (type)=>acctOrdered().filter(x=>x.type===type && by[x.code]).map(x=>({code:x.code, name:x.name, amount:acctSigned(x.code, by[x.code])})).filter(r=>r.amount);
+  const income = pick("income"), expenses = pick("expense");
+  const totalIncome = round2(income.reduce((s,r)=>s+r.amount,0)), totalExpense = round2(expenses.reduce((s,r)=>s+r.amount,0));
+  return {start, end, income, expenses, totalIncome, totalExpense, net: round2(totalIncome-totalExpense)};
+}
+function computeBalanceSheet(asOf, journal){
+  journal = journal || buildJournal();
+  const by = acctBalances(journal, "", asOf);
+  const pick = (type)=>acctOrdered().filter(x=>x.type===type && by[x.code]).map(x=>({code:x.code, name:x.name, amount:acctSigned(x.code, by[x.code])})).filter(r=>r.amount);
+  const assets = pick("asset"), liabilities = pick("liability"), equity = pick("equity");
+  const sum = (rows)=>round2(rows.reduce((s,r)=>s+r.amount,0));
+  const earnings = round2(sum(pick("income")) - sum(pick("expense")));
+  const totalAssets = sum(assets), totalLiabilities = sum(liabilities), totalEquity = round2(sum(equity) + earnings);
+  return {asOf, assets, liabilities, equity, earnings, totalAssets, totalLiabilities, totalEquity,
+    balanced: Math.abs(totalAssets - totalLiabilities - totalEquity) < 0.005};
+}
+function computeGeneralLedger(code, start, end, journal){
+  journal = journal || buildJournal();
+  const opening = acctSigned(code, acctBalances(journal, "", start ? prevDayStr(start) : "")[code] || {debit:0, credit:0});
+  let running = start ? opening : 0;
+  const rows = [];
+  journal.forEach(e=>{
+    if((start && e.date<start) || (end && e.date>end)) return;
+    e.lines.filter(l=>l.account===code).forEach(l=>{
+      running = round2(running + acctSigned(code, l));
+      rows.push({date:e.date, source:e.source, ref:e.ref, memo:e.memo, debit:l.debit, credit:l.credit, balance:running});
+    });
+  });
+  return {code, opening: start ? opening : 0, rows, closing: running};
+}
+function nextDayStr(s){ const d = parseDay(s); d.setDate(d.getDate()+1); return todayStr(d); }
+function prevDayStr(s){ const d = parseDay(s); d.setDate(d.getDate()-1); return todayStr(d); }
+// A manual entry is valid when every line names an account, has a debit or a
+// credit (not both), and debits equal credits.
+function validateJournalEntry(e){
+  const a = acctState();
+  if(!e.date || !/^\d{4}-\d{2}-\d{2}$/.test(e.date)) return "Pick a date for this entry.";
+  if(a.lockDate && e.date <= a.lockDate) return `The books are closed up to ${a.lockDate}. Pick a later date, or reopen the period first.`;
+  const lines = (e.lines||[]).filter(l=>l.account || Number(l.debit) || Number(l.credit));
+  if(lines.length < 2) return "An entry needs at least two lines.";
+  for(const l of lines){
+    if(!acctFind(l.account)) return "Pick an account on every line.";
+    const d = Number(l.debit)||0, c = Number(l.credit)||0;
+    if(d<0 || c<0) return "Use positive amounts: put money in the debit or the credit column.";
+    if((d>0) === (c>0)) return "Each line takes a debit or a credit, not both.";
+  }
+  const td = round2(lines.reduce((s,l)=>s+(Number(l.debit)||0),0)), tc = round2(lines.reduce((s,l)=>s+(Number(l.credit)||0),0));
+  if(Math.abs(td-tc) >= 0.005) return `Debits (${money(td)}) and credits (${money(tc)}) must be equal.`;
+  return "";
+}
+function addJournalEntry({date, memo, ref, lines}){
+  const err = validateJournalEntry({date, lines});
+  if(err) return {error:err};
+  const clean = lines.filter(l=>l.account || Number(l.debit) || Number(l.credit)).map(l=>({account:l.account, debit:round2(Number(l.debit)||0), credit:round2(Number(l.credit)||0)}));
+  const j = {id:uid(), date, memo:memo||"", ref:ref||"", lines:clean, created:new Date().toISOString()};
+  acctState().journal.push(j);
+  logAudit("Accounting", `Journal entry ${date}: ${memo||"(no memo)"} — ${money(clean.reduce((s,l)=>s+l.debit,0))}`);
+  return {entry:j};
+}
+function removeJournalEntry(id){
+  const a = acctState();
+  const j = a.journal.find(x=>x.id===id); if(!j) return {error:"That entry is gone."};
+  if(a.lockDate && j.date <= a.lockDate) return {error:`This entry is in a closed period (up to ${a.lockDate}). Reopen the period to change it.`};
+  a.journal = a.journal.filter(x=>x.id!==id);
+  logAudit("Accounting", `Removed journal entry ${j.date}: ${j.memo||"(no memo)"}`);
+  return {ok:true};
+}
+// Closing keeps a copy of every balance up to the lock date, so later changes
+// to source records dated in that period show up instead of passing silently.
+function closePeriod(date){
+  const a = acctState();
+  if(!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return {error:"Pick the last day of the period to close."};
+  if(a.lockDate && date < a.lockDate) return {error:`The books are already closed up to ${a.lockDate}.`};
+  const tb = computeTrialBalance(date);
+  if(!tb.balanced) return {error:"The trial balance doesn't balance, so the period can't be closed."};
+  const snap = {}; tb.rows.forEach(r=>{ snap[r.code] = round2(r.debit - r.credit); });
+  a.lockDate = date;
+  a.closes.push({date, closedAt:new Date().toISOString(), balances:snap});
+  logAudit("Accounting", `Closed the books up to ${date}`);
+  return {ok:true};
+}
+function reopenPeriod(){
+  const a = acctState();
+  if(!a.lockDate) return {error:"No period is closed."};
+  const was = a.lockDate;
+  a.closes.pop();
+  a.lockDate = a.closes.length ? a.closes[a.closes.length-1].date : "";
+  logAudit("Accounting", `Reopened the books after ${a.lockDate||"the start"} (had been closed up to ${was})`);
+  return {ok:true};
+}
+// Accounts whose balance at the lock date no longer matches the copy taken at close.
+function closedPeriodChanges(journal){
+  const a = acctState();
+  const last = a.closes[a.closes.length-1];
+  if(!a.lockDate || !last) return [];
+  const tb = computeTrialBalance(a.lockDate, journal);
+  const now = {}; tb.rows.forEach(r=>{ now[r.code] = round2(r.debit - r.credit); });
+  const codes = new Set([...Object.keys(now), ...Object.keys(last.balances||{})]);
+  return [...codes].filter(c=>Math.abs((now[c]||0) - ((last.balances||{})[c]||0)) >= 0.005)
+    .map(c=>({code:c, name:(acctFind(c)||{name:"(account removed)"}).name, then:(last.balances||{})[c]||0, now:now[c]||0}));
+}
+function addAccount({code, name, type}){
+  const a = acctState();
+  code = String(code||"").trim(); name = String(name||"").trim();
+  if(!/^\d{3,6}$/.test(code)) return {error:"Use a number of 3 to 6 digits for the account code."};
+  if(!name) return {error:"Give the account a name."};
+  if(!ACCT_TYPES.some(t=>t.id===type)) return {error:"Pick a type."};
+  if(a.accounts.some(x=>x.code===code)) return {error:`Code ${code} is already used.`};
+  a.accounts.push({code, name, type});
+  logAudit("Accounting", `Added account ${code} ${name}`);
+  return {ok:true};
+}
+function acctInUse(code, journal){ return (journal||buildJournal()).some(e=>e.lines.some(l=>l.account===code)) || Object.values(acctState().map).includes(code); }
+function removeAccount(code){
+  const a = acctState(); const x = acctFind(code);
+  if(!x) return {error:"That account is gone."};
+  if(x.role) return {error:"Foreman posts to this account automatically, so it can't be removed. You can rename it."};
+  if(acctInUse(code)) return {error:"This account has entries or Finance categories posting to it, so it can't be removed."};
+  a.accounts = a.accounts.filter(y=>y.code!==code);
+  logAudit("Accounting", `Removed account ${code} ${x.name}`);
+  return {ok:true};
+}
+function renameAccount(code, name){
+  const x = acctFind(code); name = String(name||"").trim();
+  if(!x || !name) return {error:"Give the account a name."};
+  if(x.name===name) return {ok:true};
+  logAudit("Accounting", `Renamed account ${code} from ${x.name} to ${name}`);
+  x.name = name; return {ok:true};
+}
+
+let acctView = "reports", acctLedgerCode = "", acctDraft = null;
+function acctMoneyCell(n){ return n ? money(n) : ""; }
+function acctPeriodButtons(per, periods){
+  return `<div class="no-print" role="group" aria-label="Report period" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+    ${periods.map(p=>`<button type="button" class="btn ${p.id===per.id?"primary":"ghost"} small" data-acctperiod="${p.id}">${p.label}</button>`).join("")}
+  </div>`;
+}
+function renderAccounting(panel){
+  const a = acctState();
+  const journal = buildJournal();
+  const periods = reportPeriods();
+  const per = periods.find(p=>p.id===window._acctPeriod) || periods.find(p=>p.id==="thisy");
+  const asOf = window._acctAsOf || todayStr();
+  const views = [["reports","Reports"],["journal","Journal"],["ledger","General ledger"],["chart","Chart of accounts"],["close","Close the books"]];
+  const changes = closedPeriodChanges(journal);
+  let body = "";
+  if(acctView==="reports"){
+    const tb = computeTrialBalance(asOf, journal), bs = computeBalanceSheet(asOf, journal), pnl = computeAccrualPnL(per.start, per.end, journal);
+    body = `
+      <h3 style="font-size:.9rem;">Profit and loss</h3>
+      ${acctPeriodButtons(per, periods)}
+      <p class="sub" style="margin:0 0 10px;">${per.label}: ${per.start} to ${per.end}. Accrual basis: invoices count when issued, before GST/HST.</p>
+      <table id="acctPnl" style="margin-bottom:8px;">
+        <thead><tr><th>Account</th><th style="text-align:right;">Amount</th></tr></thead>
+        <tbody>
+          <tr><td colspan="2" style="font-weight:700;">Income</td></tr>
+          ${pnl.income.map(r=>`<tr><td>${r.code} ${escapeHtml(r.name)}</td><td style="text-align:right;">${money(r.amount)}</td></tr>`).join("") || `<tr><td colspan="2" style="color:var(--text-dim);">No income in this period.</td></tr>`}
+          <tr><td style="font-weight:600;">Total income</td><td style="text-align:right;font-weight:600;">${money(pnl.totalIncome)}</td></tr>
+          <tr><td colspan="2" style="font-weight:700;padding-top:14px;">Expenses</td></tr>
+          ${pnl.expenses.map(r=>`<tr><td>${r.code} ${escapeHtml(r.name)}</td><td style="text-align:right;">${money(r.amount)}</td></tr>`).join("") || `<tr><td colspan="2" style="color:var(--text-dim);">No expenses in this period.</td></tr>`}
+          <tr><td style="font-weight:600;">Total expenses</td><td style="text-align:right;font-weight:600;">${money(pnl.totalExpense)}</td></tr>
+          <tr><td style="font-weight:700;">Net profit</td><td style="text-align:right;font-weight:700;" id="acctPnlNet">${money(pnl.net)}</td></tr>
+        </tbody>
+      </table>
+      <div class="no-print" style="margin-bottom:26px;"><button class="btn ghost small" id="acctPnlCsv">Export profit and loss CSV</button></div>
+
+      <div class="no-print field" style="max-width:220px;"><label for="acctAsOf">Balance sheet and trial balance as of</label><input id="acctAsOf" type="date" value="${asOf}"></div>
+      <h3 style="font-size:.9rem;">Balance sheet <span class="pill ${bs.balanced?"":"crit"}" style="display:inline-flex;vertical-align:middle;padding:2px 9px;font-size:.72rem;" id="bsCheck">${bs.balanced?"Balances":"Does not balance"}</span></h3>
+      <table id="acctBs" style="margin-bottom:8px;">
+        <thead><tr><th>Account</th><th style="text-align:right;">${asOf}</th></tr></thead>
+        <tbody>
+          <tr><td colspan="2" style="font-weight:700;">Assets</td></tr>
+          ${bs.assets.map(r=>`<tr><td>${r.code} ${escapeHtml(r.name)}</td><td style="text-align:right;">${money(r.amount)}</td></tr>`).join("") || `<tr><td colspan="2" style="color:var(--text-dim);">None yet.</td></tr>`}
+          <tr><td style="font-weight:600;">Total assets</td><td style="text-align:right;font-weight:600;" id="bsAssets">${money(bs.totalAssets)}</td></tr>
+          <tr><td colspan="2" style="font-weight:700;padding-top:14px;">Liabilities</td></tr>
+          ${bs.liabilities.map(r=>`<tr><td>${r.code} ${escapeHtml(r.name)}</td><td style="text-align:right;">${money(r.amount)}</td></tr>`).join("") || `<tr><td colspan="2" style="color:var(--text-dim);">None.</td></tr>`}
+          <tr><td style="font-weight:600;">Total liabilities</td><td style="text-align:right;font-weight:600;">${money(bs.totalLiabilities)}</td></tr>
+          <tr><td colspan="2" style="font-weight:700;padding-top:14px;">Equity</td></tr>
+          ${bs.equity.map(r=>`<tr><td>${r.code} ${escapeHtml(r.name)}</td><td style="text-align:right;">${money(r.amount)}</td></tr>`).join("")}
+          <tr><td>Profit to date (not yet moved to retained earnings)</td><td style="text-align:right;">${money(bs.earnings)}</td></tr>
+          <tr><td style="font-weight:600;">Total equity</td><td style="text-align:right;font-weight:600;">${money(bs.totalEquity)}</td></tr>
+          <tr><td style="font-weight:700;">Total liabilities and equity</td><td style="text-align:right;font-weight:700;" id="bsLiabEq">${money(round2(bs.totalLiabilities+bs.totalEquity))}</td></tr>
+        </tbody>
+      </table>
+      <div class="no-print" style="margin-bottom:26px;"><button class="btn ghost small" id="acctBsCsv">Export balance sheet CSV</button></div>
+
+      <h3 style="font-size:.9rem;">Trial balance <span class="pill ${tb.balanced?"":"crit"}" style="display:inline-flex;vertical-align:middle;padding:2px 9px;font-size:.72rem;" id="tbCheck">${tb.balanced?"Debits equal credits":"Out of balance"}</span></h3>
+      <table id="acctTb" style="margin-bottom:8px;">
+        <thead><tr><th>Account</th><th style="text-align:right;">Debit</th><th style="text-align:right;">Credit</th></tr></thead>
+        <tbody>
+          ${tb.rows.map(r=>`<tr><td>${r.code} ${escapeHtml(r.name)}</td><td style="text-align:right;">${acctMoneyCell(r.debit)}</td><td style="text-align:right;">${acctMoneyCell(r.credit)}</td></tr>`).join("") || `<tr><td colspan="3" style="color:var(--text-dim);">Nothing posted yet. Invoices, payments and Finance entries appear here on their own.</td></tr>`}
+          <tr><td style="font-weight:700;">Total</td><td style="text-align:right;font-weight:700;" id="tbDebit">${money(tb.totalDebit)}</td><td style="text-align:right;font-weight:700;" id="tbCredit">${money(tb.totalCredit)}</td></tr>
+        </tbody>
+      </table>
+      <div class="no-print"><button class="btn ghost small" id="acctTbCsv">Export trial balance CSV</button></div>`;
+  } else if(acctView==="journal"){
+    const d = acctDraft || (acctDraft = {date: todayStr(), memo:"", ref:"", lines:[{account:"",debit:"",credit:""},{account:"",debit:"",credit:""}]});
+    const opts = (sel)=>`<option value="">Pick an account</option>`+ACCT_TYPES.map(t=>`<optgroup label="${t.label}">${acctOrdered().filter(x=>x.type===t.id).map(x=>`<option value="${x.code}" ${x.code===sel?"selected":""}>${x.code} ${escapeHtml(x.name)}</option>`).join("")}</optgroup>`).join("");
+    const td = round2(d.lines.reduce((s,l)=>s+(Number(l.debit)||0),0)), tc = round2(d.lines.reduce((s,l)=>s+(Number(l.credit)||0),0));
+    const list = journal.filter(e=>e.date>=per.start && e.date<=per.end).reverse();
+    body = `
+      <form class="inline-form" id="jeForm">
+        <h3 style="font-size:.9rem;margin-top:0;">New journal entry</h3>
+        <p class="sub" style="margin:0 0 10px;font-size:.78rem;">For what Foreman doesn't record on its own: owner money in or out, loans, equipment bought, depreciation, opening balances, corrections. Invoices, payments and Finance entries post themselves.</p>
+        <div class="row" style="display:grid;grid-template-columns:1fr 1fr 2fr;gap:10px;">
+          <div class="field"><label for="je_date">Date</label><input id="je_date" type="date" value="${escapeHtml(d.date)}" ${a.lockDate?`min="${nextDayStr(a.lockDate)}"`:""}></div>
+          <div class="field"><label for="je_ref">Reference</label><input id="je_ref" value="${escapeHtml(d.ref)}" placeholder="optional"></div>
+          <div class="field"><label for="je_memo">Description</label><input id="je_memo" value="${escapeHtml(d.memo)}" placeholder="e.g. Owner put money into the business"></div>
+        </div>
+        <table id="jeLines" style="margin-bottom:8px;">
+          <thead><tr><th>Account</th><th style="text-align:right;">Debit</th><th style="text-align:right;">Credit</th><th></th></tr></thead>
+          <tbody>${d.lines.map((l,ix)=>`<tr>
+            <td><select data-jeacct="${ix}" aria-label="Account, line ${ix+1}">${opts(l.account)}</select></td>
+            <td><input data-jedebit="${ix}" type="number" step="0.01" min="0" value="${escapeHtml(l.debit)}" aria-label="Debit, line ${ix+1}" style="text-align:right;max-width:130px;"></td>
+            <td><input data-jecredit="${ix}" type="number" step="0.01" min="0" value="${escapeHtml(l.credit)}" aria-label="Credit, line ${ix+1}" style="text-align:right;max-width:130px;"></td>
+            <td>${d.lines.length>2?`<button type="button" class="btn ghost small" data-jedel="${ix}" aria-label="Remove line ${ix+1}">Remove</button>`:""}</td></tr>`).join("")}
+            <tr><td style="font-weight:600;">Totals</td><td style="text-align:right;font-weight:600;" id="jeTd">${money(td)}</td><td style="text-align:right;font-weight:600;" id="jeTc">${money(tc)}</td><td>${Math.abs(td-tc)<0.005 && td ? `<span class="pill" style="display:inline-flex;padding:2px 9px;font-size:.72rem;">Balanced</span>` : `<span class="pill warn" style="display:inline-flex;padding:2px 9px;font-size:.72rem;">Off by ${money(Math.abs(td-tc))}</span>`}</td></tr>
+          </tbody>
+        </table>
+        <p class="sub" id="jeErr" role="alert" style="color:var(--error);margin:0 0 8px;"></p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn ghost small" id="jeAddLine">Add a line</button><button type="submit" class="btn primary">Post entry</button></div>
+      </form>
+      <h3 style="font-size:.9rem;">Journal</h3>
+      ${acctPeriodButtons(per, periods)}
+      <p class="sub" style="margin:0 0 10px;">${list.length} entr${list.length===1?"y":"ies"} from ${per.start} to ${per.end}, newest first.</p>
+      <table id="acctJournal">
+        <thead><tr><th>Date</th><th>Entry</th><th>Account</th><th style="text-align:right;">Debit</th><th style="text-align:right;">Credit</th></tr></thead>
+        <tbody>${list.map(e=>e.lines.map((l,ix)=>`<tr${ix===0?' class="je-first"':""}>
+          <td>${ix===0?e.date:""}</td>
+          <td>${ix===0?`<strong>${escapeHtml(e.source)}${e.ref?" "+escapeHtml(e.ref):""}</strong><div class="sub" style="margin:0;font-size:.76rem;">${escapeHtml(e.memo)}</div>${e.manual && !(a.lockDate && e.date<=a.lockDate)?`<button type="button" class="btn ghost small" data-jeremove="${e.manual}" style="margin-top:4px;">Remove</button>`:""}`:""}</td>
+          <td style="${l.credit?"padding-left:22px;":""}">${escapeHtml(acctLabel(l.account))}</td>
+          <td style="text-align:right;">${acctMoneyCell(l.debit)}</td><td style="text-align:right;">${acctMoneyCell(l.credit)}</td></tr>`).join("")).join("") || `<tr><td colspan="5" style="color:var(--text-dim);">No entries in this period.</td></tr>`}</tbody>
+      </table>
+      <div class="no-print" style="margin-top:8px;"><button class="btn ghost small" id="acctJournalCsv" ${list.length?"":"disabled"}>Export journal CSV</button></div>`;
+  } else if(acctView==="ledger"){
+    const code = acctFind(acctLedgerCode) ? acctLedgerCode : acctByRole("cash");
+    const gl = computeGeneralLedger(code, per.start, per.end, journal);
+    body = `
+      <div class="field" style="max-width:360px;"><label for="glAccount">Account</label><select id="glAccount">${ACCT_TYPES.map(t=>`<optgroup label="${t.label}">${acctOrdered().filter(x=>x.type===t.id).map(x=>`<option value="${x.code}" ${x.code===code?"selected":""}>${x.code} ${escapeHtml(x.name)}</option>`).join("")}</optgroup>`).join("")}</select></div>
+      ${acctPeriodButtons(per, periods)}
+      <table id="acctGl">
+        <thead><tr><th>Date</th><th>Entry</th><th style="text-align:right;">Debit</th><th style="text-align:right;">Credit</th><th style="text-align:right;">Balance</th></tr></thead>
+        <tbody>
+          <tr><td>${per.start}</td><td>Opening balance</td><td></td><td></td><td style="text-align:right;">${money(gl.opening)}</td></tr>
+          ${gl.rows.map(r=>`<tr><td>${r.date}</td><td>${escapeHtml(r.source)}${r.ref?" "+escapeHtml(r.ref):""}<div class="sub" style="margin:0;font-size:.76rem;">${escapeHtml(r.memo)}</div></td><td style="text-align:right;">${acctMoneyCell(r.debit)}</td><td style="text-align:right;">${acctMoneyCell(r.credit)}</td><td style="text-align:right;">${money(r.balance)}</td></tr>`).join("")}
+          <tr><td>${per.end}</td><td style="font-weight:700;">Closing balance</td><td></td><td></td><td style="text-align:right;font-weight:700;" id="glClosing">${money(gl.closing)}</td></tr>
+        </tbody>
+      </table>
+      <div class="no-print" style="margin-top:8px;"><button class="btn ghost small" id="acctGlCsv">Export ledger CSV</button></div>`;
+  } else if(acctView==="chart"){
+    const cats = acctCategories();
+    body = `
+      <p class="sub" style="margin:0 0 10px;">A standard Canadian small-business chart to start from. Rename any account, add your own, or remove one that has nothing posted to it.</p>
+      <table id="acctChart" style="margin-bottom:8px;">
+        <thead><tr><th>Code</th><th>Name</th><th>Type</th><th style="text-align:right;">Balance today</th><th></th></tr></thead>
+        <tbody>${acctOrdered().map(x=>{ const b = acctBalances(journal, "", todayStr())[x.code]; return `<tr>
+          <td>${x.code}</td>
+          <td><input data-acctname="${x.code}" value="${escapeHtml(x.name)}" aria-label="Name of account ${x.code}" style="min-width:200px;"></td>
+          <td>${ACCT_TYPES.find(t=>t.id===x.type).label}${x.role?` <span class="pill" title="Foreman posts here automatically" style="display:inline-flex;padding:1px 7px;font-size:.68rem;">Auto</span>`:""}</td>
+          <td style="text-align:right;">${b?money(acctSigned(x.code,b)):""}</td>
+          <td>${x.role?"":`<button type="button" class="btn ghost small" data-acctremove="${x.code}" aria-label="Remove account ${x.code}">Remove</button>`}</td></tr>`; }).join("")}</tbody>
+      </table>
+      <form class="inline-form" id="acctAddForm">
+        <h3 style="font-size:.9rem;margin-top:0;">Add an account</h3>
+        <div class="row" style="display:grid;grid-template-columns:1fr 2fr 1fr auto;gap:10px;align-items:end;">
+          <div class="field"><label for="acct_code">Code</label><input id="acct_code" inputmode="numeric" placeholder="e.g. 5450"></div>
+          <div class="field"><label for="acct_name">Name</label><input id="acct_name" placeholder="e.g. Uniforms"></div>
+          <div class="field"><label for="acct_type">Type</label><select id="acct_type">${ACCT_TYPES.map(t=>`<option value="${t.id}">${t.label}</option>`).join("")}</select></div>
+          <div class="field"><button type="submit" class="btn primary">Add</button></div>
+        </div>
+        <p class="sub" id="acctAddErr" role="alert" style="color:var(--error);margin:0;"></p>
+      </form>
+      <h3 style="font-size:.9rem;">Where your Finance categories post</h3>
+      <p class="sub" style="margin:0 0 10px;">Foreman guesses from the category name. Change any of them and every past and future entry in that category moves with it.</p>
+      <table id="acctMap">
+        <thead><tr><th>Category</th><th>Entries</th><th>Posts to</th></tr></thead>
+        <tbody>${cats.map(c=>`<tr><td>${c.type==="income"?"Income":"Expense"}: ${escapeHtml(c.category)}</td><td>${c.count}</td>
+          <td><select data-acctmap="${escapeHtml(c.key)}" aria-label="Account for ${escapeHtml(c.category)}">${acctOrdered().filter(x=>x.type===c.type).map(x=>`<option value="${x.code}" ${x.code===acctForCategory(c.type, c.category)?"selected":""}>${x.code} ${escapeHtml(x.name)}</option>`).join("")}</select></td></tr>`).join("") || `<tr><td colspan="3" style="color:var(--text-dim);">No Finance entries yet.</td></tr>`}</tbody>
+      </table>`;
+  } else {
+    body = `
+      <p class="sub" style="margin:0 0 12px;">Closing a period locks it once your accountant or you have checked it: no journal entry can be added, changed or removed on or before that date. If an invoice or Finance entry dated in a closed period changes later, Foreman tells you here.</p>
+      <div class="grid cols-3" style="margin-bottom:14px;">
+        <div class="card"><div class="k">Books closed up to</div><div class="v" id="acctLockDate">${a.lockDate||"Not closed yet"}</div></div>
+        <div class="card"><div class="k">Periods closed</div><div class="v">${a.closes.length}</div></div>
+        <div class="card"><div class="k">Changes since closing</div><div class="v ${changes.length?"neg":""}">${changes.length}</div></div>
+      </div>
+      <form class="inline-form" id="closeForm">
+        <div class="row" style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;max-width:460px;">
+          <div class="field"><label for="close_date">Close the books up to</label><input id="close_date" type="date" value="${per.end<todayStr()?per.end:(periods.find(p=>p.id==="lastm")||per).end}"></div>
+          <div class="field"><button type="submit" class="btn primary">Close period</button></div>
+        </div>
+        <p class="sub" id="closeErr" role="alert" style="color:var(--error);margin:0;"></p>
+      </form>
+      ${a.lockDate?`<button type="button" class="btn ghost small" id="reopenBtn">Reopen the last closed period</button>`:""}
+      ${a.closes.length?`<table style="margin-top:14px;"><thead><tr><th>Closed up to</th><th>Closed on</th></tr></thead><tbody>${[...a.closes].reverse().map(c=>`<tr><td>${c.date}</td><td>${todayStr(new Date(c.closedAt))}</td></tr>`).join("")}</tbody></table>`:""}`;
+  }
+  panel.innerHTML = `
+    <div class="toprow">
+      <div><h2 class="title" style="margin-bottom:2px;">Accounting</h2><p class="sub" style="margin:0;">Double-entry books kept for you. Invoices, payments, late interest, expenses and bank imports post themselves; add journal entries for the rest.</p></div>
+      <button class="btn ghost small no-print" id="acctPrint">Print / Save as PDF</button>
+    </div>
+    ${changes.length?`<div class="warn-box" id="acctChangedBanner" role="status" style="margin-bottom:12px;">Records dated on or before ${a.lockDate} changed after you closed the books: ${changes.map(c=>`${c.code} ${escapeHtml(c.name)} was ${money(c.then)}, now ${money(c.now)} (debit minus credit)`).join("; ")}.</div>`:""}
+    <div class="no-print" role="tablist" aria-label="Accounting views" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;">
+      ${views.map(([id,label])=>`<button type="button" role="tab" aria-selected="${acctView===id}" class="btn ${acctView===id?"primary":"ghost"} small" data-acctview="${id}">${label}</button>`).join("")}
+    </div>
+    ${body}`;
+  const rerender = ()=>renderAccounting(panel);
+  const csv = (name, headers, rows)=>{ downloadText(name, toCSV(headers, rows)); logAudit("Accounting", `Exported ${name}`); saveState(); };
+  panel.querySelectorAll("[data-acctview]").forEach(b=>b.onclick = ()=>{ acctView = b.dataset.acctview; rerender(); });
+  panel.querySelectorAll("[data-acctperiod]").forEach(b=>b.onclick = ()=>{ window._acctPeriod = b.dataset.acctperiod; rerender(); });
+  document.getElementById("acctPrint").onclick = ()=>{ logAudit("Accounting", "Printed / saved accounting view as PDF"); saveState(); window.print(); };
+  const on = (id, ev, fn)=>{ const el = document.getElementById(id); if(el) el[ev] = fn; };
+  on("acctAsOf", "onchange", (e)=>{ window._acctAsOf = e.target.value || todayStr(); rerender(); });
+  on("acctPnlCsv", "onclick", ()=>{ const p = computeAccrualPnL(per.start, per.end, journal); const rows = [["Income",""]]; p.income.forEach(r=>rows.push([`${r.code} ${r.name}`, r.amount.toFixed(2)])); rows.push(["Total income", p.totalIncome.toFixed(2)], ["Expenses",""]); p.expenses.forEach(r=>rows.push([`${r.code} ${r.name}`, r.amount.toFixed(2)])); rows.push(["Total expenses", p.totalExpense.toFixed(2)], ["Net profit", p.net.toFixed(2)]); csv(`profit-and-loss-accrual-${per.start}-to-${per.end}.csv`, ["Account", `${per.start} to ${per.end}`], rows); });
+  on("acctBsCsv", "onclick", ()=>{ const b = computeBalanceSheet(asOf, journal); const rows = [["Assets",""]]; b.assets.forEach(r=>rows.push([`${r.code} ${r.name}`, r.amount.toFixed(2)])); rows.push(["Total assets", b.totalAssets.toFixed(2)], ["Liabilities",""]); b.liabilities.forEach(r=>rows.push([`${r.code} ${r.name}`, r.amount.toFixed(2)])); rows.push(["Total liabilities", b.totalLiabilities.toFixed(2)], ["Equity",""]); b.equity.forEach(r=>rows.push([`${r.code} ${r.name}`, r.amount.toFixed(2)])); rows.push(["Profit to date", b.earnings.toFixed(2)], ["Total equity", b.totalEquity.toFixed(2)], ["Total liabilities and equity", round2(b.totalLiabilities+b.totalEquity).toFixed(2)]); csv(`balance-sheet-${asOf}.csv`, ["Account", asOf], rows); });
+  on("acctTbCsv", "onclick", ()=>{ const t = computeTrialBalance(asOf, journal); csv(`trial-balance-${asOf}.csv`, ["Code","Account","Debit","Credit"], t.rows.map(r=>[r.code, r.name, r.debit.toFixed(2), r.credit.toFixed(2)]).concat([["","Total", t.totalDebit.toFixed(2), t.totalCredit.toFixed(2)]])); });
+  on("acctJournalCsv", "onclick", ()=>{ const rows = []; journal.filter(e=>e.date>=per.start && e.date<=per.end).forEach(e=>e.lines.forEach(l=>rows.push([e.date, e.source, e.ref, e.memo, l.account, (acctFind(l.account)||{name:""}).name, l.debit.toFixed(2), l.credit.toFixed(2)]))); csv(`journal-${per.start}-to-${per.end}.csv`, ["Date","Source","Reference","Description","Code","Account","Debit","Credit"], rows); });
+  on("glAccount", "onchange", (e)=>{ acctLedgerCode = e.target.value; rerender(); });
+  on("acctGlCsv", "onclick", ()=>{ const code = document.getElementById("glAccount").value; const g = computeGeneralLedger(code, per.start, per.end, journal); csv(`ledger-${code}-${per.start}-to-${per.end}.csv`, ["Date","Source","Reference","Description","Debit","Credit","Balance"], [[per.start,"Opening balance","","","","",g.opening.toFixed(2)]].concat(g.rows.map(r=>[r.date, r.source, r.ref, r.memo, r.debit.toFixed(2), r.credit.toFixed(2), r.balance.toFixed(2)]))); });
+  if(acctView==="journal"){
+    const d = acctDraft;
+    const keep = ()=>{ d.date = val("je_date"); d.ref = val("je_ref"); d.memo = val("je_memo");
+      panel.querySelectorAll("[data-jeacct]").forEach(s=>{ d.lines[+s.dataset.jeacct].account = s.value; });
+      panel.querySelectorAll("[data-jedebit]").forEach(s=>{ d.lines[+s.dataset.jedebit].debit = s.value; });
+      panel.querySelectorAll("[data-jecredit]").forEach(s=>{ d.lines[+s.dataset.jecredit].credit = s.value; }); };
+    panel.querySelectorAll("[data-jedebit],[data-jecredit]").forEach(i=>i.onchange = ()=>{ keep(); rerender(); });
+    panel.querySelectorAll("[data-jeacct]").forEach(i=>i.onchange = ()=>keep());
+    panel.querySelectorAll("[data-jedel]").forEach(b=>b.onclick = ()=>{ keep(); d.lines.splice(+b.dataset.jedel, 1); rerender(); });
+    on("jeAddLine", "onclick", ()=>{ keep(); d.lines.push({account:"",debit:"",credit:""}); rerender(); });
+    on("jeForm", "onsubmit", (e)=>{ e.preventDefault(); keep();
+      const r = addJournalEntry(d);
+      if(r.error){ document.getElementById("jeErr").textContent = r.error; return; }
+      acctDraft = null; saveState(); rerender(); });
+    panel.querySelectorAll("[data-jeremove]").forEach(b=>b.onclick = ()=>{ if(!confirm("Remove this journal entry?")) return; const r = removeJournalEntry(b.dataset.jeremove); if(r.error){ alert(r.error); return; } saveState(); rerender(); });
+  }
+  if(acctView==="chart"){
+    panel.querySelectorAll("[data-acctname]").forEach(i=>i.onchange = ()=>{ const r = renameAccount(i.dataset.acctname, i.value); if(r.error){ i.value = acctFind(i.dataset.acctname).name; return; } saveState(); });
+    panel.querySelectorAll("[data-acctremove]").forEach(b=>b.onclick = ()=>{ const r = removeAccount(b.dataset.acctremove); if(r.error){ alert(r.error); return; } saveState(); rerender(); });
+    panel.querySelectorAll("[data-acctmap]").forEach(s=>s.onchange = ()=>{ acctState().map[s.dataset.acctmap] = s.value; logAudit("Accounting", `Finance category ${s.dataset.acctmap} now posts to ${acctLabel(s.value)}`); saveState(); rerender(); });
+    on("acctAddForm", "onsubmit", (e)=>{ e.preventDefault(); const r = addAccount({code:val("acct_code"), name:val("acct_name"), type:document.getElementById("acct_type").value}); if(r.error){ document.getElementById("acctAddErr").textContent = r.error; return; } saveState(); rerender(); });
+  }
+  if(acctView==="close"){
+    on("closeForm", "onsubmit", (e)=>{ e.preventDefault(); const r = closePeriod(val("close_date")); if(r.error){ document.getElementById("closeErr").textContent = r.error; return; } saveState(); rerender(); });
+    on("reopenBtn", "onclick", ()=>{ if(!confirm(`Reopen the books closed up to ${acctState().lockDate}?`)) return; reopenPeriod(); saveState(); rerender(); });
+  }
+}
+
 /* ========================= REPORTS ========================= */
 /* ===== Profit & loss by period, and money owed =====
    Cash basis: income and expenses count on the day they were logged, net of
@@ -6987,6 +7505,7 @@ function render(){
   else if(activeTab==="bots") renderBots(panel);
   else if(activeTab==="supervisor") renderSupervisor(panel);
   else if(activeTab==="connectors") renderConnectors(panel);
+  else if(activeTab==="accounting") renderAccounting(panel);
   else if(activeTab==="reports") renderReports(panel);
   else if(activeTab==="taxprep") renderTaxPrep(panel);
   else if(activeTab==="craguide") renderCraGuide(panel);
