@@ -25,13 +25,13 @@
     --ink:#12161C; --ink-soft:#1E2530;
     --canvas:#EEF1F0; --panel:#FFFFFF;
     --teal:#1F6E5C; --teal-dim:#D9EAE5;
-    --amber:#AD7A2E; --amber-dim:#F1E4CC;
+    --amber:#AD7A2E; --amber-dim:#F1E4CC; --amber-ink:#80591F; --amber-btn:#8F6524;
     --line:#D7DCDD; --text-dim:#5B6670;
     --error:#B23B27; --error-dim:#F5DED8;
     --serif:"Archivo",-apple-system,sans-serif;
     --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     --side-bg:#12161C; --side-hover:#1B222C; --side-active:#232C38;
-    --side-text:#AEB7C0; --side-text-dim:#6C7580;
+    --side-text:#AEB7C0; --side-text-dim:#8A939D;
   }
   *{box-sizing:border-box;}
   body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;}
@@ -106,13 +106,15 @@
   table select, .deal-card select{width:auto;min-width:98px;}
   textarea{resize:vertical;min-height:60px;}
   .btn{all:unset;cursor:pointer;padding:9px 16px;border-radius:6px;font-size:.82rem;font-weight:600;}
-  .btn.primary{background:var(--amber);color:#fff;}
-  .btn.primary:hover{background:#8F6524;}
+  .btn.primary{background:var(--amber-btn);color:#fff;}
+  .btn.primary:hover{background:#73501B;}
   .btn.ghost{color:var(--text-dim);}
   .btn.ghost:hover{color:var(--ink);}
   .btn.danger{color:var(--error);}
   .btn.small{padding:5px 10px;font-size:.74rem;}
   .btn[disabled]{opacity:.45;cursor:not-allowed;}
+  /* "all:unset" above removes the browser's focus ring, so keyboard users need one back. */
+  .btn:focus-visible, label.btn:focus-within, summary:focus-visible{outline:2px solid var(--teal);outline-offset:2px;}
   .empty{padding:28px;text-align:center;color:var(--text-dim);font-size:.88rem;border:1px dashed var(--line);border-radius:8px;}
   .board{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;overflow-x:auto;}
   @media (max-width:900px){.board{grid-template-columns:1fr;}}
@@ -121,7 +123,7 @@
   .deal-card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:9px 10px;margin-bottom:8px;font-size:.8rem;}
   .deal-card .amt{font-weight:700;color:var(--teal);font-size:.82rem;}
   .deal-card select{margin-top:6px;font-size:.72rem;padding:4px 6px;}
-  .save-flash{font-size:.76rem;color:var(--teal);opacity:0;transition:opacity .25s ease;}
+  .save-flash{font-size:.76rem;color:#5BBFA2;opacity:0;transition:opacity .25s ease;}
   .save-flash.show{opacity:1;}
   .toprow{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px;}
   .content-item{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px;}
@@ -149,9 +151,63 @@
   .log-row .ts{color:var(--text-dim);white-space:nowrap;font-size:.72rem;min-width:118px;}
   .log-row .area{font-weight:700;min-width:80px;}
   .warn-box{background:var(--amber-dim);border:1px solid var(--amber);border-radius:6px;padding:12px 14px;font-size:.82rem;line-height:1.5;color:#4A3316;margin-bottom:18px;}
+  .card-link{all:unset;box-sizing:border-box;cursor:pointer;display:block;}
+  .card-link.card{background:#F5F6F6;border:1px solid var(--line);border-radius:8px;padding:16px;}
+  .card-link:hover{border-color:var(--teal);}
+  .card-link:focus-visible{outline:2px solid var(--teal);outline-offset:2px;}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+  /* Bank import preview: one card per line on narrow screens */
+  @media screen and (max-width:820px){
+    .bank-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+    .bank-table, .bank-table tbody{display:block;width:100%;}
+    .bank-table tr{display:grid;grid-template-columns:32px 1fr auto;grid-template-areas:"chk date amt" "chk desc desc" "chk cat cat";gap:6px 10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);}
+    .bank-table td{display:block;padding:0;border:none;min-width:0;}
+    .bank-table td:nth-child(1){grid-area:chk;align-self:start;}
+    .bank-table td:nth-child(2){grid-area:date;}
+    .bank-table td:nth-child(3){grid-area:desc;overflow-wrap:anywhere;}
+    .bank-table td:nth-child(4){grid-area:cat;}
+    .bank-table td:nth-child(4) input{width:100%;box-sizing:border-box;}
+    .bank-table td:nth-child(5){grid-area:amt;font-weight:700;}
+  }
+  /* ===== Phone: bottom bar, full menu, quick add ===== */
+  .mobile-nav,.fab,.sheet-backdrop{display:none;}
+  @media screen and (max-width:820px){
+    .sidebar nav.tabs{display:none;}
+    .sidebar{flex-direction:row;align-items:center;gap:12px;padding:10px 14px;position:sticky;top:0;z-index:40;}
+    .brandmark{display:flex;align-items:center;gap:10px;padding:0;min-width:0;}
+    .brandlogo{width:34px;height:34px;margin:0;border-radius:8px;}
+    .wordmark{display:none;}
+    #bizTitle{margin:0;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    #bizSub{display:none;}
+    .save-flash{margin:0 0 0 auto;}
+    .mainarea{padding-bottom:calc(96px + env(safe-area-inset-bottom));}
+    .mobile-nav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--side-bg);border-top:1px solid #000;padding:4px 4px calc(4px + env(safe-area-inset-bottom));}
+    .mobile-nav button{all:unset;cursor:pointer;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--side-text);font-size:.68rem;font-weight:600;border-radius:8px;text-align:center;}
+    .mobile-nav button .ico{font-size:1.15rem;line-height:1;}
+    .mobile-nav button[aria-current="page"]{color:#fff;background:var(--side-active);}
+    .mobile-nav button:focus-visible{outline:2px solid var(--amber);outline-offset:-2px;}
+    .fab{display:flex;align-items:center;justify-content:center;position:fixed;right:16px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:55;width:56px;height:56px;border-radius:50%;border:none;background:var(--teal);color:#fff;font-size:1.8rem;line-height:1;box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:pointer;}
+    .fab:focus-visible{outline:3px solid var(--amber);outline-offset:2px;}
+    /* forms built with fixed columns fold to two (or one) on a phone */
+    .mainarea [style*="grid-template-columns"]:not(.keep-cols){grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
+    table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+    input,select,textarea{font-size:16px !important;} /* stops iPhone zooming into fields */
+  }
+  @media screen and (max-width:480px){
+    .mainarea [style*="grid-template-columns"]:not(.keep-cols){grid-template-columns:minmax(0,1fr) !important;}
+  }
+  .sheet-backdrop.open{display:block;position:fixed;inset:0;background:rgba(10,14,18,.55);z-index:60;}
+  .sheet{position:fixed;left:0;right:0;bottom:0;max-height:85vh;overflow-y:auto;background:var(--panel);border-radius:16px 16px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.3);}
+  .sheet h3{font-family:var(--serif);font-size:1.05rem;margin:0 0 10px;}
+  .sheet .sheet-group{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-dim);margin:14px 0 6px;}
+  .sheet .sheet-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .sheet .sheet-grid button{all:unset;cursor:pointer;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:.88rem;font-weight:600;color:var(--ink);background:var(--canvas);box-sizing:border-box;}
+  .sheet .sheet-grid button[aria-current="page"]{border-color:var(--teal);background:var(--teal-dim);}
+  .sheet .sheet-grid button:focus-visible{outline:2px solid var(--teal);}
+  .sheet .sheet-close{all:unset;cursor:pointer;float:right;min-width:44px;min-height:44px;text-align:center;font-size:1.4rem;line-height:44px;color:var(--text-dim);}
   @media print{
     body{background:#fff;}
-    .no-print, nav.tabs, .sidebar{display:none !important;}
+    .no-print, nav.tabs, .sidebar, .mobile-nav, .fab, .sheet-backdrop{display:none !important;}
     .appshell{display:block;}
     .mainarea{padding:0;}
     .panel{border:none;padding:0;}
@@ -236,6 +292,9 @@ Once something is connected, you can act on it for real — check a real balance
     <section class="panel" id="panel"></section>
   </main>
 </div>
+<nav class="mobile-nav" data-mobile-nav aria-label="Main sections" id="mobileNav"></nav>
+<button type="button" class="fab" id="quickAddBtn" aria-label="Quick add" aria-haspopup="dialog">+</button>
+<div class="sheet-backdrop" id="sheetBackdrop"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" id="sheet"></div></div>
 
 <script>
 /* ========================= DEMO MODE =========================
@@ -280,6 +339,8 @@ function defaultState(){
     lastAutoBackup:"",
     appLock:{enabled:false, salt:"", hash:"", hint:""},
     localAi:{enabled:false},
+    onboarding:{dismissed:false},
+    vehicle:{trips:[], odometer:{}, expenseCategories:[]},
     automation:{enabled:false, workerUrl:"", secret:"", lastSyncAt:"", lastResultsAt:""},
     automationQueue:{},
     automationSeen:[],
@@ -309,11 +370,33 @@ function normalizeState(){
   ["customers","pipeline","tasks","content","documents","invoices","catalog","vendors","inventory","recurring","employees","payRuns","locations","taxChecklist","auditLog","supervisorLog","automationSeen"].forEach(k=>{
     if(!Array.isArray(state[k])) state[k] = [];
   });
+  if(!state.onboarding || typeof state.onboarding!=="object") state.onboarding = {dismissed:false};
+  if(!state.vehicle || typeof state.vehicle!=="object") state.vehicle = {};
+  if(!Array.isArray(state.vehicle.trips)) state.vehicle.trips = [];
+  if(!state.vehicle.odometer || typeof state.vehicle.odometer!=="object") state.vehicle.odometer = {};
+  if(!Array.isArray(state.vehicle.expenseCategories)) state.vehicle.expenseCategories = [];
   ["budgets","bots","botInstructions","automations","automationQueue"].forEach(k=>{
     if(!state[k] || typeof state[k] !== "object" || Array.isArray(state[k])) state[k] = {};
   });
   state.invoices.forEach(inv=>{ if(!Array.isArray(inv.items)) inv.items = []; });
   ensureInvoiceNumbers();
+  linkLegacyInvoicePayments();
+}
+// Invoice payments logged before GST/HST tracking counted the whole total,
+// tax included, as revenue. Link each one back to its invoice and record the
+// tax inside it, so profit stops counting the CRA's money. Only adds fields;
+// the amount and everything else stay exactly as they were. Runs every load
+// and skips anything already linked, so it's safe to run again.
+function linkLegacyInvoicePayments(){
+  state.finance.transactions.forEach(t=>{
+    if(!t || t.type!=="income" || t.invoiceId || t.tax!==undefined || t.category!=="Invoice payment") return;
+    const m = /Invoice #(\d+) paid/.exec(String(t.notes||""));
+    if(!m) return;
+    const inv = state.invoices.find(i=>String(i.number)===m[1]);
+    if(!inv || Math.abs(invoiceTotal(inv) - Number(t.amount||0)) > 0.005) return;
+    t.invoiceId = inv.id;
+    t.tax = invoiceTaxTotal(inv);
+  });
 }
 
 /* ========================= AUTOMATIC BACKUP =========================
@@ -347,9 +430,11 @@ function maybeAutoBackup(){
   if(!hasMeaningfulData()) return false; // nothing worth backing up yet on a fresh install
   const last = state.lastAutoBackup ? new Date(state.lastAutoBackup).getTime() : 0;
   if(Date.now() - last < AUTO_BACKUP_INTERVAL_MS) return false;
-  const exportObj = {exportedAt: new Date().toISOString(), foremanExportVersion: 1, autoBackup: true, state};
+  const exportObj = {exportedAt: new Date().toISOString(), foremanExportVersion: 1, autoBackup: true, state: JSON.parse(JSON.stringify(state))};
   const filename = "foreman-autobackup-" + (state.business.name || "business").toLowerCase().replace(/[^a-z0-9]+/g,"-") + "-" + todayStr() + ".json";
-  downloadText(filename, JSON.stringify(exportObj, null, 2), "application/json");
+  if(state.finance.transactions.some(t=>t.receiptId)){
+    receiptsForExport().then(receipts=>{ if(receipts.length) exportObj.receipts = receipts; downloadText(filename, JSON.stringify(exportObj, null, 2), "application/json"); });
+  } else downloadText(filename, JSON.stringify(exportObj, null, 2), "application/json");
   state.lastAutoBackup = new Date().toISOString();
   logAudit("Automatic Backup", "Downloaded " + filename);
   return true;
@@ -515,6 +600,7 @@ const TABS = [
   {id:"vendors", label:"Vendors"},
   {id:"inventory", label:"Inventory & Equipment"},
   {id:"locations", label:"Locations"},
+  {id:"vehicle", label:"Vehicle Log"},
   {id:"documents", label:"Documents"},
   {id:"automations", label:"Automations"},
   {id:"bots", label:"Department Bots"},
@@ -527,7 +613,7 @@ const TABS = [
 ];
 const NAV_GROUPS = [
   {label:"Overview", tabs:["dashboard","setup"]},
-  {label:"Run the business", tabs:["finance","invoices","recurring","payroll","crm","pipeline","catalog","tasks","marketing","vendors","inventory","locations","documents"]},
+  {label:"Run the business", tabs:["finance","invoices","recurring","payroll","crm","pipeline","catalog","tasks","marketing","vendors","inventory","locations","vehicle","documents"]},
   {label:"Intelligence", tabs:["bots","supervisor","automations"]},
   {label:"Connect", tabs:["connectors"]},
   {label:"Records", tabs:["reports","taxprep","audit","backend"]}
@@ -554,6 +640,86 @@ function renderTabs(){
   });
 }
 
+/* ===== Phone navigation =====
+   On a phone the 23 sections don't fit a sideways strip, so the four an
+   owner opens most sit in a bottom bar, "More" opens every section grouped,
+   and the + button jumps straight to logging an expense, income, invoice,
+   customer or task. Same sections, same data, just reachable with a thumb.
+*/
+const MOBILE_PRIMARY = [
+  {id:"dashboard", label:"Home", ico:"⌂"},
+  {id:"finance", label:"Money", ico:"$"},
+  {id:"invoices", label:"Invoices", ico:"▤"},
+  {id:"crm", label:"Customers", ico:"☺"}
+];
+const QUICK_ADD = [
+  {id:"expense", label:"Expense", tab:"finance", focus:"tx_amount", set:{tx_type:"expense"}},
+  {id:"income", label:"Income", tab:"finance", focus:"tx_amount", set:{tx_type:"income"}},
+  {id:"invoice", label:"Invoice", tab:"invoices", focus:"inv_customer"},
+  {id:"customer", label:"Customer", tab:"crm", focus:"c_name"},
+  {id:"task", label:"Task", tab:"tasks", focus:"t_title"}
+];
+let sheetReturnFocus = null;
+function goTab(id){ activeTab = id; render(); window.scrollTo(0,0); }
+function renderMobileNav(){
+  const nav = document.getElementById("mobileNav");
+  if(!nav) return;
+  const inPrimary = MOBILE_PRIMARY.some(t=>t.id===activeTab);
+  nav.innerHTML = MOBILE_PRIMARY.map(t=>`<button type="button" data-mnav="${t.id}" ${t.id===activeTab?'aria-current="page"':""}><span class="ico" aria-hidden="true">${t.ico}</span>${t.label}</button>`).join("")
+    + `<button type="button" data-mnav="__more" aria-haspopup="dialog" ${inPrimary?"":'aria-current="page"'}><span class="ico" aria-hidden="true">☰</span>${inPrimary?"More":escapeHtml((TABS.find(t=>t.id===activeTab)||{}).label||"More").split(" ")[0]}</button>`;
+  nav.querySelectorAll("[data-mnav]").forEach(b=>{
+    b.onclick = ()=>{ if(b.dataset.mnav==="__more") openMenuSheet(b); else goTab(b.dataset.mnav); };
+  });
+}
+function openSheet(html, opener){
+  sheetReturnFocus = opener || document.activeElement;
+  const sheet = document.getElementById("sheet");
+  sheet.innerHTML = html;
+  document.getElementById("sheetBackdrop").classList.add("open");
+  const close = sheet.querySelector(".sheet-close");
+  if(close) close.onclick = closeSheet;
+  const first = sheet.querySelector('[aria-current="page"]') || sheet.querySelector(".sheet-grid button");
+  if(first) first.focus();
+}
+function closeSheet(){
+  document.getElementById("sheetBackdrop").classList.remove("open");
+  document.getElementById("sheet").innerHTML = "";
+  if(sheetReturnFocus && document.contains(sheetReturnFocus)) sheetReturnFocus.focus();
+}
+function openMenuSheet(opener){
+  openSheet(`<button type="button" class="sheet-close" aria-label="Close">×</button><h3 id="sheetTitle">All sections</h3>`
+    + NAV_GROUPS.map(g=>`<div class="sheet-group">${g.label}</div><div class="sheet-grid">${g.tabs.map(id=>{ const t=TABS.find(x=>x.id===id); return t?`<button type="button" data-sheettab="${t.id}" ${t.id===activeTab?'aria-current="page"':""}>${t.label}</button>`:""; }).join("")}</div>`).join(""), opener);
+  document.querySelectorAll("[data-sheettab]").forEach(b=>{ b.onclick = ()=>{ const id=b.dataset.sheettab; closeSheet(); goTab(id); }; });
+}
+function openQuickAdd(opener){
+  openSheet(`<button type="button" class="sheet-close" aria-label="Close">×</button><h3 id="sheetTitle">Add</h3><div class="sheet-grid">`
+    + QUICK_ADD.map(q=>`<button type="button" data-quick="${q.id}">${q.label}</button>`).join("") + `</div>`, opener);
+  document.querySelectorAll("[data-quick]").forEach(b=>{ b.onclick = ()=>{ closeSheet(); quickAdd(b.dataset.quick); }; });
+}
+function quickAdd(id){
+  const q = QUICK_ADD.find(x=>x.id===id); if(!q) return;
+  goTab(q.tab);
+  Object.entries(q.set||{}).forEach(([k,v])=>{ const el=document.getElementById(k); if(el){ el.value=v; el.dispatchEvent(new Event("change",{bubbles:true})); } });
+  const f = document.getElementById(q.focus);
+  if(f){ f.focus(); if(f.scrollIntoView) f.scrollIntoView({block:"center"}); }
+}
+function wireMobileChrome(){
+  const fab = document.getElementById("quickAddBtn");
+  if(fab) fab.onclick = ()=>openQuickAdd(fab);
+  const bd = document.getElementById("sheetBackdrop");
+  if(bd) bd.addEventListener("click", e=>{ if(e.target===bd) closeSheet(); });
+  document.addEventListener("keydown", e=>{
+    if(!bd || !bd.classList.contains("open")) return;
+    if(e.key==="Escape"){ e.preventDefault(); closeSheet(); return; }
+    if(e.key==="Tab"){ // keep focus inside the open sheet
+      const items=[...document.querySelectorAll("#sheet button")]; if(!items.length) return;
+      const i=items.indexOf(document.activeElement);
+      if(e.shiftKey && i<=0){ e.preventDefault(); items[items.length-1].focus(); }
+      else if(!e.shiftKey && i===items.length-1){ e.preventDefault(); items[0].focus(); }
+    }
+  });
+}
+
 function updateHeader(){
   document.getElementById("bizTitle").textContent = state.business.name || "Your business";
   document.getElementById("bizSub").textContent = state.business.industry
@@ -562,10 +728,16 @@ function updateHeader(){
 }
 
 /* ========================= DASHBOARD ========================= */
+// A transaction's amount is what actually moved (tax included). Its optional
+// tax field is the GST/HST inside that amount: collected on income, paid on
+// expenses. That tax belongs to the CRA, not the business, so revenue,
+// expenses and profit everywhere use the amount net of it.
+function txTax(t){ const x = Number(t && t.tax); const a = Number(t && t.amount)||0; return isFinite(x) && x>0 ? Math.min(x, a) : 0; }
+function txNet(t){ return round2((Number(t && t.amount)||0) - txTax(t)); }
 function computeFinance(){
   const tx = state.finance.transactions;
-  const income = tx.filter(t=>t.type==="income").reduce((s,t)=>s+Number(t.amount||0),0);
-  const expense = tx.filter(t=>t.type==="expense").reduce((s,t)=>s+Number(t.amount||0),0);
+  const income = tx.filter(t=>t.type==="income").reduce((s,t)=>s+txNet(t),0);
+  const expense = tx.filter(t=>t.type==="expense").reduce((s,t)=>s+txNet(t),0);
   return {income, expense, profit: income-expense};
 }
 function computeMonthFinance(){
@@ -574,8 +746,8 @@ function computeMonthFinance(){
     const d = parseDay(t.date);
     return d.getFullYear()===now.getFullYear() && d.getMonth()===now.getMonth();
   });
-  const income = tx.filter(t=>t.type==="income").reduce((s,t)=>s+Number(t.amount||0),0);
-  const expense = tx.filter(t=>t.type==="expense").reduce((s,t)=>s+Number(t.amount||0),0);
+  const income = tx.filter(t=>t.type==="income").reduce((s,t)=>s+txNet(t),0);
+  const expense = tx.filter(t=>t.type==="expense").reduce((s,t)=>s+txNet(t),0);
   return {income, expense, profit: income-expense};
 }
 function extractNumber(str){
@@ -655,10 +827,17 @@ function renderDashboard(panel){
   const goals = computeGoals();
   const todayTasks = state.tasks.filter(t=>t.status!=="Done").sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999")).slice(0,5);
   const followUps = state.customers.filter(c=>c.followUp).sort((a,b)=>a.followUp.localeCompare(b.followUp)).slice(0,5);
+  const owed = computeMoneyOwed();
+  const thisQ = gstPeriodPresets().find(p=>p.id==="thisq");
+  const gstQ = computeGstReturn(thisQ.start, thisQ.end);
+  const showGst = !!(state.business.taxNumber || gstQ.collected || gstQ.itcs);
+  const steps = onboardingSteps();
+  const showGuide = !state.onboarding.dismissed && steps.some(st=>!st.done);
 
   panel.innerHTML = `
     <h2 class="title">Good to see you${state.business.name ? ", "+escapeHtml(state.business.name) : ""}</h2>
     <p class="sub">Everything below is calculated from what you've actually entered — nothing here is estimated or invented.</p>
+    ${showGuide ? renderOnboardingGuide(steps) : ""}
 
     <div class="health-row">
       ${health.map(h=>`<span class="pill ${h.level==='warn'?'warn':h.level==='crit'?'crit':''}"><span class="dot"></span>${h.label}: ${h.note}</span>`).join("")}
@@ -673,9 +852,10 @@ function renderDashboard(panel){
 
     <div class="grid cols-4" style="margin-bottom:24px;">
       <div class="card"><div class="k">Revenue (all time)</div><div class="v pos">${money(f.income)}</div></div>
-      <div class="card"><div class="k">Expenses (all time)</div><div class="v neg">${money(f.expense)}</div></div>
       <div class="card"><div class="k">Profit (all time)</div><div class="v ${f.profit>=0?'pos':'neg'}">${money(f.profit)}</div></div>
-      <div class="card"><div class="k">Open Deals</div><div class="v">${state.pipeline.filter(d=>d.stage!=='Won'&&d.stage!=='Lost').length}</div></div>
+      <button type="button" class="card card-link" data-gotab="reports" id="dashOwed"><div class="k">Money owed to you</div><div class="v ${owed.buckets.slice(1).some(b=>b.total)?"neg":""}">${money(owed.total)}</div><div class="sub" style="font-size:.72rem;margin:4px 0 0;">${owed.rows.length} unpaid invoice${owed.rows.length===1?"":"s"}${owed.rows.filter(r=>r.late).length?`, ${owed.rows.filter(r=>r.late).length} late`:""}</div></button>
+      ${showGst ? `<button type="button" class="card card-link" data-gotab="taxprep" id="dashGst"><div class="k">GST/HST to set aside</div><div class="v">${money(Math.max(0,gstQ.net))}</div><div class="sub" style="font-size:.72rem;margin:4px 0 0;">This quarter so far${gstQ.net<0?`, refund of ${money(-gstQ.net)} due`:""}</div></button>`
+        : `<div class="card"><div class="k">Open Deals</div><div class="v">${state.pipeline.filter(d=>d.stage!=='Won'&&d.stage!=='Lost').length}</div></div>`}
     </div>
 
     ${goals.length ? `
@@ -704,6 +884,53 @@ function renderDashboard(panel){
     </div>
   `;
   renderBotDesk(document.getElementById("botDesk"));
+  panel.querySelectorAll("[data-gotab]").forEach(b=>{ b.onclick = ()=>goTab(b.dataset.gotab); });
+  panel.querySelectorAll("[data-onboard]").forEach(b=>{ b.onclick = ()=>{ const st = steps.find(x=>x.id===b.dataset.onboard); if(st) st.go(); }; });
+  const hide = document.getElementById("hideGuide");
+  if(hide) hide.onclick = ()=>{ state.onboarding.dismissed = true; logAudit("Setup", "Hid the getting-started guide"); saveState(); renderDashboard(panel); };
+  const sample = document.getElementById("guideSample");
+  if(sample) sample.onclick = ()=>{ if(!hasMeaningfulData() || confirm("Replace everything in Foreman with the sample company? Export a backup first if you want to keep your data.")) loadDemoData(); };
+}
+
+/* ===== Getting started =====
+   A new owner lands here with nothing entered. Five steps get them to a
+   working business file: who they are, their sales tax, a first entry, a
+   first invoice and a backup. Each step is ticked from their real data, not
+   from clicking it, so the guide never claims something is done that isn't.
+*/
+function focusField(tab, id){
+  goTab(tab);
+  const f = document.getElementById(id);
+  if(f){ f.focus(); if(f.scrollIntoView) f.scrollIntoView({block:"center"}); }
+}
+function onboardingSteps(){
+  const b = state.business;
+  return [
+    {id:"profile", label:"Add your business name and province", why:"It goes on your invoices, and the province sets your GST/HST rate.", done: !!(b.name && provinceTaxPreset(b.location)), go:()=>focusField("setup", b.name ? "s_location" : "s_name")},
+    {id:"tax", label:"Set your sales tax", why:"Pick your GST/HST rate, or leave it at none if you aren't registered.", done: !!(b.defaultTax || b.taxNumber || state.onboarding.taxChecked), go:()=>{ state.onboarding.taxChecked = true; saveState(); focusField("setup", "s_defaultTax"); }},
+    {id:"entry", label:"Log your first income or expense", why:"Profit, budgets and your GST/HST worksheet all work from these.", done: state.finance.transactions.length>0, go:()=>quickAdd("expense")},
+    {id:"invoice", label:"Make your first invoice", why:"With your letterhead and tax worked out to the cent.", done: state.invoices.length>0, go:()=>focusField("invoices", "inv_customer")},
+    {id:"backup", label:"Keep a backup copy", why:"Your data lives only in this browser. Foreman saves a backup file once a day; check where it goes.", done: !!state.lastAutoBackup, go:()=>goTab("backend")}
+  ];
+}
+function renderOnboardingGuide(steps){
+  const done = steps.filter(s=>s.done).length;
+  return `<div class="card onboarding" id="onboardingGuide" style="margin:0 0 20px;padding:18px;border-color:var(--teal);">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+      <div><h3 style="margin:0 0 4px;font-size:1rem;">Get set up in about five minutes</h3>
+      <p class="sub" style="margin:0;" id="guideProgress">${done} of ${steps.length} done</p></div>
+      <button type="button" class="btn ghost small" id="hideGuide">Hide this guide</button>
+    </div>
+    <div style="background:var(--line);border-radius:4px;height:6px;margin:12px 0 6px;overflow:hidden;" role="progressbar" aria-valuemin="0" aria-valuemax="${steps.length}" aria-valuenow="${done}" aria-label="Setup progress"><div style="background:var(--teal);height:100%;width:${Math.round(done/steps.length*100)}%;"></div></div>
+    <ol style="list-style:none;margin:0;padding:0;">
+      ${steps.map((st,i)=>`<li style="display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);">
+        <span aria-hidden="true" style="flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;${st.done?"background:var(--teal);color:#fff;":"border:2px solid var(--line);color:var(--text-dim);"}">${st.done?"✓":i+1}</span>
+        <div style="flex:1;min-width:0;"><div style="font-weight:600;font-size:.88rem;${st.done?"color:var(--text-dim);text-decoration:line-through;":""}">${st.label}<span class="sr-only">${st.done?" (done)":""}</span></div><div style="font-size:.78rem;color:var(--text-dim);">${st.why}</div></div>
+        ${st.done ? "" : `<button type="button" class="btn ${steps.find(x=>!x.done)===st?"primary":"ghost"} small" data-onboard="${st.id}">${st.id==="backup"?"Check":"Start"}</button>`}
+      </li>`).join("")}
+    </ol>
+    ${!hasMeaningfulData() ? `<p class="sub" style="margin:12px 0 0;">Just looking around? <button type="button" class="btn ghost small" id="guideSample">Load a sample company</button></p>` : ""}
+  </div>`;
 }
 
 /* ========================= SETUP ========================= */
@@ -729,18 +956,19 @@ function buildDemoData(){
     },
     bots:{finance:"Penny", sales:"Gus", marketing:"Wren", operations:"Skipper", customers:"Nell", supervisor:"Harbor"},
     finance:{transactions:[
-      {id:"d-tx1", type:"income", category:"Café retail sales", amount:640, date:relDate(-2), notes:"Weekly till total"},
-      {id:"d-tx2", type:"income", category:"Café retail sales", amount:585, date:relDate(-9), notes:"Weekly till total"},
-      {id:"d-tx3", type:"income", category:"Wholesale invoice", amount:300, date:relDate(-6), notes:"Harbourview Inn — paid"},
+      {id:"d-tx1", type:"income", category:"Café retail sales", amount:640, tax:78.60, date:relDate(-2), notes:"Weekly till total (HST included)"},
+      {id:"d-tx2", type:"income", category:"Café retail sales", amount:585, tax:71.84, date:relDate(-9), notes:"Weekly till total (HST included)"},
+      {id:"d-tx3", type:"income", category:"Wholesale invoice", amount:300, date:relDate(-6), invoiceId:"d-inv1", notes:"Harbourview Inn — paid"},
       {id:"d-tx4", type:"expense", category:"Green coffee beans", amount:410, date:relDate(-10), notes:"40kg order, Cornerstone"},
-      {id:"d-tx5", type:"expense", category:"Packaging", amount:95, date:relDate(-8), notes:"Kraft bags + labels"},
-      {id:"d-tx6", type:"expense", category:"Rent", amount:1400, date:relDate(-11), notes:"Café + roastery"},
-      {id:"d-tx7", type:"expense", category:"Utilities", amount:210, date:relDate(-11), notes:""},
+      {id:"d-tx5", type:"expense", category:"Packaging", amount:95, tax:11.67, date:relDate(-8), notes:"Kraft bags + labels"},
+      {id:"d-tx6", type:"expense", category:"Rent", amount:1400, tax:171.93, date:relDate(-11), notes:"Café + roastery"},
+      {id:"d-tx7", type:"expense", category:"Utilities", amount:210, tax:25.79, date:relDate(-11), notes:""},
       {id:"d-tx8", type:"expense", category:"Payroll", amount:768, date:relDate(-5), notes:"Pay run: Mara Josephs (32 hrs)"},
-      {id:"d-tx9", type:"income", category:"Café retail sales", amount:610, date:relDate(-16), notes:"Weekly till total"},
+      {id:"d-tx9", type:"income", category:"Café retail sales", amount:610, tax:74.91, date:relDate(-16), notes:"Weekly till total (HST included)"},
       {id:"d-tx10", type:"expense", category:"Green coffee beans", amount:380, date:relDate(-30), notes:"Last month's order"},
-      {id:"d-tx11", type:"expense", category:"Marketing", amount:60, date:relDate(-14), notes:"Local paper ad"},
-      {id:"d-tx12", type:"income", category:"Café retail sales", amount:520, date:relDate(-23), notes:"Weekly till total"}
+      {id:"d-tx11", type:"expense", category:"Marketing", amount:60, tax:7.37, date:relDate(-14), notes:"Local paper ad"},
+      {id:"d-tx12", type:"income", category:"Café retail sales", amount:520, tax:63.86, date:relDate(-23), notes:"Weekly till total (HST included)"},
+      {id:"d-tx13", type:"expense", category:"Fuel", amount:85.50, tax:10.50, date:relDate(-7), notes:"Delivery van"}
     ]},
     invoices:[
       {id:"d-inv1", customer:"Harbourview Inn", dueDate:relDate(-4), status:"Paid", created:new Date().toISOString(), items:[{id:"d-i1",desc:"Wholesale case (12 × 340g)",amount:150},{id:"d-i2",desc:"Wholesale case (12 × 340g)",amount:150}]},
@@ -803,6 +1031,11 @@ function buildDemoData(){
       {id:"d-t5", title:"Send loyalty member birthday discount", priority:"Low", due:relDate(7), status:"Open", assignedDept:"customers"}
     ],
     content:[],
+    vehicle:{trips:[
+      {id:"d-trip1", date:relDate(-6), destination:"Harbourview Inn, Lunenburg", purpose:"Deliver wholesale order", km:6},
+      {id:"d-trip2", date:relDate(-9), destination:"Cornerstone Green Coffee, Halifax", purpose:"Pick up green beans", km:196},
+      {id:"d-trip3", date:relDate(-3), destination:"Lunenburg Yacht Club", purpose:"Deliver office coffee", km:4.4}
+    ], odometer:{}, expenseCategories:["Fuel"]},
     budgets:{"Green coffee beans":600, "Packaging":150},
     automations:{},
     auditLog:[],
@@ -836,7 +1069,7 @@ function renderSetup(panel){
     <div class="grid cols-2">
       <div class="field"><label>Business name</label><input id="s_name" value="${escapeHtml(b.name)}"></div>
       <div class="field"><label>Industry</label><input id="s_industry" value="${escapeHtml(b.industry)}"></div>
-      <div class="field"><label>Location</label><input id="s_location" value="${escapeHtml(b.location)}"></div>
+      <div class="field"><label>Location</label><input id="s_location" value="${escapeHtml(b.location)}" placeholder="e.g. Berwick, NS"></div>
       <div class="field"><label>Website</label><input id="s_website" value="${escapeHtml(b.website)}"></div>
       <div class="field"><label>Phone</label><input id="s_phone" value="${escapeHtml(b.phone)}"></div>
       <div class="field"><label>Email</label><input id="s_email" type="email" value="${escapeHtml(b.email)}"></div>
@@ -908,7 +1141,7 @@ function computeMonthCategoryActual(category){
   return state.finance.transactions
     .filter(t=>t.type==="expense" && t.category===category)
     .filter(t=>{ const d=parseDay(t.date); return d.getFullYear()===now.getFullYear() && d.getMonth()===now.getMonth(); })
-    .reduce((s,t)=>s+Number(t.amount||0),0);
+    .reduce((s,t)=>s+txNet(t),0);
 }
 function budgetStatus(actual, budgeted){
   if(budgeted<=0) return "ok";
@@ -917,6 +1150,305 @@ function budgetStatus(actual, budgeted){
   if(pct>=0.8) return "warn";
   return "ok";
 }
+/* ========================= RECEIPT STORE =========================
+   Receipt photos are too big for the browser's small key-value storage, so
+   they live in IndexedDB on this device, keyed by receipt id, with the
+   transaction pointing at its receipt. They go into every export and
+   automatic backup, and come back on import. The public demo stores none. */
+const RECEIPT_DB = "foreman-receipts";
+let receiptDbPromise = null;
+function receiptsAvailable(){ return !window.__FOREMAN_DEMO_MODE__ && typeof indexedDB !== "undefined"; }
+function receiptDb(){
+  if(!receiptsAvailable()) return Promise.reject(new Error("Receipt storage isn't available in this browser."));
+  if(!receiptDbPromise) receiptDbPromise = new Promise((resolve, reject)=>{
+    const req = indexedDB.open(RECEIPT_DB, 1);
+    req.onupgradeneeded = ()=>{ req.result.createObjectStore("receipts", {keyPath:"id"}); };
+    req.onsuccess = ()=>resolve(req.result);
+    req.onerror = ()=>{ receiptDbPromise = null; reject(req.error); };
+  });
+  return receiptDbPromise;
+}
+function receiptTx(mode, fn){
+  return receiptDb().then(db=>new Promise((resolve, reject)=>{
+    const tx = db.transaction("receipts", mode), store = tx.objectStore("receipts");
+    let out; const req = fn(store);
+    if(req) req.onsuccess = ()=>{ out = req.result; };
+    tx.oncomplete = ()=>resolve(out);
+    tx.onerror = tx.onabort = ()=>reject(tx.error);
+  }));
+}
+const putReceipt = (r)=>receiptTx("readwrite", s=>s.put(r));
+const getReceipt = (id)=>receiptTx("readonly", s=>s.get(id));
+const deleteReceipt = (id)=>receiptTx("readwrite", s=>s.delete(id));
+const allReceipts = ()=>receiptTx("readonly", s=>s.getAll()).then(r=>r||[]);
+// Phone photos are several MB; a 1600px JPEG is plenty to read a receipt.
+function shrinkImage(file){
+  return new Promise((resolve)=>{
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      const dataUrl = reader.result;
+      const img = new Image();
+      // A photo the browser can't decode (or a browser that never says) keeps its original.
+      const giveUp = setTimeout(()=>resolve(dataUrl), 6000);
+      img.onerror = ()=>{ clearTimeout(giveUp); resolve(dataUrl); };
+      img.onload = ()=>{
+        clearTimeout(giveUp);
+        try{
+          const scale = Math.min(1, 1600/Math.max(img.width, img.height));
+          const c = document.createElement("canvas");
+          c.width = Math.round(img.width*scale); c.height = Math.round(img.height*scale);
+          const ctx = c.getContext && c.getContext("2d");
+          if(!ctx) return resolve(dataUrl);
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          const small = c.toDataURL("image/jpeg", 0.72);
+          resolve(small && small.length < dataUrl.length ? small : dataUrl);
+        }catch(e){ resolve(dataUrl); }
+      };
+      img.src = dataUrl;
+    };
+    reader.onerror = ()=>resolve(null);
+    reader.readAsDataURL(file);
+  });
+}
+const MAX_RECEIPT_BYTES = 8*1024*1024;
+async function saveReceiptFor(t, file){
+  if(!file) return {ok:true};
+  if(!receiptsAvailable()) return {ok:false, why: window.__FOREMAN_DEMO_MODE__ ? "The demo doesn't keep receipts." : "This browser can't store receipt photos."};
+  if(file.size > MAX_RECEIPT_BYTES) return {ok:false, why:`${file.name} is over 8 MB.`};
+  const isImage = /^image\//.test(file.type);
+  const dataUrl = isImage ? await shrinkImage(file) : await new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.onerror=()=>r(null); fr.readAsDataURL(file); });
+  if(!dataUrl) return {ok:false, why:`Couldn't read ${file.name}.`};
+  const id = "rc-"+uid();
+  try{ await putReceipt({id, txId:t.id, name:file.name, dataUrl, added:new Date().toISOString()}); }
+  catch(e){ return {ok:false, why:"This browser couldn't store the receipt (it may be out of space)."}; }
+  t.receiptId = id;
+  return {ok:true};
+}
+async function receiptsForExport(){
+  const ids = new Set(state.finance.transactions.map(t=>t.receiptId).filter(Boolean));
+  if(!ids.size || !receiptsAvailable()) return [];
+  try{ return (await allReceipts()).filter(r=>ids.has(r.id)); }catch(e){ return []; }
+}
+async function restoreReceipts(list){
+  if(!Array.isArray(list) || !list.length || !receiptsAvailable()) return 0;
+  let n = 0;
+  for(const r of list){
+    if(r && typeof r.id==="string" && typeof r.dataUrl==="string" && /^data:(image\/(jpeg|png|webp|gif|heic|heif)|application\/pdf)[;,]/.test(r.dataUrl)){
+      try{ await putReceipt({id:r.id, txId:r.txId, name:String(r.name||"receipt"), dataUrl:r.dataUrl, added:r.added||""}); n++; }catch(e){}
+    }
+  }
+  return n;
+}
+async function showReceipt(t, opener){
+  let r = null;
+  try{ r = await getReceipt(t.receiptId); }catch(e){}
+  const safe = r && /^data:(image\/(jpeg|png|webp|gif)|application\/pdf)[;,]/.test(r.dataUrl);
+  const body = !r ? `<p>This receipt isn't on this device. It may be in a backup from another device.</p>`
+    : !safe ? `<p>This receipt can't be shown here.</p>`
+    : /^data:application\/pdf/.test(r.dataUrl) ? `<p>${escapeHtml(r.name)} is a PDF.</p><p><a class="btn primary small" href="${r.dataUrl}" download="${escapeHtml(r.name)}">Download it</a></p>`
+    : `<img src="${r.dataUrl}" alt="Receipt for ${escapeHtml(t.category)}, ${money(t.amount)} on ${t.date}" style="max-width:100%;max-height:70vh;display:block;margin:0 auto;border-radius:6px;">`;
+  openSheet(`<div class="sheet-head" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+      <h2 id="sheetTitle" style="font-size:1rem;margin:0;">Receipt: ${escapeHtml(t.category)}, ${money(t.amount)}, ${t.date}</h2>
+      <button class="btn ghost small sheet-close" aria-label="Close">Close</button></div>
+    <div id="receiptView">${body}</div>`, opener);
+  const c = document.querySelector("#sheet .sheet-close"); if(c) c.focus();
+}
+
+/* ---------- Bank statement import (CSV) ----------
+   Every Canadian bank lets you download a statement as CSV. This reads it on
+   this device, guesses which column is which, skips rows already logged, and
+   adds the rest as transactions after the owner checks them. Nothing is sent
+   anywhere. */
+function parseCSV(text){
+  const rows = []; let row = [], cell = "", q = false;
+  text = String(text||"").replace(/^\uFEFF/, "");
+  for(let i=0;i<text.length;i++){
+    const c = text[i];
+    if(q){
+      if(c==='"'){ if(text[i+1]==='"'){ cell+='"'; i++; } else q = false; }
+      else cell += c;
+    } else if(c==='"') q = true;
+    else if(c===','){ row.push(cell); cell=""; }
+    else if(c==='\n' || c==='\r'){ if(c==='\r' && text[i+1]==='\n') i++; row.push(cell); rows.push(row); row=[]; cell=""; }
+    else cell += c;
+  }
+  if(cell!=="" || row.length){ row.push(cell); rows.push(row); }
+  return rows.map(r=>r.map(c=>c.trim())).filter(r=>r.some(c=>c!==""));
+}
+function bankNumber(v){
+  v = String(v||"").trim();
+  if(!v) return NaN;
+  let neg = /^\(.*\)$/.test(v) || /-\s*$/.test(v) || /^-/.test(v.replace(/[$\s]/g,""));
+  v = v.replace(/[()$\s]|CAD|CR|DR/gi, "").replace(/-/g,"");
+  if(/^\d{1,3}(\.\d{3})+,\d{2}$/.test(v)) v = v.replace(/\./g,"").replace(",", "."); // 1.234,56
+  else v = v.replace(/,/g, "");
+  if(!/^\d*\.?\d+$/.test(v)) return NaN;
+  const n = parseFloat(v);
+  return neg ? -n : n;
+}
+// Returns YYYY-MM-DD or "". order is "mdy" or "dmy" for slash dates.
+function bankDate(v, order){
+  v = String(v||"").trim();
+  let m = v.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);
+  if(m) return ymdOk(+m[1], +m[2], +m[3]);
+  m = v.match(/^(\d{4})(\d{2})(\d{2})$/);
+  if(m) return ymdOk(+m[1], +m[2], +m[3]);
+  m = v.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})$/);
+  if(m){ const y = m[3].length===2 ? 2000+ +m[3] : +m[3]; return order==="dmy" ? ymdOk(y, +m[2], +m[1]) : ymdOk(y, +m[1], +m[2]); }
+  const t = Date.parse(v);
+  if(!isNaN(t) && /[a-z]/i.test(v)){ const d = new Date(t); return ymdOk(d.getFullYear(), d.getMonth()+1, d.getDate()); }
+  return "";
+}
+function ymdOk(y, mo, d){
+  if(!(y>1900 && mo>=1 && mo<=12 && d>=1 && d<=31)) return "";
+  const dt = new Date(y, mo-1, d);
+  if(dt.getMonth()!==mo-1) return "";
+  return `${y}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+}
+// Works out where the data starts and which column holds what.
+function guessBankColumns(rows){
+  const width = Math.max(...rows.map(r=>r.length));
+  const anyDate0 = (c)=>bankDate(c,"mdy") || bankDate(c,"dmy");
+  let start = rows.findIndex(r=>r.some(c=>anyDate0(c)) && r.some(c=>!anyDate0(c) && !isNaN(bankNumber(c))));
+  if(start<0) return null;
+  const header = start>0 ? rows[start-1].map(c=>c.toLowerCase()) : [];
+  const data = rows.slice(start).filter(r=>r.length>=2);
+  const share = (i, test)=>data.filter(r=>test(r[i]||"")).length / data.length;
+  const cols = [...Array(width).keys()];
+  const byName = (re)=>header.findIndex(h=>re.test(h));
+  let date = byName(/date/);
+  if(date<0 || share(date, anyDate0)<0.8) date = cols.find(i=>share(i, anyDate0)>=0.8);
+  // A column that never changes (an account or card number) isn't money.
+  const varies = (i)=>{ const v = data.map(r=>r[i]||"").filter(Boolean); return v.length<2 || new Set(v).size>1; };
+  const numeric = cols.filter(i=>i!==date && share(i, c=>c==="" || !isNaN(bankNumber(c)))>=0.95 && share(i, c=>c!=="")>0 && varies(i));
+  const moneyLike = (i)=>share(i, c=>/[.,]\d{2}\s*\)?$|^-/.test(c));
+  let out = byName(/debit|withdraw|money out|paid out|^out/), inn = byName(/credit|deposit|money in|paid in|^in$/);
+  let amount = byName(/amount|cad\$|^cad|montant/);
+  const balance = byName(/balance|solde/);
+  if(!(out>=0 && inn>=0) && amount<0){
+    // No header: TD and CIBC put money out, then money in (then balance). One column means a signed amount.
+    const cand = numeric.filter(i=>i!==balance);
+    if(cand.length>=2 && data.every(r=>!(r[cand[0]] && r[cand[1]]))){ out = cand[0]; inn = cand[1]; }
+    else amount = [...cand].sort((a,b)=>moneyLike(b)-moneyLike(a) || a-b)[0];
+  }
+  const textCols = cols.filter(i=>i!==date && !numeric.includes(i));
+  let desc = byName(/descr|payee|details|memo|narrative|merchant|transaction$/);
+  if(desc<0 || numeric.includes(desc)) desc = textCols.sort((a,b)=>data.reduce((s,r)=>s+(r[b]||"").length,0) - data.reduce((s,r)=>s+(r[a]||"").length,0))[0];
+  const desc2 = header.findIndex((h,i)=>i!==desc && /descr.*2/.test(h));
+  const dmy = data.some(r=>{ const m=(r[date]||"").match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.]/); return m && +m[1]>12; });
+  const has = (i)=>(typeof i==="number" && i>=0) ? i : -1;
+  date = has(date); desc = has(desc); amount = has(amount);
+  return {start, header, width, date, desc, desc2, amount: (out>=0&&inn>=0) ? -1 : amount, out: (out>=0&&inn>=0)?out:-1, inn: (out>=0&&inn>=0)?inn:-1, order: dmy?"dmy":"mdy", flip:false};
+}
+function bankRows(rows, g){
+  return rows.slice(g.start).map(r=>{
+    const date = bankDate(r[g.date], g.order);
+    let amt;
+    if(g.out>=0){ const o = bankNumber(r[g.out]), i = bankNumber(r[g.inn]); amt = (isNaN(i)?0:Math.abs(i)) - (isNaN(o)?0:Math.abs(o)); }
+    else amt = bankNumber(r[g.amount]);
+    if(g.flip) amt = -amt;
+    const desc = [r[g.desc], g.desc2>=0 ? r[g.desc2] : ""].filter(Boolean).join(" ").replace(/\s+/g," ").trim();
+    return {date, desc, amount: round2(Math.abs(amt||0)), type: amt<0 ? "expense" : "income", ok: !!date && !!amt && !isNaN(amt)};
+  }).filter(r=>r.ok);
+}
+// Suggests a category from what the owner chose before for the same payee.
+function bankCategoryFor(desc, type){
+  const key = (x)=>String(x||"").toLowerCase().replace(/[^a-z ]/g," ").split(/\s+/).filter(w=>w.length>2).slice(0,2).join(" ");
+  const k = key(desc);
+  const past = [...state.finance.transactions].reverse().find(t=>t.type===type && t.notes && (t.notes.toLowerCase()===desc.toLowerCase() || (k && key(t.notes)===k)));
+  return past ? past.category : (type==="income" ? "Deposit (to sort)" : "Purchase (to sort)");
+}
+function isLoggedAlready(r){
+  return state.finance.transactions.some(t=>t.date===r.date && t.type===r.type && Math.abs(Number(t.amount)-r.amount)<0.005 &&
+    (t.notes||"").toLowerCase()===r.desc.toLowerCase());
+}
+let bankImport = null; // {name, rows, guess, items}
+function buildBankItems(){
+  bankImport.items = bankRows(bankImport.rows, bankImport.guess).map(r=>{
+    const dup = isLoggedAlready(r);
+    return {...r, category: bankCategoryFor(r.desc, r.type), include: !dup, dup};
+  });
+}
+function renderBankImport(panel){
+  const box = document.getElementById("bankImportBox");
+  if(!box) return;
+  if(!bankImport){
+    box.innerHTML = `<p class="sub" style="margin:0 0 10px;">Download your statement as a CSV file from your bank's website (RBC, TD, Scotiabank, BMO, CIBC, Desjardins and credit unions all offer it), then pick it here. Foreman reads it on this device and shows you every line before anything is added. Nothing is sent anywhere.</p>
+      <label class="btn ghost small" style="cursor:pointer;">Choose a CSV file<input type="file" id="bankFile" accept=".csv,text/csv,text/plain" style="position:absolute;opacity:0;width:1px;height:1px;"></label>`;
+    document.getElementById("bankFile").onchange = (e)=>{
+      const file = e.target.files && e.target.files[0];
+      if(!file) return;
+      const rd = new FileReader();
+      rd.onload = ()=>{
+        const rows = parseCSV(rd.result);
+        const guess = rows.length ? guessBankColumns(rows) : null;
+        if(!guess || guess.date<0 || guess.desc<0 || (guess.amount<0 && guess.out<0)){
+          box.insertAdjacentHTML("beforeend", `<div class="warn-box" id="bankError" role="alert">Foreman couldn't find dates and amounts in ${escapeHtml(file.name)}. Check it's the CSV download, not a PDF or Excel file.</div>`);
+          return;
+        }
+        bankImport = {name:file.name, rows, guess};
+        buildBankItems(); renderBankImport(panel);
+      };
+      rd.readAsText(file);
+    };
+    return;
+  }
+  const g = bankImport.guess, items = bankImport.items;
+  const colName = (i)=> i<0 ? "—" : (g.header[i] ? g.header[i] : `Column ${i+1}`);
+  const colSelect = (id, cur)=>`<select id="${id}">${[...Array(g.width).keys()].map(i=>`<option value="${i}" ${i===cur?"selected":""}>${escapeHtml(colName(i))}</option>`).join("")}</select>`;
+  const chosen = items.filter(i=>i.include);
+  const cats = [...new Set(state.finance.transactions.map(t=>t.category))];
+  box.innerHTML = `
+    <p class="sub" style="margin:0 0 10px;"><strong>${escapeHtml(bankImport.name)}</strong>: ${items.length} line${items.length===1?"":"s"} found${items.filter(i=>i.dup).length?`, ${items.filter(i=>i.dup).length} already in Foreman and left unticked`:""}. Check the first few look right.</p>
+    <div class="row keep-cols" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;">
+      <div class="field"><label for="bk_date">Date column</label>${colSelect("bk_date", g.date)}</div>
+      <div class="field"><label for="bk_order">Dates are written</label><select id="bk_order"><option value="mdy" ${g.order==="mdy"?"selected":""}>month/day/year</option><option value="dmy" ${g.order==="dmy"?"selected":""}>day/month/year</option></select></div>
+      <div class="field"><label for="bk_desc">Description column</label>${colSelect("bk_desc", g.desc)}</div>
+      ${g.out>=0 ? `<div class="field"><label for="bk_out">Money out column</label>${colSelect("bk_out", g.out)}</div><div class="field"><label for="bk_in">Money in column</label>${colSelect("bk_in", g.inn)}</div>`
+                 : `<div class="field"><label for="bk_amount">Amount column</label>${colSelect("bk_amount", g.amount)}</div>`}
+    </div>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:normal;margin:4px 0 10px;"><input type="checkbox" id="bk_flip" style="width:auto;" ${g.flip?"checked":""}> Swap money in and out (credit card statements often show purchases as positive)</label>
+    <table class="bank-table">
+      <thead><tr><th><span class="sr-only">Add</span></th><th>Date</th><th>Description</th><th>Category</th><th style="text-align:right;">Amount</th></tr></thead>
+      <tbody id="bankRowsBody">${items.map((it,n)=>`<tr${it.dup?' style="opacity:.6;"':""}>
+        <td><input type="checkbox" data-bkinc="${n}" aria-label="Add ${escapeHtml(it.desc)}" style="width:auto;" ${it.include?"checked":""}></td>
+        <td>${it.date}</td>
+        <td>${escapeHtml(it.desc)}${it.dup?' <span class="sub">(already in Foreman)</span>':""}</td>
+        <td><input data-bkcat="${n}" value="${escapeHtml(it.category)}" list="bankCatList" aria-label="Category for ${escapeHtml(it.desc)}"></td>
+        <td style="text-align:right;" class="${it.type==="expense"?"neg":"pos"}">${it.type==="expense"?"-":""}${money(it.amount)}</td>
+      </tr>`).join("")}</tbody>
+    </table>
+    <datalist id="bankCatList">${cats.map(c=>`<option value="${escapeHtml(c)}">`).join("")}</datalist>
+    <p class="sub" style="font-size:.78rem;">Bank lines don't show GST/HST. After importing, you can remove a line and re-add it with its tax in the form above, so the credit counts on your return.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn primary" id="bankAdd" ${chosen.length?"":"disabled"}>Add ${chosen.length} transaction${chosen.length===1?"":"s"}</button>
+      <button class="btn ghost" id="bankCancel">Cancel</button>
+    </div>`;
+  const regroup = ()=>{
+    const num = (id)=>{ const e=document.getElementById(id); return e ? +e.value : -1; };
+    Object.assign(g, {date:num("bk_date"), desc:num("bk_desc"), order:document.getElementById("bk_order").value, flip:document.getElementById("bk_flip").checked});
+    if(g.out>=0){ g.out = num("bk_out"); g.inn = num("bk_in"); } else g.amount = num("bk_amount");
+    buildBankItems(); renderBankImport(panel);
+  };
+  box.querySelectorAll("#bk_date,#bk_order,#bk_desc,#bk_out,#bk_in,#bk_amount,#bk_flip").forEach(e=>e.onchange = regroup);
+  box.querySelectorAll("[data-bkinc]").forEach(c=>c.onchange = ()=>{
+    items[+c.dataset.bkinc].include = c.checked;
+    const n = items.filter(i=>i.include).length, btn = document.getElementById("bankAdd");
+    btn.textContent = `Add ${n} transaction${n===1?"":"s"}`; btn.disabled = !n;
+  });
+  box.querySelectorAll("[data-bkcat]").forEach(c=>c.oninput = ()=>{ items[+c.dataset.bkcat].category = c.value; });
+  document.getElementById("bankCancel").onclick = ()=>{ bankImport = null; renderBankImport(panel); };
+  document.getElementById("bankAdd").onclick = ()=>{
+    const add = items.filter(i=>i.include).map(i=>({id:uid(), type:i.type, category:(i.category||"").trim() || (i.type==="income"?"Deposit (to sort)":"Purchase (to sort)"), amount:i.amount, date:i.date, notes:i.desc, source:"bank"}));
+    state.finance.transactions.push(...add);
+    logAudit("Finance", `Imported ${add.length} transaction${add.length===1?"":"s"} from ${bankImport.name}`);
+    bankImport = null;
+    saveState(); renderFinance(panel);
+    const done = document.getElementById("bankImportBox");
+    if(done) done.insertAdjacentHTML("afterbegin", `<div class="warn-box" id="bankDone" role="status" style="background:var(--teal-dim);border-color:var(--teal);color:#163F35;">Added ${add.length} transaction${add.length===1?"":"s"}. Lines marked "to sort" need a category.</div>`);
+  };
+}
+
 function renderFinance(panel){
   const f = computeFinance();
   const tx = [...state.finance.transactions].sort((a,b)=>b.date.localeCompare(a.date));
@@ -943,21 +1475,36 @@ function renderFinance(panel){
         <div class="field"><label>Amount</label><input id="tx_amount" type="number" step="0.01" placeholder="0.00"></div>
         <div class="field"><label>Date</label><input id="tx_date" type="date" value="${todayStr()}"></div>
       </div>
-      <div class="field"><label>Notes</label><input id="tx_notes" placeholder="optional"></div>
+      <div class="row" style="display:grid;grid-template-columns:1fr 1fr 2fr;gap:10px;">
+        <div class="field"><label for="tx_taxmode">GST/HST in this amount</label><select id="tx_taxmode">
+          <option value="none">None</option>
+          ${TAX_PRESETS.map(p=>`<option value="${p.id}" ${p.id===suggestedTaxPreset().id&&state.business.taxNumber?"selected":""}>${p.label} ${p.rate}% included</option>`).join("")}
+          <option value="custom">Other amount</option>
+        </select></div>
+        <div class="field"><label for="tx_tax">GST/HST amount</label><input id="tx_tax" type="number" step="0.01" min="0" placeholder="0.00"></div>
+        <div class="field"><label for="tx_notes">Notes</label><input id="tx_notes" placeholder="optional"></div>
+      </div>
+      ${receiptsAvailable() ? `<div class="field" style="max-width:420px;"><label for="tx_receipt">Receipt photo or PDF (optional)</label><input id="tx_receipt" type="file" accept="image/*,application/pdf"></div>` : ""}
+      <p class="sub" id="tx_taxhelp" style="margin:0 0 10px;font-size:.78rem;">Enter what you actually paid or received, tax included. Foreman takes the GST/HST out of revenue and profit, and counts it on your GST/HST return worksheet in Tax Prep: tax collected on income, input tax credits on expenses.</p>
       <div><button type="submit" class="btn primary">Add transaction</button></div>
     </form>
+    <details id="bankImportPanel" class="inline-form" ${bankImport?"open":""} style="padding:12px 14px;">
+      <summary style="cursor:pointer;font-weight:600;">Import a bank statement</summary>
+      <div id="bankImportBox" style="margin-top:10px;"></div>
+    </details>
     <table>
-      <thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Notes</th><th style="text-align:right;">Amount</th><th></th></tr></thead>
+      <thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Notes</th><th style="text-align:right;">GST/HST</th><th style="text-align:right;">Amount</th><th></th></tr></thead>
       <tbody id="txBody">
         ${tx.length? tx.map(t=>`
           <tr>
             <td>${t.date}</td>
             <td><span class="status-tag ${t.type}">${t.type}</span></td>
             <td>${escapeHtml(t.category)}</td>
-            <td style="color:var(--text-dim);">${escapeHtml(t.notes||"")}</td>
+            <td style="color:var(--text-dim);">${escapeHtml(t.notes||"")}${t.receiptId?` <button class="btn ghost small" data-receipt="${t.id}" aria-label="View receipt for ${escapeHtml(t.category)} on ${t.date}">Receipt</button>`:""}</td>
+            <td style="text-align:right;color:var(--text-dim);">${txTax(t)?money(txTax(t)):""}</td>
             <td style="text-align:right;">${t.type==='expense'?'-':''}${money(t.amount)}</td>
             <td><button class="btn ghost small" data-del="${t.id}">Remove</button></td>
-          </tr>`).join("") : `<tr><td colspan="6"><div class="empty">No transactions yet.</div></td></tr>`}
+          </tr>`).join("") : `<tr><td colspan="7"><div class="empty">No transactions yet.</div></td></tr>`}
       </tbody>
     </table>
 
@@ -994,24 +1541,48 @@ function renderFinance(panel){
   `;
   const exportTxBtn = document.getElementById("exportTx");
   if(exportTxBtn) exportTxBtn.onclick = ()=>{
-    const csv = toCSV(["Date","Type","Category","Amount","Notes"], tx.map(t=>[t.date,t.type,t.category,t.amount,t.notes||""]));
+    const csv = toCSV(["Date","Type","Category","Amount","GST/HST","Amount before tax","Notes"], tx.map(t=>[t.date,t.type,t.category,t.amount,txTax(t).toFixed(2),txNet(t).toFixed(2),t.notes||""]));
     downloadText("finance-transactions.csv", csv);
     logAudit("Finance", "Exported transactions CSV");
     saveState();
   };
+  // GST/HST inside a tax-included amount: amount × rate ÷ (100 + rate).
+  const taxMode = document.getElementById("tx_taxmode"), taxInput = document.getElementById("tx_tax");
+  const fillTax = ()=>{
+    const preset = TAX_PRESETS.find(p=>p.id===taxMode.value);
+    if(taxMode.value==="none"){ taxInput.value = ""; taxInput.disabled = true; return; }
+    taxInput.disabled = false;
+    if(!preset) return; // "Other amount": owner types it
+    const amt = parseFloat(val("tx_amount"));
+    taxInput.value = amt>0 ? round2(amt*preset.rate/(100+preset.rate)).toFixed(2) : "";
+  };
+  taxMode.onchange = fillTax;
+  document.getElementById("tx_amount").addEventListener("input", fillTax);
+  fillTax();
   document.getElementById("txForm").onsubmit = (e)=>{
     e.preventDefault();
     const amount = parseFloat(val("tx_amount"));
     if(!amount || !val("tx_category")) return;
     const type = document.getElementById("tx_type").value, category = val("tx_category");
-    state.finance.transactions.push({id:uid(), type, category, amount, date:val("tx_date")||todayStr(), notes:val("tx_notes")});
-    logAudit("Finance", `Logged ${type}: ${category} (${money(amount)})`);
-    saveState(); renderFinance(panel);
+    const tax = taxMode.value==="none" ? 0 : round2(parseFloat(taxInput.value)||0);
+    if(tax<0 || tax>amount){ taxInput.setCustomValidity("GST/HST can't be more than the amount."); taxInput.reportValidity(); taxInput.setCustomValidity(""); return; }
+    const t = {id:uid(), type, category, amount, date:val("tx_date")||todayStr(), notes:val("tx_notes")};
+    if(tax>0) t.tax = tax;
+    const rf = document.getElementById("tx_receipt"), file = rf && rf.files && rf.files[0];
+    const done = (msg)=>{
+      state.finance.transactions.push(t);
+      logAudit("Finance", `Logged ${type}: ${category} (${money(amount)}${tax>0?`, includes ${money(tax)} GST/HST`:""})${t.receiptId?" with receipt":""}`);
+      saveState(); renderFinance(panel);
+      if(msg){ const f = document.getElementById("txForm"); if(f) f.insertAdjacentHTML("beforeend", `<div class="warn-box" id="receiptWarn" role="alert">${escapeHtml(msg)} The transaction was added without it.</div>`); }
+    };
+    if(file) saveReceiptFor(t, file).then(r=>done(r.ok ? "" : r.why));
+    else done("");
   };
   panel.querySelectorAll("[data-del]").forEach(b=>{
     b.onclick = ()=>{
       const t = state.finance.transactions.find(x=>x.id===b.dataset.del);
       state.finance.transactions = state.finance.transactions.filter(t=>t.id!==b.dataset.del);
+      if(t && t.receiptId && receiptsAvailable()) deleteReceipt(t.receiptId).catch(()=>{});
       if(t) logAudit("Finance", `Removed transaction: ${t.category} (${money(t.amount)})`);
       saveState(); renderFinance(panel);
     };
@@ -1032,6 +1603,10 @@ function renderFinance(panel){
       logAudit("Finance", `Removed budget for ${cat}`);
       saveState(); renderFinance(panel);
     };
+  });
+  renderBankImport(panel);
+  panel.querySelectorAll("[data-receipt]").forEach(b=>{
+    b.onclick = ()=>{ const t = state.finance.transactions.find(x=>x.id===b.dataset.receipt); if(t) showReceipt(t, b); };
   });
   wireAutomationQueueButtons(panel, "finance", ()=>renderFinance(panel));
 }
@@ -1077,9 +1652,13 @@ function nextInvoiceNumber(){
   return state.invoiceCounter;
 }
 const PROVINCE_TAX = {ON:"hst13", NS:"hst14", NB:"hst15", NL:"hst15", PE:"hst15", AB:"gst5", BC:"gst5", MB:"gst5", QC:"gst5", SK:"gst5", YT:"gst5", NT:"gst5", NU:"gst5"};
+const PROVINCE_NAMES = [["NEWFOUNDLAND","NL"],["LABRADOR","NL"],["PRINCE EDWARD ISLAND","PE"],["NOVA SCOTIA","NS"],["NEW BRUNSWICK","NB"],["QUEBEC","QC"],["QUÉBEC","QC"],["ONTARIO","ON"],["MANITOBA","MB"],["SASKATCHEWAN","SK"],["ALBERTA","AB"],["BRITISH COLUMBIA","BC"],["YUKON","YT"],["NORTHWEST TERRITORIES","NT"],["NUNAVUT","NU"]];
 function provinceTaxPreset(location){
-  const m = String(location||"").toUpperCase().match(/\b(ON|NS|NB|NL|PE|PEI|AB|BC|MB|QC|SK|YT|NT|NU)\b/);
-  return m ? PROVINCE_TAX[m[1]==="PEI"?"PE":m[1]] : "";
+  const up = String(location||"").toUpperCase();
+  const m = up.match(/\b(ON|NS|NB|NL|PE|PEI|AB|BC|MB|QC|SK|YT|NT|NU)\b/);
+  if(m) return PROVINCE_TAX[m[1]==="PEI"?"PE":m[1]];
+  const named = PROVINCE_NAMES.find(([n])=>up.includes(n));
+  return named ? PROVINCE_TAX[named[1]] : "";
 }
 function suggestedTaxPreset(){
   const id = state.business.defaultTax || provinceTaxPreset(state.business.location);
@@ -1100,7 +1679,7 @@ function markInvoicePaid(inv){
   if(inv.financeLogged || invoiceTotal(inv)<=0) return false;
   const tax = invoiceTaxTotal(inv);
   state.finance.transactions.push({
-    id:uid(), type:"income", category:"Invoice payment", amount:invoiceTotal(inv),
+    id:uid(), type:"income", category:"Invoice payment", amount:invoiceTotal(inv), tax, invoiceId:inv.id,
     date:todayStr(), notes:`Invoice ${invoiceNo(inv)} paid: ${inv.customer}${tax?` (includes ${money(tax)} sales tax collected)`:""}`
   });
   inv.financeLogged = true;
@@ -1457,7 +2036,7 @@ function renderPipeline(panel){
       <div class="deal-card">
         <div>${escapeHtml(d.name)}</div>
         <div class="amt">${money(d.value)}</div>
-        <select data-move="${d.id}">
+        <select data-move="${d.id}" aria-label="Move ${escapeHtml(d.name)} to another stage">
           ${STAGES.concat("Lost").map(s=>`<option ${s===d.stage?"selected":""}>${s}</option>`).join("")}
         </select>
         ${d.stage==="Won" ? (d.invoiceId && state.invoices.some(i=>i.id===d.invoiceId)
@@ -1937,7 +2516,7 @@ function renderConnectors(panel){
 
     <h3 style="font-size:.9rem;margin-bottom:8px;">Full setup assistant</h3>
     <p class="sub" style="margin-bottom:12px;">For the complete conversational wizard (business basics, brand, goals, then connectors) instead of one category at a time — paste this into a new Claude Project's custom instructions (Settings → Projects → Custom instructions).</p>
-    <textarea class="export" id="fullPromptArea" readonly></textarea>
+    <textarea class="export" id="fullPromptArea" readonly aria-label="Full setup assistant instructions to copy"></textarea>
     <div class="copy-row">
       <button class="btn primary" id="copyFullPrompt">Copy full setup assistant</button>
       <span class="status-line" id="copyFullStatus"></span>
@@ -2438,6 +3017,125 @@ function renderLocations(panel){
   });
 }
 
+/* ========================= VEHICLE LOG =========================
+   The CRA asks for a log of each business trip (date, destination, purpose,
+   kilometres) and the odometer reading at the start and end of the year.
+   Business kilometres over total kilometres is the share of vehicle costs
+   that's business use. Foreman does the arithmetic; the claim itself goes
+   on form T2125 with an accountant's eye. */
+const VEHICLE_CAT_RE = /fuel|gas\b|gasoline|diesel|vehicle|car\b|truck|auto|parking|tire|tyre|oil change|mechanic|repair/i;
+function vehicleYear(year){
+  const v = state.vehicle;
+  const trips = v.trips.filter(t=>(t.date||"").slice(0,4)===String(year));
+  const businessKm = round2(trips.reduce((s,t)=>s+(Number(t.km)||0),0));
+  const odo = v.odometer[year] || {};
+  const start = Number(odo.start), end = Number(odo.end);
+  const totalKm = (odo.start!==undefined && odo.end!==undefined && odo.start!=="" && odo.end!=="" && end>start) ? round2(end-start) : 0;
+  const share = totalKm ? Math.min(1, businessKm/totalKm) : null;
+  const cats = v.expenseCategories;
+  const expenses = state.finance.transactions.filter(t=>t.type==="expense" && (t.date||"").slice(0,4)===String(year) && cats.includes(t.category));
+  const costs = round2(expenses.reduce((s,t)=>s+txNet(t),0));
+  return {year, trips, businessKm, totalKm, share, costs, businessCosts: share===null ? null : round2(costs*share), odo};
+}
+function renderVehicle(panel){
+  const v = state.vehicle;
+  const year = window._vehicleYear || new Date().getFullYear();
+  const y = vehicleYear(year);
+  const years = [...new Set([new Date().getFullYear(), ...v.trips.map(t=>Number((t.date||"").slice(0,4))).filter(Boolean)])].sort((a,b)=>b-a);
+  const expenseCats = [...new Set(state.finance.transactions.filter(t=>t.type==="expense").map(t=>t.category))].sort();
+  if(!v.expenseCategories.length && !v.catsChosen) v.expenseCategories = expenseCats.filter(c=>VEHICLE_CAT_RE.test(c));
+  const recentDest = [...new Set([...v.trips].reverse().map(t=>t.destination).filter(Boolean))].slice(0,12);
+  const pct = y.share===null ? null : Math.round(y.share*1000)/10;
+  panel.innerHTML = `
+    <div class="toprow">
+      <div><h2 class="title" style="margin-bottom:2px;">Vehicle Log</h2>
+      <p class="sub" style="margin:0;">Log each business trip the way the CRA asks: date, where you went, why, and how far. Foreman works out your business-use share of vehicle costs.</p></div>
+      <button class="btn ghost small" id="vehCsv" ${y.trips.length?"":"disabled"}>Export ${year} CSV</button>
+    </div>
+    <form class="inline-form" id="tripForm">
+      <div class="row" style="display:grid;grid-template-columns:1fr 2fr 2fr 1fr;gap:10px;">
+        <div class="field"><label for="trip_date">Date</label><input id="trip_date" type="date" value="${todayStr()}" required></div>
+        <div class="field"><label for="trip_dest">Destination</label><input id="trip_dest" required list="tripDestList" placeholder="e.g. Harbourview Inn, Lunenburg"><datalist id="tripDestList">${recentDest.map(d=>`<option value="${escapeHtml(d)}">`).join("")}</datalist></div>
+        <div class="field"><label for="trip_purpose">Purpose</label><input id="trip_purpose" required placeholder="e.g. Deliver wholesale order"></div>
+        <div class="field"><label for="trip_km">Kilometres</label><input id="trip_km" type="number" step="0.1" min="0.1" required></div>
+      </div>
+      <label style="display:flex;gap:8px;align-items:center;font-weight:normal;margin:0 0 10px;"><input type="checkbox" id="trip_return" style="width:auto;"> Round trip (doubles the kilometres)</label>
+      <div><button class="btn primary" type="submit">Add trip</button></div>
+    </form>
+    <div class="chip-row" role="group" aria-label="Year" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+      ${years.map(yr=>`<button type="button" class="btn ${yr===year?"primary":"ghost"} small" data-vyear="${yr}">${yr}</button>`).join("")}
+    </div>
+    <div class="grid cols-3" style="margin-bottom:14px;">
+      <div class="card"><div class="k">Business km in ${year}</div><div class="v" id="vehBizKm">${y.businessKm.toLocaleString("en-CA")} km</div></div>
+      <div class="card"><div class="k">Business use</div><div class="v" id="vehShare">${pct===null?"Add odometer readings":pct+"%"}</div></div>
+      <div class="card"><div class="k">Business share of vehicle costs</div><div class="v" id="vehCosts">${y.businessCosts===null?"—":money(y.businessCosts)}</div></div>
+    </div>
+    <div class="inline-form" style="padding:12px 14px;">
+      <h3 style="font-size:.9rem;margin:0 0 8px;">Odometer for ${year}</h3>
+      <div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:420px;">
+        <div class="field"><label for="odo_start">Reading on Jan 1 (or when you started)</label><input id="odo_start" type="number" min="0" value="${y.odo.start??""}"></div>
+        <div class="field"><label for="odo_end">Reading on Dec 31 (or today)</label><input id="odo_end" type="number" min="0" value="${y.odo.end??""}"></div>
+      </div>
+      ${y.totalKm ? `<p class="sub" style="margin:0;">${y.totalKm.toLocaleString("en-CA")} km driven in all, ${y.businessKm.toLocaleString("en-CA")} km for business.</p>` : `<p class="sub" style="margin:0;">The CRA asks for both readings. Without them Foreman can't work out the business share.</p>`}
+      ${y.totalKm && y.businessKm>y.totalKm ? `<div class="warn-box" id="vehOver">Your trips add up to more kilometres than the odometer shows. Check the readings or the trips.</div>` : ""}
+      <h3 style="font-size:.9rem;margin:14px 0 6px;">Which expense categories are vehicle costs?</h3>
+      ${expenseCats.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px 16px;">${expenseCats.map(c=>`<label style="display:flex;gap:6px;align-items:center;font-weight:normal;"><input type="checkbox" style="width:auto;" data-vcat="${escapeHtml(c)}" ${v.expenseCategories.includes(c)?"checked":""}> ${escapeHtml(c)}</label>`).join("")}</div>
+        <p class="sub" style="margin:6px 0 0;">${money(y.costs)} of these costs in ${year}, before GST/HST.</p>` : `<p class="sub" style="margin:0;">Log fuel, insurance and repairs in Finance, then tick their categories here.</p>`}
+    </div>
+    <table>
+      <thead><tr><th>Date</th><th>Destination</th><th>Purpose</th><th style="text-align:right;">km</th><th></th></tr></thead>
+      <tbody id="tripBody">
+        ${y.trips.length ? [...y.trips].sort((a,b)=>b.date.localeCompare(a.date)).map(t=>`<tr>
+          <td>${t.date}</td><td>${escapeHtml(t.destination)}</td><td style="color:var(--text-dim);">${escapeHtml(t.purpose)}</td>
+          <td style="text-align:right;">${Number(t.km).toLocaleString("en-CA")}</td>
+          <td><button class="btn ghost small" data-deltrip="${t.id}">Remove</button></td></tr>`).join("")
+          : `<tr><td colspan="5"><div class="empty">No trips logged for ${year} yet.</div></td></tr>`}
+      </tbody>
+    </table>
+    <p class="sub" style="font-size:.78rem;">Your accountant uses the business-use share on Chart A of form T2125. Some costs have limits the CRA sets each year, like capital cost allowance and interest, so treat the figure above as a starting point. Paying staff for using their own car? The CRA's 2026 tax-free allowance is 73¢ a km for the first 5,000 km and 67¢ after that (77¢ and 71¢ in the territories).</p>
+  `;
+  document.getElementById("tripForm").onsubmit = (e)=>{
+    e.preventDefault();
+    let km = parseFloat(val("trip_km"));
+    const date = val("trip_date"), destination = val("trip_dest"), purpose = val("trip_purpose");
+    if(!(km>0) || !date || !destination || !purpose) return;
+    if(document.getElementById("trip_return").checked) km = round2(km*2);
+    v.trips.push({id:uid(), date, destination, purpose, km});
+    window._vehicleYear = Number(date.slice(0,4));
+    logAudit("Vehicle", `Logged trip: ${destination} (${km} km)`);
+    saveState(); renderVehicle(panel);
+    const f = document.getElementById("trip_dest"); if(f) f.focus();
+  };
+  panel.querySelectorAll("[data-vyear]").forEach(b=>b.onclick = ()=>{ window._vehicleYear = Number(b.dataset.vyear); renderVehicle(panel); });
+  panel.querySelectorAll("[data-deltrip]").forEach(b=>b.onclick = ()=>{
+    const t = v.trips.find(x=>x.id===b.dataset.deltrip);
+    v.trips = v.trips.filter(x=>x.id!==b.dataset.deltrip);
+    if(t) logAudit("Vehicle", `Removed trip: ${t.destination} (${t.km} km)`);
+    saveState(); renderVehicle(panel);
+  });
+  const saveOdo = ()=>{
+    const st = document.getElementById("odo_start").value, en = document.getElementById("odo_end").value;
+    v.odometer[year] = {start: st==="" ? "" : Number(st), end: en==="" ? "" : Number(en)};
+    saveState(); renderVehicle(panel);
+  };
+  document.getElementById("odo_start").onchange = saveOdo;
+  document.getElementById("odo_end").onchange = saveOdo;
+  panel.querySelectorAll("[data-vcat]").forEach(c=>c.onchange = ()=>{
+    v.catsChosen = true;
+    v.expenseCategories = c.checked ? [...new Set([...v.expenseCategories, c.dataset.vcat])] : v.expenseCategories.filter(x=>x!==c.dataset.vcat);
+    saveState(); renderVehicle(panel);
+  });
+  const csvBtn = document.getElementById("vehCsv");
+  if(csvBtn) csvBtn.onclick = ()=>{
+    const rows = [...y.trips].sort((a,b)=>a.date.localeCompare(b.date)).map(t=>[t.date, t.destination, t.purpose, Number(t.km).toFixed(1)]);
+    rows.push([], ["Business km","","",y.businessKm.toFixed(1)]);
+    if(y.totalKm) rows.push(["Odometer start","","",String(y.odo.start)],["Odometer end","","",String(y.odo.end)],["Total km","","",y.totalKm.toFixed(1)],["Business use","","",(y.share*100).toFixed(1)+"%"]);
+    downloadText(`vehicle-log-${year}.csv`, toCSV(["Date","Destination","Purpose","Kilometres"], rows));
+    logAudit("Vehicle", `Exported vehicle log for ${year}`);
+    saveState();
+  };
+}
+
 /* ========================= TAX PREP ========================= */
 // Organizes real numbers for a professional — never calculates tax owed,
 // determines deductibility, or files anything. Tax rules vary by jurisdiction
@@ -2448,19 +3146,123 @@ function ensureTaxChecklist(){
       .forEach(label=> state.taxChecklist.push({id:uid(), label, done:false}));
   }
 }
+/* ===== GST/HST return worksheet =====
+   Follows the CRA's regular return: tax is reported when it becomes owing,
+   the day you're paid or the day you issue the invoice, whichever is first.
+   So invoices count on their issue date (paid or not, drafts excluded), other
+   income counts on the day it came in, and the GST/HST on expenses counts as
+   input tax credits on the day it was paid. Lines 104 and 107 (adjustments)
+   are left at zero: they're for cases only the owner or an accountant knows.
+*/
+function gstPeriodPresets(today){
+  today = today || startOfToday();
+  const y = today.getFullYear(), q = Math.floor(today.getMonth()/3);
+  const qStart = (yy,qq)=>new Date(yy, qq*3, 1), qEnd = (yy,qq)=>new Date(yy, qq*3+3, 0);
+  const lq = q===0 ? {y:y-1,q:3} : {y, q:q-1};
+  return [
+    {id:"thisq", label:"This quarter", start:todayStr(qStart(y,q)), end:todayStr(qEnd(y,q))},
+    {id:"lastq", label:"Last quarter", start:todayStr(qStart(lq.y,lq.q)), end:todayStr(qEnd(lq.y,lq.q))},
+    {id:"thisy", label:"This year", start:`${y}-01-01`, end:`${y}-12-31`},
+    {id:"lasty", label:"Last year", start:`${y-1}-01-01`, end:`${y-1}-12-31`}
+  ];
+}
+function computeGstReturn(start, end){
+  const inRange = (d)=>!!d && d>=start && d<=end;
+  const invoices = state.invoices.filter(i=>i.status!=="Draft" && inRange(invoiceIssued(i)));
+  const otherIncome = state.finance.transactions.filter(t=>t.type==="income" && !t.invoiceId && inRange(t.date));
+  const expenses = state.finance.transactions.filter(t=>t.type==="expense" && inRange(t.date));
+  const sales = round2(invoices.reduce((s,i)=>s+invoiceSubtotal(i),0) + otherIncome.reduce((s,t)=>s+txNet(t),0));
+  const collected = round2(invoices.reduce((s,i)=>s+invoiceTaxTotal(i),0) + otherIncome.reduce((s,t)=>s+txTax(t),0));
+  const itcs = round2(expenses.reduce((s,t)=>s+txTax(t),0));
+  const net = round2(collected - itcs);
+  return {start, end, invoices, otherIncome, expenses, sales, collected, itcs, net,
+    expensesWithoutTax: expenses.filter(t=>!txTax(t)).length,
+    maybeInvoicePayments: otherIncome.filter(t=>state.invoices.some(i=>i.status!=="Draft" && Math.abs(invoiceTotal(i)-(Number(t.amount)||0))<0.005 && invoiceIssued(i)<=t.date)).length,
+    incomeWithoutTax: otherIncome.filter(t=>!txTax(t)).length};
+}
+function gstReturnLines(r){
+  return [
+    {line:"101", label:"Total sales and other revenues", value:r.sales},
+    {line:"103", label:"GST/HST collected or collectible", value:r.collected},
+    {line:"104", label:"Adjustments to be added to the net tax", value:0},
+    {line:"105", label:"Total GST/HST and adjustments for the period", value:r.collected},
+    {line:"106", label:"GST/HST paid or payable (input tax credits)", value:r.itcs},
+    {line:"107", label:"Adjustments to be deducted", value:0},
+    {line:"108", label:"Total ITCs and adjustments", value:r.itcs},
+    {line:"109", label:"Net tax", value:r.net}
+  ];
+}
+function renderGstWorksheet(wrap){
+  const presets = gstPeriodPresets();
+  const hasActivity = (p)=>{ const x = computeGstReturn(p.start, p.end); return x.invoices.length + x.otherIncome.length + x.expenses.length > 0; };
+  const lastQ = presets.find(p=>p.id==="lastq"), thisQ = presets.find(p=>p.id==="thisq");
+  const sel = window._gstPeriod || (!hasActivity(lastQ) && hasActivity(thisQ) ? thisQ : lastQ);
+  window._gstPeriod = sel;
+  const r = computeGstReturn(sel.start, sel.end);
+  const lines = gstReturnLines(r);
+  const owing = r.net >= 0;
+  wrap.innerHTML = `
+    <div class="toprow no-print" style="margin-bottom:10px;">
+      <h3 style="font-size:.9rem;margin:0;">GST/HST return worksheet</h3>
+      <button class="btn ghost small" id="gstCsv">Export worksheet CSV</button>
+    </div>
+    <div class="chip-row no-print" role="group" aria-label="Reporting period" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+      ${presets.map(p=>`<button type="button" class="btn ${p.start===sel.start&&p.end===sel.end?"primary":"ghost"} small" data-gstpreset="${p.id}">${p.label}</button>`).join("")}
+    </div>
+    <div class="row no-print" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:360px;">
+      <div class="field"><label for="gst_start">From</label><input type="date" id="gst_start" value="${sel.start}"></div>
+      <div class="field"><label for="gst_end">To</label><input type="date" id="gst_end" value="${sel.end}"></div>
+    </div>
+    <p class="sub" style="margin:0 0 10px;">Reporting period ${sel.start} to ${sel.end}. Invoices count on the day you issued them, paid or not, because that's when the CRA says the tax is owing. Drafts don't count.</p>
+    <div class="grid cols-3" style="margin-bottom:14px;">
+      <div class="card"><div class="k">GST/HST collected</div><div class="v">${money(r.collected)}</div></div>
+      <div class="card"><div class="k">Input tax credits</div><div class="v">${money(r.itcs)}</div></div>
+      <div class="card"><div class="k">${owing?"Net tax owing":"Refund due"}</div><div class="v ${owing?"neg":"pos"}" id="gstNet">${money(Math.abs(r.net))}</div></div>
+    </div>
+    <table style="margin-bottom:10px;">
+      <thead><tr><th style="width:60px;">Line</th><th>Description</th><th style="text-align:right;">Amount</th></tr></thead>
+      <tbody id="gstLines">${lines.map(l=>`<tr><td>${l.line}</td><td>${l.label}</td><td style="text-align:right;">${money(l.value)}</td></tr>`).join("")}</tbody>
+    </table>
+    <p class="sub" style="font-size:.78rem;">From ${r.invoices.length} invoice${r.invoices.length===1?"":"s"}, ${r.otherIncome.length} other income entr${r.otherIncome.length===1?"y":"ies"} and ${r.expenses.length} expense${r.expenses.length===1?"":"s"}. The CRA's online return rounds to whole dollars and works out some lines for you.</p>
+    ${r.expensesWithoutTax ? `<div class="warn-box">${r.expensesWithoutTax} expense${r.expensesWithoutTax===1?" has":"s have"} no GST/HST recorded in this period. If you paid GST/HST on ${r.expensesWithoutTax===1?"it":"them"}, add it in Finance so you can claim the credit.</div>` : ""}
+    ${r.maybeInvoicePayments ? `<div class="warn-box" id="gstMaybeDup">${r.maybeInvoicePayments} income entr${r.maybeInvoicePayments===1?"y matches":"ies match"} the total of an invoice. Invoices already count here, so if ${r.maybeInvoicePayments===1?"it is a payment":"they are payments"} for an invoice, mark that invoice Paid in Invoices instead and delete the extra entry, or the sale counts twice.</div>` : ""}
+    ${!state.business.taxNumber ? `<div class="warn-box">No GST/HST number in Business Setup. Businesses under $30,000 in taxable sales over four quarters usually don't have to register, but registered businesses must file. Check with the CRA or your accountant.</div>` : ""}
+  `;
+  wrap.querySelectorAll("[data-gstpreset]").forEach(b=>{
+    b.onclick = ()=>{ window._gstPeriod = presets.find(p=>p.id===b.dataset.gstpreset); renderGstWorksheet(wrap); };
+  });
+  const onDates = ()=>{
+    const st = document.getElementById("gst_start").value, en = document.getElementById("gst_end").value;
+    if(st && en && st<=en){ window._gstPeriod = {id:"custom", start:st, end:en}; renderGstWorksheet(wrap); }
+  };
+  document.getElementById("gst_start").onchange = onDates;
+  document.getElementById("gst_end").onchange = onDates;
+  document.getElementById("gstCsv").onclick = ()=>{
+    const rows = lines.map(l=>[l.line, l.label, l.value.toFixed(2)]);
+    rows.push([], ["","Detail",""]);
+    r.invoices.forEach(i=>rows.push(["Invoice "+invoiceNo(i), `${invoiceIssued(i)} ${i.customer||""}`, `sales ${invoiceSubtotal(i).toFixed(2)} / tax ${invoiceTaxTotal(i).toFixed(2)}`]));
+    r.otherIncome.forEach(t=>rows.push(["Income", `${t.date} ${t.category}`, `sales ${txNet(t).toFixed(2)} / tax ${txTax(t).toFixed(2)}`]));
+    r.expenses.forEach(t=>rows.push(["Expense", `${t.date} ${t.category}`, `ITC ${txTax(t).toFixed(2)}`]));
+    downloadText(`gst-hst-worksheet-${sel.start}-to-${sel.end}.csv`, toCSV(["Line","Description","Amount"], rows));
+    logAudit("Tax Prep", `Exported GST/HST worksheet ${sel.start} to ${sel.end}`);
+    saveState();
+  };
+}
 function renderTaxPrep(panel){
   ensureTaxChecklist();
   const year = window._taxYear || new Date().getFullYear();
   window._taxYear = year;
   const tx = state.finance.transactions.filter(t=>parseDay(t.date).getFullYear()===year);
-  const income = tx.filter(t=>t.type==="income").reduce((s,t)=>s+Number(t.amount||0),0);
+  const income = tx.filter(t=>t.type==="income").reduce((s,t)=>s+txNet(t),0);
   const expenseByCat = {};
-  tx.filter(t=>t.type==="expense").forEach(t=>{ expenseByCat[t.category] = (expenseByCat[t.category]||0) + Number(t.amount||0); });
+  tx.filter(t=>t.type==="expense").forEach(t=>{ expenseByCat[t.category] = (expenseByCat[t.category]||0) + txNet(t); });
   const totalExpense = Object.values(expenseByCat).reduce((s,v)=>s+v,0);
   const cats = Object.keys(expenseByCat).sort((a,b)=>expenseByCat[b]-expenseByCat[a]);
   panel.innerHTML = `
     <h2 class="title">Tax Prep${botTag("finance")}</h2>
     <div class="warn-box"><strong>What this is:</strong> a real summary of your logged numbers, organized for a professional. It does not calculate tax owed, determine what's deductible, or file anything — tax rules vary by jurisdiction and change often. Have a qualified accountant or tax preparer review this.</div>
+    <div id="gstWorksheet" style="margin-bottom:28px;"></div>
+    <h3 style="font-size:.9rem;margin-bottom:10px;">Income tax year summary</h3>
     <div class="field" style="max-width:160px;margin-bottom:16px;"><label>Tax year</label><input id="tax_year" type="number" value="${year}"></div>
     <div class="grid cols-3" style="margin-bottom:20px;">
       <div class="card"><div class="k">Income (${year})</div><div class="v pos">${money(income)}</div></div>
@@ -2480,6 +3282,7 @@ function renderTaxPrep(panel){
     </div>
     <div id="taxChecklistWrap"></div>
   `;
+  renderGstWorksheet(document.getElementById("gstWorksheet"));
   const checklistWrap = document.getElementById("taxChecklistWrap");
   state.taxChecklist.forEach(item=>{
     const row = document.createElement("label");
@@ -2634,7 +3437,7 @@ function renderDocuments(panel){
     if(!f){ docFileHint.textContent = ""; return; }
     if(f.size > MAX_INLINE_FILE_BYTES){
       docFileHint.textContent = `${f.name} is ${(f.size/1024).toFixed(0)}KB — over the ${(MAX_INLINE_FILE_BYTES/1024).toFixed(0)}KB limit for storing inside Foreman. The document will be added with its name noted; keep the file itself where it is (e.g. your Drive or computer).`;
-      docFileHint.style.color = "var(--amber)";
+      docFileHint.style.color = "var(--amber-ink)";
     } else {
       docFileHint.textContent = `${f.name} (${(f.size/1024).toFixed(0)}KB) ready to attach.`;
       docFileHint.style.color = "var(--text-dim);";
@@ -2871,7 +3674,7 @@ function renderAutomations(panel){
         <p>${a.desc}</p>
       </div>
       <label class="toggle">
-        <input type="checkbox" ${state.automations[a.id] ? "checked":""} data-toggle="${a.id}">
+        <input type="checkbox" ${state.automations[a.id] ? "checked":""} data-toggle="${a.id}" aria-label="${a.name}">
         <span class="track"></span>
       </label>
     `;
@@ -3876,13 +4679,15 @@ function renderBackendSync(panel){
 
   `;
   const eiStatus = document.getElementById("exportImportStatus");
-  document.getElementById("exportAllBtn").onclick = ()=>{
+  document.getElementById("exportAllBtn").onclick = async ()=>{
     const exportObj = {exportedAt: new Date().toISOString(), foremanExportVersion: 1, state};
+    const receipts = await receiptsForExport();
+    if(receipts.length) exportObj.receipts = receipts;
     const filename = "foreman-export-" + (state.business.name || "business").toLowerCase().replace(/[^a-z0-9]+/g,"-") + "-" + todayStr() + ".json";
     downloadText(filename, JSON.stringify(exportObj, null, 2), "application/json");
     logAudit("Data Export", "Exported full business data to JSON");
     saveState();
-    eiStatus.textContent = "Downloaded " + filename + ". Every module is in that file.";
+    eiStatus.textContent = "Downloaded " + filename + ". Every module is in that file" + (receipts.length ? `, with ${receipts.length} receipt${receipts.length===1?"":"s"}.` : ".");
     eiStatus.style.color = "var(--teal)";
   };
   document.getElementById("importAllFile").addEventListener("change", (e)=>{
@@ -3923,7 +4728,8 @@ function renderBackendSync(panel){
         }
         state = Object.assign(defaultState(), incoming);
         normalizeState();
-        logAudit("Data Import", "Imported full business data from " + file.name);
+        const restored = await restoreReceipts(parsed.receipts);
+        logAudit("Data Import", "Imported full business data from " + file.name + (restored ? ` with ${restored} receipt${restored===1?"":"s"}` : ""));
         const ok = await saveState();
         render();
         const st = document.getElementById("exportImportStatus");
@@ -4067,22 +4873,111 @@ function renderBackendSync(panel){
 }
 
 /* ========================= REPORTS ========================= */
+/* ===== Profit & loss by period, and money owed =====
+   Cash basis: income and expenses count on the day they were logged, net of
+   GST/HST. Each period is compared with the one just before it, same length.
+*/
+function reportPeriods(today){
+  today = today || startOfToday();
+  const y = today.getFullYear(), mo = today.getMonth(), q = Math.floor(mo/3);
+  const d = (yy,mm,dd)=>todayStr(new Date(yy,mm,dd));
+  return [
+    {id:"thism", label:"This month", start:d(y,mo,1), end:d(y,mo+1,0), prevStart:d(y,mo-1,1), prevEnd:d(y,mo,0)},
+    {id:"lastm", label:"Last month", start:d(y,mo-1,1), end:d(y,mo,0), prevStart:d(y,mo-2,1), prevEnd:d(y,mo-1,0)},
+    {id:"thisq", label:"This quarter", start:d(y,q*3,1), end:d(y,q*3+3,0), prevStart:d(y,q*3-3,1), prevEnd:d(y,q*3,0)},
+    {id:"lastq", label:"Last quarter", start:d(y,q*3-3,1), end:d(y,q*3,0), prevStart:d(y,q*3-6,1), prevEnd:d(y,q*3-3,0)},
+    {id:"thisy", label:"This year", start:`${y}-01-01`, end:`${y}-12-31`, prevStart:`${y-1}-01-01`, prevEnd:`${y-1}-12-31`},
+    {id:"lasty", label:"Last year", start:`${y-1}-01-01`, end:`${y-1}-12-31`, prevStart:`${y-2}-01-01`, prevEnd:`${y-2}-12-31`}
+  ];
+}
+function computePnL(start, end){
+  const tx = state.finance.transactions.filter(t=>t.date && t.date>=start && t.date<=end);
+  const group = (type)=>{
+    const by = {};
+    tx.filter(t=>t.type===type).forEach(t=>{ const c = t.category||"Uncategorized"; by[c] = round2((by[c]||0) + txNet(t)); });
+    return Object.keys(by).sort((a,b)=>by[b]-by[a]).map(c=>({category:c, amount:by[c]}));
+  };
+  const income = group("income"), expenses = group("expense");
+  const totalIncome = round2(income.reduce((s,r)=>s+r.amount,0)), totalExpense = round2(expenses.reduce((s,r)=>s+r.amount,0));
+  return {start, end, income, expenses, totalIncome, totalExpense, net: round2(totalIncome-totalExpense)};
+}
+const AGING_BUCKETS = ["Not due yet","1–30 days late","31–60 days late","61–90 days late","Over 90 days late"];
+function computeMoneyOwed(today){
+  today = today || startOfToday();
+  const open = state.invoices.filter(i=>i.status==="Sent" && invoiceTotal(i)>0);
+  const rows = open.map(i=>{
+    const late = i.dueDate ? Math.round((today - parseDay(i.dueDate))/86400000) : 0;
+    const bucket = late<=0 ? 0 : late<=30 ? 1 : late<=60 ? 2 : late<=90 ? 3 : 4;
+    return {inv:i, customer:i.customer||"(no customer)", total:invoiceTotal(i), late:Math.max(0,late), bucket};
+  }).sort((a,b)=>b.late-a.late || b.total-a.total);
+  const buckets = AGING_BUCKETS.map((label,ix)=>({label, total: round2(rows.filter(r=>r.bucket===ix).reduce((s,r)=>s+r.total,0)), count: rows.filter(r=>r.bucket===ix).length}));
+  return {rows, buckets, total: round2(rows.reduce((s,r)=>s+r.total,0))};
+}
+function pctChange(now, before){
+  if(!before) return "";
+  const p = Math.round((now-before)/Math.abs(before)*100);
+  return `${p>=0?"+":""}${p}% vs. previous period`;
+}
 function renderReports(panel){
   const f = computeFinance();
   const now = new Date();
   const weekAgo = new Date(now.getTime()-7*86400000);
   const tx7 = state.finance.transactions.filter(t=>parseDay(t.date) >= weekAgo);
-  const inc7 = tx7.filter(t=>t.type==="income").reduce((s,t)=>s+Number(t.amount||0),0);
-  const exp7 = tx7.filter(t=>t.type==="expense").reduce((s,t)=>s+Number(t.amount||0),0);
+  const inc7 = tx7.filter(t=>t.type==="income").reduce((s,t)=>s+txNet(t),0);
+  const exp7 = tx7.filter(t=>t.type==="expense").reduce((s,t)=>s+txNet(t),0);
   const newCustomers7 = state.customers.filter(c=>c._added && parseDay(c._added) >= weekAgo).length;
   const wonDeals = state.pipeline.filter(d=>d.stage==="Won");
   const openTasks = state.tasks.filter(t=>t.status!=="Done").length;
+  const periods = reportPeriods();
+  const per = periods.find(p=>p.id===window._reportPeriod) || periods[0];
+  const pnl = computePnL(per.start, per.end), prev = computePnL(per.prevStart, per.prevEnd);
+  const owed = computeMoneyOwed();
 
   panel.innerHTML = `
     <div class="toprow">
       <div><h2 class="title" style="margin-bottom:2px;">Reports</h2><p class="sub" style="margin:0;">Generated from your stored data — figures only reflect what's been logged in Finance, Customers, Pipeline, and Tasks.</p></div>
       <button class="btn ghost small no-print" id="printReport">Print / Save as PDF</button>
     </div>
+
+    <h3 style="font-size:.9rem;">Profit and loss</h3>
+    <div class="no-print" role="group" aria-label="Report period" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+      ${periods.map(p=>`<button type="button" class="btn ${p.id===per.id?"primary":"ghost"} small" data-period="${p.id}">${p.label}</button>`).join("")}
+    </div>
+    <p class="sub" style="margin:0 0 10px;">${per.label}: ${per.start} to ${per.end}. Amounts are before GST/HST.</p>
+    <div class="grid cols-3" style="margin-bottom:14px;">
+      <div class="card"><div class="k">Income</div><div class="v pos">${money(pnl.totalIncome)}</div><div class="sub" style="font-size:.72rem;margin:4px 0 0;">${pctChange(pnl.totalIncome, prev.totalIncome)}</div></div>
+      <div class="card"><div class="k">Expenses</div><div class="v neg">${money(pnl.totalExpense)}</div><div class="sub" style="font-size:.72rem;margin:4px 0 0;">${pctChange(pnl.totalExpense, prev.totalExpense)}</div></div>
+      <div class="card"><div class="k">Net profit</div><div class="v ${pnl.net>=0?"pos":"neg"}" id="pnlNet">${money(pnl.net)}</div><div class="sub" style="font-size:.72rem;margin:4px 0 0;">Previous period ${money(prev.net)}</div></div>
+    </div>
+    <table style="margin-bottom:8px;" id="pnlTable">
+      <thead><tr><th>Category</th><th style="text-align:right;">${per.label}</th><th style="text-align:right;">Previous</th></tr></thead>
+      <tbody>
+        <tr><td colspan="3" style="font-weight:700;">Income</td></tr>
+        ${pnl.income.length ? pnl.income.map(r=>`<tr><td>${escapeHtml(r.category)}</td><td style="text-align:right;">${money(r.amount)}</td><td style="text-align:right;color:var(--text-dim);">${money((prev.income.find(x=>x.category===r.category)||{}).amount||0)}</td></tr>`).join("") : `<tr><td colspan="3" style="color:var(--text-dim);">No income in this period.</td></tr>`}
+        <tr><td style="font-weight:600;">Total income</td><td style="text-align:right;font-weight:600;">${money(pnl.totalIncome)}</td><td style="text-align:right;color:var(--text-dim);">${money(prev.totalIncome)}</td></tr>
+        <tr><td colspan="3" style="font-weight:700;padding-top:14px;">Expenses</td></tr>
+        ${pnl.expenses.length ? pnl.expenses.map(r=>`<tr><td>${escapeHtml(r.category)}</td><td style="text-align:right;">${money(r.amount)}</td><td style="text-align:right;color:var(--text-dim);">${money((prev.expenses.find(x=>x.category===r.category)||{}).amount||0)}</td></tr>`).join("") : `<tr><td colspan="3" style="color:var(--text-dim);">No expenses in this period.</td></tr>`}
+        <tr><td style="font-weight:600;">Total expenses</td><td style="text-align:right;font-weight:600;">${money(pnl.totalExpense)}</td><td style="text-align:right;color:var(--text-dim);">${money(prev.totalExpense)}</td></tr>
+        <tr><td style="font-weight:700;">Net profit</td><td style="text-align:right;font-weight:700;">${money(pnl.net)}</td><td style="text-align:right;color:var(--text-dim);">${money(prev.net)}</td></tr>
+      </tbody>
+    </table>
+    <div class="no-print" style="margin-bottom:26px;"><button class="btn ghost small" id="pnlCsv">Export profit and loss CSV</button></div>
+
+    <h3 style="font-size:.9rem;">Money owed to you</h3>
+    <p class="sub" style="margin:0 0 10px;">Invoices marked Sent and not yet paid, sorted by how late they are.</p>
+    <div class="grid cols-3" style="margin-bottom:12px;">
+      <div class="card"><div class="k">Total owed</div><div class="v" id="owedTotal">${money(owed.total)}</div></div>
+      <div class="card"><div class="k">Late</div><div class="v ${owed.buckets.slice(1).some(b=>b.total)?"neg":""}">${money(owed.buckets.slice(1).reduce((s,b)=>s+b.total,0))}</div></div>
+      <div class="card"><div class="k">Over 60 days late</div><div class="v ${owed.buckets[3].total+owed.buckets[4].total?"neg":""}">${money(owed.buckets[3].total+owed.buckets[4].total)}</div></div>
+    </div>
+    <table style="margin-bottom:8px;">
+      <thead><tr><th>How late</th><th style="text-align:right;">Invoices</th><th style="text-align:right;">Amount</th></tr></thead>
+      <tbody>${owed.buckets.map(b=>`<tr><td>${b.label}</td><td style="text-align:right;">${b.count}</td><td style="text-align:right;">${money(b.total)}</td></tr>`).join("")}</tbody>
+    </table>
+    ${owed.rows.length ? `<table style="margin-bottom:26px;" id="owedRows">
+      <thead><tr><th>Invoice</th><th>Customer</th><th>Due</th><th style="text-align:right;">Days late</th><th style="text-align:right;">Amount</th></tr></thead>
+      <tbody>${owed.rows.map(r=>`<tr><td>${invoiceNo(r.inv)}</td><td>${escapeHtml(r.customer)}</td><td>${r.inv.dueDate||"—"}</td><td style="text-align:right;">${r.late||""}</td><td style="text-align:right;">${money(r.total)}</td></tr>`).join("")}</tbody>
+    </table>` : `<div class="empty" style="margin-bottom:26px;">Nobody owes you money right now.</div>`}
 
     <h3 style="font-size:.9rem;">Last 7 days</h3>
     <div class="grid cols-3" style="margin-bottom:24px;">
@@ -4104,6 +4999,17 @@ function renderReports(panel){
       </tbody>
     </table>
   `;
+  panel.querySelectorAll("[data-period]").forEach(b=>{ b.onclick = ()=>{ window._reportPeriod = b.dataset.period; renderReports(panel); }; });
+  document.getElementById("pnlCsv").onclick = ()=>{
+    const rows = [["Income","",""]];
+    pnl.income.forEach(r=>rows.push([r.category, r.amount.toFixed(2), ((prev.income.find(x=>x.category===r.category)||{}).amount||0).toFixed(2)]));
+    rows.push(["Total income", pnl.totalIncome.toFixed(2), prev.totalIncome.toFixed(2)], ["Expenses","",""]);
+    pnl.expenses.forEach(r=>rows.push([r.category, r.amount.toFixed(2), ((prev.expenses.find(x=>x.category===r.category)||{}).amount||0).toFixed(2)]));
+    rows.push(["Total expenses", pnl.totalExpense.toFixed(2), prev.totalExpense.toFixed(2)], ["Net profit", pnl.net.toFixed(2), prev.net.toFixed(2)]);
+    downloadText(`profit-and-loss-${per.start}-to-${per.end}.csv`, toCSV(["Category", `${per.start} to ${per.end}`, `${per.prevStart} to ${per.prevEnd}`], rows));
+    logAudit("Reports", `Exported profit and loss ${per.start} to ${per.end}`);
+    saveState();
+  };
   document.getElementById("printReport").onclick = ()=>{
     logAudit("Reports", "Printed / exported report to PDF");
     saveState();
@@ -4112,8 +5018,50 @@ function renderReports(panel){
 }
 
 /* ========================= ROUTER ========================= */
+/* ===== Accessible names =====
+   Many forms put a <label> beside its field without saying which field it's
+   for, and table rows have selects with no label at all. Screen readers then
+   announce "edit text" with no name. This ties each label to its field, and
+   names an unlabelled table control from its column header, whenever any
+   section draws or redraws itself. */
+let a11yIdN = 0;
+function nameControls(root){
+  root.querySelectorAll(".field").forEach(f=>{
+    const label = f.querySelector(":scope > label");
+    const ctl = f.querySelectorAll(":scope > input, :scope > select, :scope > textarea");
+    if(!label || label.htmlFor || label.querySelector("input,select,textarea") || ctl.length!==1) return;
+    if(!ctl[0].id) ctl[0].id = "fld-" + (++a11yIdN);
+    label.htmlFor = ctl[0].id;
+  });
+  root.querySelectorAll("input:not([type=hidden]), select, textarea").forEach(c=>{
+    if(c.getAttribute("aria-label") || c.getAttribute("aria-labelledby") || c.closest("label")) return;
+    if(c.id && [...(c.labels||[])].length) return;
+    const td = c.closest("td, th");
+    let name = "";
+    if(td){
+      const table = td.closest("table"), th = table && table.querySelectorAll("thead th")[td.cellIndex];
+      const row = td.parentElement && td.parentElement.cells[0];
+      name = [(th && th.textContent.trim()) || "", row && row!==td ? row.textContent.trim().slice(0,60) : ""].filter(Boolean).join(" for ");
+    }
+    if(!name) name = c.getAttribute("placeholder") || c.getAttribute("title") || "";
+    if(name) c.setAttribute("aria-label", name);
+  });
+}
+let nameQueued = false;
+function watchControlNames(){
+  const panel = document.getElementById("panel");
+  if(!panel || typeof MutationObserver==="undefined") return;
+  new MutationObserver(()=>{
+    if(nameQueued) return;
+    nameQueued = true;
+    Promise.resolve().then(()=>{ nameQueued = false; if(document && document.body) nameControls(document.body); });
+  }).observe(document.body, {childList:true, subtree:true});
+  nameControls(document.body);
+}
+
 function render(){
   renderTabs();
+  renderMobileNav();
   updateHeader();
   const panel = document.getElementById("panel");
   if(activeTab==="dashboard") renderDashboard(panel);
@@ -4130,6 +5078,7 @@ function render(){
   else if(activeTab==="vendors") renderVendors(panel);
   else if(activeTab==="inventory") renderInventory(panel);
   else if(activeTab==="locations") renderLocations(panel);
+  else if(activeTab==="vehicle") renderVehicle(panel);
   else if(activeTab==="documents") renderDocuments(panel);
   else if(activeTab==="automations") renderAutomations(panel);
   else if(activeTab==="bots") renderBots(panel);
@@ -4142,6 +5091,8 @@ function render(){
 }
 
 (async function init(){
+  wireMobileChrome();
+  watchControlNames();
   await loadAll();
   ensureAutomationDefaults();
   ensureAutomation();
