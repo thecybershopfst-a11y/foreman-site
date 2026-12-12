@@ -134,6 +134,7 @@
   form.inline-form .row{display:grid;gap:10px;}
   .field label{display:block;font-size:.76rem;font-weight:600;margin-bottom:4px;}
   input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;font-size:.85rem;font-family:var(--sans);background:var(--field-bg);color:var(--ink);}
+  input[type=checkbox],input[type=radio]{width:auto;flex:none;padding:0;} /* tick boxes keep their own size in flex rows */
   /* Status/stage selects inside narrow table cells or cards can otherwise
      collapse to a sliver (width:100% of an unconstrained auto-layout column
      resolves tiny) and clip their own selected text, e.g. "active" -> "ac". */
@@ -184,6 +185,19 @@
   .log-row:last-child{border-bottom:none;}
   .log-row .ts{color:var(--text-dim);white-space:nowrap;font-size:.72rem;min-width:118px;}
   .log-row .area{font-weight:700;min-width:80px;}
+  .cra-topic{border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:8px;background:var(--panel);}
+  .cra-topic summary{cursor:pointer;font-weight:600;font-size:.86rem;}
+  .cra-topic ul{margin:8px 0 6px 18px;padding:0;font-size:.84rem;line-height:1.5;}
+  .cra-topic li{margin-bottom:4px;}
+  .cra-area{display:inline-block;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--text-dim);margin-right:6px;}
+  .cra-src{font-size:.74rem;color:var(--text-dim);margin:4px 0 0;}
+  .cra-check{display:flex;gap:8px;align-items:flex-start;font-size:.82rem;margin:8px 0;}
+  .cra-check input{margin-top:3px;}
+  ul.cra-dates{list-style:none;margin:0 0 8px;padding:0;border-top:1px solid var(--line);}
+  ul.cra-dates li{display:grid;grid-template-columns:170px minmax(0,1fr) auto;gap:4px 14px;align-items:start;padding:10px 4px;border-bottom:1px solid var(--line);font-size:.85rem;}
+  ul.cra-dates span{display:block;font-size:.74rem;color:var(--text-dim);margin-top:2px;}
+  ul.cra-dates .cd-act{text-align:right;}
+  @media (max-width:820px){ ul.cra-dates li{grid-template-columns:minmax(0,1fr) auto;} ul.cra-dates .cd-date{font-weight:700;} ul.cra-dates .cd-what{grid-column:1 / -1;grid-row:2;} ul.cra-dates .cd-act{grid-column:2;grid-row:1;} }
   .warn-box{background:var(--amber-dim);border:1px solid var(--amber);border-radius:6px;padding:12px 14px;font-size:.82rem;line-height:1.5;color:var(--warn-ink);margin-bottom:18px;}
   .chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px;}
   .chart-grid > *{min-width:0 !important;max-width:100%;}
@@ -439,7 +453,7 @@ const CORE_KEY = "business-os-core-v1";
 
 function defaultState(){
   return {
-    business:{name:"",industry:"",location:"",phone:"",email:"",website:"",hours:"",employees:"",established:"",goalRevenue:"",goalProfit:"",goalCustomers:"",taxNumber:"",defaultTax:"",invoiceTerms:""},
+    business:{name:"",industry:"",location:"",phone:"",email:"",website:"",hours:"",employees:"",established:"",goalRevenue:"",goalProfit:"",goalCustomers:"",taxNumber:"",defaultTax:"",invoiceTerms:"",lateRate:""},
     brand:{tagline:"",mission:"",values:"",voice:"",audience:"",logo:"",color:""},
     appearance:{theme:"light",accent:"foreman"},
     finance:{transactions:[]},
@@ -513,6 +527,7 @@ function normalizeState(){
   state.estimates.forEach(e=>{ if(!Array.isArray(e.items)) e.items = []; if(!Array.isArray(e.taxes)) e.taxes = []; });
   ensureInvoiceNumbers();
   linkLegacyInvoicePayments();
+  ensureTaxProfile();
 }
 // Invoice payments logged before GST/HST tracking counted the whole total,
 // tax included, as revenue. Link each one back to its invoice and record the
@@ -741,6 +756,7 @@ const TABS = [
   {id:"connectors", label:"Connect Live Services"},
   {id:"reports", label:"Reports"},
   {id:"taxprep", label:"Tax Prep"},
+  {id:"craguide", label:"CRA Tax Guide"},
   {id:"audit", label:"Audit Log"},
   {id:"backend", label:"Data & Backup"}
 ];
@@ -749,7 +765,7 @@ const NAV_GROUPS = [
   {label:"Run the business", tabs:["finance","invoices","estimates","recurring","payroll","crm","pipeline","catalog","tasks","marketing","vendors","inventory","locations","vehicle","documents"]},
   {label:"Intelligence", tabs:["bots","supervisor","automations"]},
   {label:"Connect", tabs:["connectors"]},
-  {label:"Records", tabs:["reports","taxprep","audit","backend"]}
+  {label:"Records", tabs:["reports","taxprep","craguide","audit","backend"]}
 ];
 let activeTab = "dashboard";
 
@@ -1409,7 +1425,8 @@ function buildDemoData(){
     automations:{},
     auditLog:[],
     supervisorLog:[],
-    taxChecklist:[]
+    taxChecklist:[],
+    taxProfile:{set:true, structure:"sole", yearEndMonth:12, gst:"quarterly", gstInstalments:false, incomeInstalments:true, corpInstalments:"none", smallCcpc:false, payroll:"regular", contractors:false, leadDays:14}
   };
 }
 function loadDemoData(){
@@ -1539,6 +1556,8 @@ function renderSetup(panel){
         <option value="" ${!b.defaultTax?"selected":""}>None (add per invoice)</option>
         ${TAX_PRESETS.map(t=>`<option value="${t.id}" ${b.defaultTax===t.id?"selected":""}>${t.name}</option>`).join("")}
       </select></div>
+      <div class="field"><label for="s_lateRate">Late payment interest, % per month (leave blank for none)</label><input id="s_lateRate" type="number" step="0.01" min="0" max="5" value="${escapeHtml(b.lateRate||"")}" placeholder="e.g. 2" aria-describedby="s_lateRateHelp">
+        <p class="sub" id="s_lateRateHelp" style="margin:4px 0 0;">Lets you add a late charge to an overdue invoice. Canada's Interest Act needs the yearly rate shown, so Foreman prints it on the line for you. Put this rate in your payment terms too, so customers know before they're late.</p></div>
       <div class="field" style="grid-column:1/-1;"><label>Payment terms / note printed on invoices</label><textarea id="s_invoiceTerms" placeholder="e.g. Payment due within 30 days. E-transfer to payments@yourbusiness.ca">${escapeHtml(b.invoiceTerms)}</textarea></div>
     </div>
 
@@ -1606,7 +1625,7 @@ function renderSetup(panel){
     b.name=val("s_name"); b.industry=val("s_industry"); b.location=val("s_location");
     b.website=val("s_website"); b.phone=val("s_phone"); b.email=val("s_email");
     b.hours=val("s_hours"); b.employees=val("s_employees");
-    b.taxNumber=val("s_taxNumber"); b.defaultTax=document.getElementById("s_defaultTax").value; b.invoiceTerms=val("s_invoiceTerms");
+    b.taxNumber=val("s_taxNumber"); b.defaultTax=document.getElementById("s_defaultTax").value; b.invoiceTerms=val("s_invoiceTerms"); b.lateRate=lateRateFromInput(val("s_lateRate"));
     b.goalRevenue=val("s_goalRevenue"); b.goalProfit=val("s_goalProfit"); b.goalCustomers=val("s_goalCustomers");
     br.tagline=val("br_tagline"); br.voice=val("br_voice"); br.mission=val("br_mission"); br.audience=val("br_audience");
     logAudit("Setup", "Updated business profile / brand");
@@ -2112,8 +2131,13 @@ function round2(n){ return Math.round((Number(n)||0)*100)/100; }
 function invoiceSubtotal(inv){
   return round2((inv.items||[]).reduce((s,i)=>s+Number(i.amount||0),0));
 }
+// Lines marked noTax (late payment interest) are left out of the sales tax:
+// interest charged on an overdue account isn't a taxable supply for GST/HST.
+function invoiceTaxableSubtotal(inv){
+  return round2((inv.items||[]).filter(i=>!i.noTax).reduce((s,i)=>s+Number(i.amount||0),0));
+}
 function invoiceTaxLines(inv){
-  const sub = invoiceSubtotal(inv);
+  const sub = invoiceTaxableSubtotal(inv);
   return (inv.taxes||[]).map(t=>({id:t.id, label:t.label, rate:Number(t.rate)||0, amount: round2(sub*(Number(t.rate)||0)/100)}));
 }
 function invoiceTaxTotal(inv){ return round2(invoiceTaxLines(inv).reduce((s,t)=>s+t.amount,0)); }
@@ -2173,6 +2197,39 @@ function invoicePaidAmount(inv){
   return round2(p.reduce((s,x)=>s+(Number(x.amount)||0),0));
 }
 function invoiceBalance(inv){ return round2(Math.max(0, invoiceTotal(inv) - invoicePaidAmount(inv))); }
+/* ---- Late payment charges ----
+   One month's interest at the owner's rate on what is still owed, added as an
+   untaxed line. At most one charge every 30 days per invoice, so a second click
+   can't double-charge. The line states the yearly rate (Interest Act, s. 4). */
+function lateRateFromInput(v){
+  const n = parseFloat(v);
+  return (isNaN(n) || n<=0) ? "" : String(Math.min(5, round2(n)));
+}
+function lateChargeInfo(inv, today){
+  const rate = parseFloat(state.business.lateRate);
+  const balance = invoiceBalance(inv);
+  const t = today || todayStr();
+  if(invoiceStatusDisplay(inv)!=="Overdue" || balance<=0.005) return null;
+  if(inv.financeLogged && !invoicePayments(inv).length) return null;
+  const info = {rate: isNaN(rate) ? 0 : rate, yearly: isNaN(rate) ? 0 : round2(rate*12), balance, fee: isNaN(rate) ? 0 : round2(balance*rate/100)};
+  const last = (inv.items||[]).filter(i=>i.lateCharge && i.lateCharge.date).map(i=>i.lateCharge.date).sort().pop();
+  if(last){
+    const next = new Date(parseDay(last)); next.setDate(next.getDate()+30);
+    info.lastDate = last; info.nextDate = todayStr(next);
+    if(t < info.nextDate) info.wait = true;
+  }
+  return info;
+}
+function addLateCharge(inv){
+  const info = lateChargeInfo(inv);
+  if(!info || !info.rate || info.wait || info.fee<0.01) return null;
+  const today = todayStr();
+  const item = {id:uid(), desc:`Late payment interest: ${info.rate}% per month (${info.yearly}% per year) on ${money(info.balance)} overdue since ${inv.dueDate}, charged ${today}`,
+    qty:1, unit:info.fee, amount:info.fee, noTax:true, lateCharge:{date:today, rate:info.rate, base:info.balance}};
+  inv.items.push(item);
+  logAudit("Invoices", `Added late payment interest to ${invoiceNo(inv)} (${inv.customer}): ${money(info.fee)} at ${info.rate}% per month on ${money(info.balance)}`);
+  return item;
+}
 // Returns the payment, or a plain-words reason it couldn't be recorded.
 function recordInvoicePayment(inv, {amount, date, method, note}){
   amount = round2(amount);
@@ -2440,6 +2497,14 @@ function renderInvoiceDetail(panel, inv){
           <option ${inv.status==='Paid'?'selected':''}>Paid</option>
         </select>
       </div>
+      ${(()=>{ const lc = lateChargeInfo(inv); if(!lc) return "";
+        if(!lc.rate) return `<p class="sub no-print" id="lateChargeBox" style="margin:14px 0 0;">This invoice is overdue. To charge interest on late payments, set a late payment rate in <button type="button" class="link-btn" id="lateRateLink">Business Setup</button>.</p>`;
+        return `<div class="no-print" id="lateChargeBox" style="margin-top:14px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;">
+          <div style="font-weight:600;font-size:.88rem;">Late payment charge</div>
+          ${lc.wait ? `<p class="sub" style="margin:4px 0 0;">A late charge was added on ${escapeHtml(lc.lastDate)}. The next one can be added on ${escapeHtml(lc.nextDate)}.</p>`
+          : `<p class="sub" style="margin:4px 0 8px;">${lc.rate}% per month (${lc.yearly}% per year) on the ${money(lc.balance)} still owed is <strong>${money(lc.fee)}</strong>. It's added as its own line with no sales tax.</p>
+          <button type="button" class="btn ghost small" id="addLateCharge">Add ${money(lc.fee)} late charge</button>`}
+        </div>`; })()}
       <div id="invPayments" style="margin-top:16px;">
         ${pays.length ? `<div style="font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-dim);margin-bottom:4px;">Payments received</div>
         <table style="margin:0 0 10px;"><tbody>${pays.map(p=>`<tr>
@@ -2479,6 +2544,10 @@ function renderInvoiceDetail(panel, inv){
     editingItemId = null;
     saveState(); renderInvoices(panel);
   };
+  const lateBtn = document.getElementById("addLateCharge");
+  if(lateBtn) lateBtn.onclick = ()=>{ if(addLateCharge(inv)){ saveState(); renderInvoices(panel); } };
+  const lateLink = document.getElementById("lateRateLink");
+  if(lateLink) lateLink.onclick = ()=>focusField("setup", "s_lateRate");
   const cancelBtn = document.getElementById("itemCancel");
   if(cancelBtn) cancelBtn.onclick = ()=>{ editingItemId = null; renderInvoices(panel); };
   const itemDescInput = document.getElementById("item_desc");
@@ -4506,7 +4575,7 @@ function computeGstReturn(start, end){
   const invoices = state.invoices.filter(i=>i.status!=="Draft" && inRange(invoiceIssued(i)));
   const otherIncome = state.finance.transactions.filter(t=>t.type==="income" && !t.invoiceId && inRange(t.date));
   const expenses = state.finance.transactions.filter(t=>t.type==="expense" && inRange(t.date));
-  const sales = round2(invoices.reduce((s,i)=>s+invoiceSubtotal(i),0) + otherIncome.reduce((s,t)=>s+txNet(t),0));
+  const sales = round2(invoices.reduce((s,i)=>s+invoiceTaxableSubtotal(i),0) + otherIncome.reduce((s,t)=>s+txNet(t),0));
   const collected = round2(invoices.reduce((s,i)=>s+invoiceTaxTotal(i),0) + otherIncome.reduce((s,t)=>s+txTax(t),0));
   const itcs = round2(expenses.reduce((s,t)=>s+txTax(t),0));
   const net = round2(collected - itcs);
@@ -4596,6 +4665,7 @@ function renderTaxPrep(panel){
   panel.innerHTML = `
     <h2 class="title">Tax Prep${botTag("finance")}</h2>
     <div class="warn-box"><strong>What this is:</strong> a real summary of your logged numbers, organized for a professional. It does not calculate tax owed, determine what's deductible, or file anything — tax rules vary by jurisdiction and change often. Have a qualified accountant or tax preparer review this.</div>
+    <p class="sub" style="margin:-6px 0 16px;">Questions about due dates, rates, payroll or what you can claim? The <button type="button" class="btn ghost small" id="toCraGuide">CRA Tax Guide</button> has the CRA's own answers and turns your due dates into tasks.</p>
     <div id="gstWorksheet" style="margin-bottom:28px;"></div>
     <h3 style="font-size:.9rem;margin-bottom:10px;">Income tax year summary</h3>
     <div class="field" style="max-width:160px;margin-bottom:16px;"><label>Tax year</label><input id="tax_year" type="number" value="${year}"></div>
@@ -4618,11 +4688,12 @@ function renderTaxPrep(panel){
     <div id="taxChecklistWrap"></div>
   `;
   renderGstWorksheet(document.getElementById("gstWorksheet"));
+  document.getElementById("toCraGuide").onclick = ()=>goTab("craguide");
   const checklistWrap = document.getElementById("taxChecklistWrap");
   state.taxChecklist.forEach(item=>{
     const row = document.createElement("label");
     row.style.cssText = "display:flex;align-items:center;gap:10px;padding:8px 0;font-size:.86rem;border-bottom:1px solid var(--line);";
-    row.innerHTML = `<input type="checkbox" data-check="${item.id}" ${item.done?"checked":""}> <span style="${item.done?'text-decoration:line-through;color:var(--text-dim);':''}">${escapeHtml(item.label)}</span>`;
+    row.innerHTML = `<input type="checkbox" data-check="${item.id}" style="width:auto;flex:none;margin:0;" ${item.done?"checked":""}> <span style="${item.done?'text-decoration:line-through;color:var(--text-dim);':''}">${escapeHtml(item.label)}</span>`;
     checklistWrap.appendChild(row);
   });
   checklistWrap.querySelectorAll("[data-check]").forEach(cb=>{
@@ -4640,6 +4711,423 @@ function renderTaxPrep(panel){
     downloadText(`tax-summary-${year}.csv`, csv);
     logAudit("Tax Prep", `Exported ${year} category summary CSV`);
     saveState();
+  };
+}
+
+/* ========================= CRA TAX GUIDE =========================
+   General CRA information for small businesses, each point checked against
+   the canada.ca page it links to on CRA_CHECKED. The due dates are worked out
+   from the owner's own tax profile and can become tasks. Nothing here files,
+   pays or contacts the CRA, and none of it replaces an accountant.
+*/
+const CRA_CHECKED = "2026-12-12";
+const CRA_SRC = {
+  deadlines:{t:"Tax deadlines for Canadian businesses and self-employed individuals", u:"https://www.canada.ca/en/services/taxes/resources-for-small-and-medium-businesses/2026-tax-deadlines-canadian-businesses-self-employed-individuals.html"},
+  gstDeadlines:{t:"GST/HST reporting requirements and deadlines", u:"https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/file-gst-hst-return/reporting-requirements-deadlines.html"},
+  gstRegister:{t:"When to register for and start charging the GST/HST", u:"https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/when-register-charge.html"},
+  gstAccount:{t:"Register for a GST/HST account", u:"https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/gst-hst-account/register-account.html"},
+  gstRates:{t:"GST/HST calculator (and rates)", u:"https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/charge-collect-which-rate/calculator.html"},
+  placeSupply:{t:"GST/HST and place-of-supply rules", u:"https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/charge-collect-place-supply.html"},
+  rc4022:{t:"General Information for GST/HST Registrants (RC4022)", u:"https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4022/general-information-gst-hst-registrants.html"},
+  gstInstal:{t:"Find out if you need to pay GST/HST by instalments", u:"https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/pay-instalment/need-to-pay-by-instalments.html"},
+  gstPenalty:{t:"GST/HST filing penalties", u:"https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/file-gst-hst-return/reporting-requirements-deadlines/gst-hst-filing-penalties.html"},
+  quick:{t:"Quick Method of Accounting for GST/HST (RC4058)", u:"https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4058/quick-method-accounting-gst-hst.html"},
+  indInstal:{t:"Required tax instalments for individuals", u:"https://www.canada.ca/en/revenue-agency/services/payments/payments-cra/individual-payments/income-tax-instalments.html"},
+  latePenalty:{t:"Interest and penalties on late taxes", u:"https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/interest-penalties/late-filing-penalty.html"},
+  corpInstal:{t:"Due dates for corporate income tax payments", u:"https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/corporation-payments/paying-instalments/instalment-dates.html"},
+  corpGuide:{t:"Corporation Instalment Guide", u:"https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t7b-corp/corporation-instalment-guide.html"},
+  corpRates:{t:"Corporation tax rates", u:"https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/corporation-tax-rates.html"},
+  remitters:{t:"Types of remitters", u:"https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/remitting-source-deductions/how-when-remit-more-information.html"},
+  t4001:{t:"Employers' Guide: Payroll Deductions and Remittances (T4001)", u:"https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4001/employers-guide-payroll-deductions-remittances.html"},
+  pdoc:{t:"Payroll Deductions Online Calculator", u:"https://www.canada.ca/en/revenue-agency/services/e-services/digital-services-businesses/payroll-deductions-online-calculator.html"},
+  cpp:{t:"CPP contribution rates, maximums and exemptions", u:"https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp/cpp-contribution-rates-maximums-exemptions.html"},
+  cpp2:{t:"Second additional CPP (CPP2) rates and maximums", u:"https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/calculating-deductions/making-deductions/second-additional-cpp-contribution-rates-maximums.html"},
+  ei:{t:"EI premium rates and maximums", u:"https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/employment-insurance-ei/ei-premium-rates-maximums.html"},
+  t4a:{t:"T4A slip", u:"https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/completing-filing-information-returns/t4a-information-payers/t4a-slip.html"},
+  efile:{t:"File information returns electronically", u:"https://www.canada.ca/en/revenue-agency/services/e-services/filing-information-returns-electronically-t4-t5-other-types-returns-overview/filing-information-returns-electronically-t4-t5-other-types-returns-what-you-should-know-before.html"},
+  records:{t:"Where to keep your records and for how long", u:"https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/keeping-records/where-keep-your-records-long-request-permission-destroy-them-early.html"},
+  cca:{t:"Classes of depreciable property", u:"https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/sole-proprietorships-partnerships/report-business-income-expenses/claiming-capital-cost-allowance/classes-depreciable-property.html"},
+  auto:{t:"2026 automobile deduction limits and expense benefit rates (Finance Canada)", u:"https://www.canada.ca/en/department-finance/news/2026/01/government-announces-the-2026-automobile-deduction-limits-and-expense-benefit-rates-for-businesses.html"},
+  meals:{t:"Line 8523: Meals and entertainment", u:"https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/sole-proprietorships-partnerships/report-business-income-expenses/completing-form-t2125/line-8523-meals-entertainment-allowable-part-only.html"},
+  home:{t:"Business-use-of-home expenses", u:"https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/sole-proprietorships-partnerships/report-business-income-expenses/completing-form-t2125/business-use-home-expenses.html"}
+};
+const CRA_TOPICS = [
+  {id:"gst-register", area:"GST/HST", title:"Do I need to register for GST/HST?",
+   kw:["register","registration","registered","small","supplier","threshold","30000","30,000","voluntary","voluntarily","bn","business number","account","start charging","taxi","ride","rideshare","uber","need"],
+   points:[
+    "You're a small supplier, and don't have to register, while your taxable sales (before expenses, worldwide, counting any associated businesses) stay at $30,000 or less over four consecutive calendar quarters.",
+    "If you go over $30,000 in a single calendar quarter, you stop being a small supplier right then and must charge GST/HST on the sale that took you over.",
+    "If you go over across four quarters, you have to register, and your registration takes effect from your first sale after you stop being a small supplier.",
+    "Self-employed taxi and commercial ride-sharing drivers must register even if they're small suppliers.",
+    "A small supplier can choose to register voluntarily.",
+    "Business Registration Online is the CRA's fastest way to register. Have your effective date, fiscal year, estimated yearly revenue, each owner's name and SIN, and your addresses ready."
+   ], src:["gstRegister","gstAccount"]},
+  {id:"gst-rates", area:"GST/HST", title:"GST/HST rates by province",
+   kw:["rate","rates","percent","%","how much","charge","hst","gst","pst","qst","province","provincial","ontario","nova scotia","new brunswick","newfoundland","pei","prince edward","quebec","alberta","british columbia","bc","manitoba","saskatchewan","yukon","territories","nunavut","14","13","15","5"],
+   points:[
+    "5% GST: Alberta, British Columbia, Manitoba, Quebec, Saskatchewan, Yukon, Northwest Territories and Nunavut.",
+    "13% HST: Ontario. 14% HST: Nova Scotia (down from 15% on April 1, 2025). 15% HST: New Brunswick, Newfoundland and Labrador, and Prince Edward Island.",
+    "Some provinces add their own sales tax on top of the 5% GST: British Columbia 7%, Manitoba 7%, Saskatchewan 6% and Quebec 9.975%. Those are run by each province, not the CRA.",
+    "Which rate you charge depends on the CRA's place-of-supply rules, which look at where the sale is made, not only where your business is."
+   ], src:["gstRates","placeSupply"]},
+  {id:"gst-periods", area:"GST/HST", title:"How often do I file GST/HST?",
+   kw:["often","frequency","period","periods","reporting","annual","annually","quarterly","quarter","monthly","month","assigned","change","switch","1.5","6 million"],
+   points:[
+    "The CRA assigns your reporting period from your yearly taxable sales: $1.5 million or less is annual (you can choose monthly or quarterly instead), over $1.5 million up to $6 million is quarterly (you can choose monthly), and over $6 million is monthly.",
+    "You can switch to a more frequent period in your CRA account."
+   ], src:["rc4022","gstDeadlines"]},
+  {id:"gst-due", area:"GST/HST", title:"When are GST/HST returns and payments due?",
+   kw:["due","deadline","deadlines","when","file","filing","return","returns","pay","payment","remit","electronically","netfile","paper","weekend","holiday","late","penalty","june","april"],
+   points:[
+    "Monthly and quarterly filers file and pay one month after the period ends. A period ending July 31 is due August 31.",
+    "Annual filers file and pay three months after their fiscal year-end.",
+    "A sole proprietor with a December 31 year-end and business income for the year pays by April 30 and files by June 15.",
+    "All GST/HST registrants must file electronically (charities and some listed financial institutions aside) for periods ending in 2024 and later. A paper return brings a penalty of $100 the first time and $250 each time after.",
+    "Filing late costs 1% of the amount owing plus a quarter of that 1% for each full month late, up to 12 months, and interest on any balance.",
+    "When a due date falls on a weekend or a public holiday, a return or payment is on time if the CRA receives it, or it's postmarked, by the next business day."
+   ], src:["gstDeadlines","deadlines","gstPenalty"]},
+  {id:"gst-instal", area:"GST/HST", title:"GST/HST instalments",
+   kw:["instalment","instalments","installment","installments","prepay","3000","3,000","quarterly payment"],
+   points:[
+    "If you file annually and your net tax for the previous fiscal year was $3,000 or more, you may have to pay quarterly instalments during the current year.",
+    "Each instalment is due within one month after the end of each fiscal quarter."
+   ], src:["gstInstal","deadlines"]},
+  {id:"gst-itc", area:"GST/HST", title:"Input tax credits: getting back the GST/HST you paid",
+   kw:["itc","itcs","input","credit","credits","claim","back","refund","receipt","receipts","paid","expenses","purchases","four years"],
+   points:[
+    "Once registered, you can claim back the GST/HST you paid on business purchases as input tax credits (line 106). The purchase has to be reasonable in quality, nature and cost.",
+    "Keep receipts that show the right details: from $100 to $499.99 the receipt needs the supplier's GST/HST number, and at $500 or more it also needs your business name.",
+    "Most businesses have four years to claim an input tax credit: by the due date of the return for the last period ending within four years after the period you could first have claimed it.",
+    "Foreman's GST/HST worksheet in Tax Prep adds up the tax you paid on logged expenses for line 106."
+   ], src:["rc4022"]},
+  {id:"gst-quick", area:"GST/HST", title:"The Quick Method",
+   kw:["quick","method","simplified","remittance rate","400000","400,000"],
+   points:[
+    "You can use the Quick Method if your yearly worldwide taxable sales, including GST/HST and any associated businesses, are $400,000 or less, you've been in business for the past 365 days and you have a permanent establishment in Canada.",
+    "It isn't open to bookkeeping, financial or tax consulting and tax preparation services, lawyers, accountants and actuaries, and some other organizations.",
+    "You send a set percentage of your sales (tax included) instead of working out the tax you paid on day-to-day costs, and you get a 1% credit on the first $30,000 of eligible sales each year.",
+    "Rates for sales taxed at your home province's rate: Nova Scotia at 14%, 9.4% for services or 4.7% for reselling goods; Ontario at 13%, 8.8% or 4.4%; New Brunswick, Newfoundland and Labrador, and PEI at 15%, 10.0% or 5.0%; 5% GST provinces, 3.6% or 1.8%.",
+    "The goods-for-resale rate only applies if your cost of goods for resale was at least 40% of last year's taxable sales."
+   ], src:["quick"]},
+  {id:"sole-income", area:"Income tax", title:"Income tax for sole proprietors and the self-employed",
+   kw:["sole","proprietor","proprietorship","self-employed","self","employed","personal","t1","t2125","income tax","june 15","april 30","instalment","instalments","installments","late","penalty","interest","file","due"],
+   points:[
+    "For the 2026 tax year, self-employed people file by June 15, 2027 and pay any balance owing by April 30, 2027.",
+    "Business income goes on form T2125, part of your personal return.",
+    "You may have to pay instalments for next year if your net tax owing is more than $3,000 ($1,800 in Quebec) this year and in either of the two years before. They're due March 15, June 15, September 15 and December 15.",
+    "Filing late costs 5% of the balance owing plus 1% for each full month late, up to 12 months. Repeat late filers after a CRA demand pay 10% plus 2% a month, up to 20 months.",
+    "Interest compounds daily on any unpaid balance, starting the day after the due date."
+   ], src:["deadlines","indInstal","latePenalty"]},
+  {id:"corp", area:"Income tax", title:"Corporations (T2 return)",
+   kw:["corporation","corporate","incorporated","inc","ltd","t2","ccpc","small business deduction","sbd","balance due","instalment","instalments","rate","rates","business limit"],
+   points:[
+    "File the T2 return within six months of the end of the corporation's tax year.",
+    "The balance is generally due two months after year-end. A CCPC has three months if it claimed the small business deduction this year or last year and last year's taxable income was within its business limit.",
+    "Instalments are generally monthly. A CCPC can pay quarterly if it has a perfect compliance history and, with associated corporations, taxable income of $500,000 or less and taxable capital in Canada of $10 million or less.",
+    "No instalments are needed if the corporation's total taxes payable is $3,000 or less.",
+    "Federal rates: 9% on income eligible for the small business deduction, 15% on other income. Provinces add their own: Nova Scotia 1.5% (on up to $700,000) and 14%; Ontario 2.2% (from July 1, 2026) and 11.5%; New Brunswick 2.5% and 14%; PEI 1% and 15%; Newfoundland and Labrador 2.0% and 15%."
+   ], src:["deadlines","corpInstal","corpGuide","corpRates"]},
+  {id:"payroll-remit", area:"Payroll", title:"Payroll remittances (source deductions)",
+   kw:["payroll","employee","employees","staff","wages","salary","remit","remittance","remittances","source","deductions","withhold","withholding","remitter","amwa","accelerated","regular","quarterly","15th","pdoc","calculator"],
+   points:[
+    "You hold back CPP, EI and income tax from each employee's pay and send it to the CRA with your own share of CPP and EI.",
+    "Your remitter type comes from your average monthly withholding amount (AMWA) two calendar years ago.",
+    "Regular remitters (AMWA under $25,000) pay by the 15th of the month after the month you paid your employees.",
+    "Quarterly remitters pay by April 15, July 15, October 15 and January 15. That's for employers with an AMWA under $3,000 and a perfect 12-month compliance record on payroll and GST/HST, or new employers withholding under $1,000 a month.",
+    "Accelerated threshold 1 ($25,000 to $99,999.99): pay from the 1st to the 15th is due by the 25th, and pay from the 16th to month-end by the 10th of the next month. Threshold 2 ($100,000 or more): within three working days after the 7th, 14th, 21st and last day of the month.",
+    "The CRA's free Payroll Deductions Online Calculator works out each paycheque's deductions."
+   ], src:["remitters","t4001","pdoc"]},
+  {id:"payroll-rates", area:"Payroll", title:"2026 CPP and EI rates",
+   kw:["cpp","cpp2","pension","ei","employment insurance","premium","premiums","contribution","contributions","rate","rates","maximum","max","ympe","2026","deduct","how much"],
+   points:[
+    "CPP: 5.95% each from the employee and the employer on earnings between $3,500 and $74,600, up to $4,230.45 each. Self-employed people pay both halves, up to $8,460.90.",
+    "CPP2: 4% each on earnings between $74,600 and $85,000, up to $416 each, or $832 for the self-employed.",
+    "EI: employees pay 1.63% of insurable earnings up to $68,900 (at most $1,123.07), and the employer pays 1.4 times that (at most $1,572.30). In Quebec the employee rate is 1.30%."
+   ], src:["cpp","cpp2","ei"]},
+  {id:"slips", area:"Payroll", title:"T4 and T4A slips",
+   kw:["t4","t4a","slip","slips","summary","february","contractor","contractors","subcontractor","fees","services","box 048","048","500","information return","year-end"],
+   points:[
+    "T4 slips (employees), T4A slips and their summaries are due the last day of February after the calendar year.",
+    "Give a contractor a T4A when you deducted tax, or when what you paid them in the year is more than $500. Fees for services go in box 048, without GST/HST or PST.",
+    "If you file more than 5 slips of a type in a calendar year, you must file them electronically. The penalty for paper starts at $125 for 6 to 50 slips.",
+    "Keep payroll records for at least six years after the year they relate to."
+   ], src:["deadlines","t4001","t4a","efile"]},
+  {id:"vehicle", area:"Expenses", title:"Vehicles and per-kilometre allowances (2026)",
+   kw:["vehicle","vehicles","car","truck","van","mileage","kilometre","kilometer","km","allowance","per km","lease","loan","interest","10.1","electric","zero-emission","ev","gas"],
+   points:[
+    "The 2026 tax-exempt allowance an employer can pay is 73 cents a km for the first 5,000 km and 67 cents after that (77 and 71 cents in the territories).",
+    "A passenger vehicle bought in 2026 counts for capital cost allowance up to $39,000 before tax (Class 10.1). The zero-emission limit (Class 54) is $61,000.",
+    "For new leases in 2026, the deductible limit is $1,100 a month. For new car loans, interest is deductible up to $350 a month.",
+    "Foreman's Vehicle Log records your business trips and kilometres."
+   ], src:["auto","cca"]},
+  {id:"cca", area:"Expenses", title:"Capital cost allowance (depreciation) classes",
+   kw:["cca","depreciation","depreciate","capital","asset","assets","equipment","tools","tool","computer","laptop","furniture","machinery","building","class","classes","write off","goodwill"],
+   points:[
+    "Class 12 (100%): tools, medical or dental instruments and kitchen utensils costing under $500. Most small tools can be fully deducted the year you buy them.",
+    "Class 8 (20%): furniture, appliances, tools costing $500 or more, and machinery.",
+    "Class 10 (30%): computer hardware and motor vehicles not in Class 10.1. Class 10.1 (30%): passenger vehicles over the cost limit, each in its own class.",
+    "Class 50 (55%): computer hardware and its systems software bought after March 18, 2007.",
+    "Class 1 (4%): most buildings bought after 1987. Land can't be depreciated.",
+    "Class 14.1 (5%): goodwill and intangible property such as a franchise with no time limit.",
+    "Some classes have temporary first-year boosts or proposed changes, so check the CRA page for the year you buy."
+   ], src:["cca"]},
+  {id:"meals", area:"Expenses", title:"Meals and entertainment",
+   kw:["meal","meals","food","restaurant","lunch","dinner","entertainment","tickets","client","50","50%","party","christmas","holiday party","drinks"],
+   points:[
+    "You can generally deduct 50% of meals, drinks and entertainment (of what you spent or a reasonable amount, whichever is less).",
+    "Long-haul truck drivers on eligible trips can deduct 80% of food and drinks.",
+    "Up to six events a year open to all employees at a location aren't limited to 50%.",
+    "The 50% limit also doesn't apply if you sell food or entertainment in your normal business, bill it to a client, or hold a fundraiser mainly for a registered charity."
+   ], src:["meals"]},
+  {id:"home", area:"Expenses", title:"Working from home (business-use-of-home)",
+   kw:["home","office","house","workspace","rent","mortgage","utilities","heat","electricity","property tax","basement","room"],
+   points:[
+    "You can deduct home expenses if the space is your principal place of business, or you use it only for the business and regularly meet clients there.",
+    "Eligible costs include heat, electricity, home insurance and cleaning, a share of property tax, mortgage interest and capital cost allowance, or your share of rent.",
+    "Work out the business share by the workspace's area divided by your home's area. If the room is also personal, multiply by the hours a day it's used for business divided by 24.",
+    "The claim can't create or increase a business loss. Unused amounts carry forward to next year."
+   ], src:["home"]},
+  {id:"records", area:"Records", title:"Keeping records",
+   kw:["records","record","keep","keeping","how long","years","six","6","receipts","audit","documents","backup","store","destroy"],
+   points:[
+    "Keep business records for six years from the end of the last tax year they relate to. If you file a return late, the six years start from the day you file it.",
+    "Keep them at your place of business or your home in Canada, unless the CRA gives you written permission to keep them elsewhere.",
+    "Foreman's daily backup file and the CSV exports in each section give you a copy of what you've logged."
+   ], src:["records"]}
+];
+const CRA_STOP = new Set("a an the i im i'm my me do does did is are am to of for in on at and or if what whats what's when how can could should would need have has be by with it its this that our we you your from as about any there get much many which who".split(" "));
+function craWords(s){
+  return String(s||"").toLowerCase().replace(/[’']/g,"").replace(/[^a-z0-9.,%$\- ]+/g," ").split(/\s+/)
+    .map(w=>w.replace(/^[$.,-]+|[.,-]+$/g,"")).filter(w=>w && !CRA_STOP.has(w));
+}
+// Plain keyword matching, so a question gets an answer with no AI at all.
+function craSearch(question, max){
+  max = max || 3;
+  const q = " "+String(question||"").toLowerCase().replace(/[’']/g,"")+" ";
+  const words = craWords(question);
+  if(!words.length) return [];
+  return CRA_TOPICS.map((t,i)=>{
+    let score = 0;
+    t.kw.forEach(k=>{ if(k.includes(" ") && q.includes(k)) score += 4; });
+    words.forEach(w=>{
+      if(t.kw.includes(w)) score += 3;
+      else if(w.length>=4 && t.kw.some(k=>!k.includes(" ") && k.length>=4 && (k.startsWith(w) || w.startsWith(k)))) score += 2;
+      else if(w.length>=3 && t.title.toLowerCase().includes(w)) score += 2;
+      else if(w.length>=4 && t.points.join(" ").toLowerCase().includes(w)) score += 1;
+    });
+    return {t, score, i};
+  }).filter(x=>x.score>=3).sort((a,b)=>b.score-a.score || a.i-b.i).slice(0,max).map(x=>x.t);
+}
+function craSourcesHtml(keys){
+  return keys.map(k=>CRA_SRC[k]).filter(Boolean).map(s=>`<a href="${s.u}" target="_blank" rel="noopener">${escapeHtml(s.t)}</a>`).join(" · ");
+}
+function craTopicHtml(t, open, showArea){
+  return `<details class="cra-topic" ${open?"open":""}>
+    <summary>${showArea?`<span class="cra-area">${escapeHtml(t.area)}</span> `:""}${escapeHtml(t.title)}</summary>
+    <ul>${t.points.map(p=>`<li>${escapeHtml(p)}</li>`).join("")}</ul>
+    <p class="cra-src">CRA source, checked ${CRA_CHECKED}: ${craSourcesHtml(t.src)}</p>
+  </details>`;
+}
+// The CRA facts a question touches, written out for the Supervisor's prompt.
+function craReferenceText(topics){
+  return topics.map(t=>`${t.title}:\n${t.points.map(p=>"  - "+p).join("\n")}\n  Source: ${t.src.map(k=>CRA_SRC[k].u).join(" ; ")}`).join("\n");
+}
+
+/* ---- Tax profile and due dates ---- */
+const CRA_MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+function craProfileDefaults(){
+  return {set:false, structure:"sole", yearEndMonth:12, gst: state.business.taxNumber ? "annual" : "none", gstInstalments:false,
+    incomeInstalments:false, corpInstalments:"monthly", smallCcpc:true,
+    payroll: (state.employees||[]).length ? "regular" : "none", contractors:false, leadDays:14};
+}
+function ensureTaxProfile(){
+  const d = craProfileDefaults();
+  if(!state.taxProfile || typeof state.taxProfile!=="object" || Array.isArray(state.taxProfile)) state.taxProfile = d;
+  else Object.keys(d).forEach(k=>{ if(!(k in state.taxProfile)) state.taxProfile[k] = d[k]; });
+  const p = state.taxProfile;
+  p.yearEndMonth = Math.min(12, Math.max(1, parseInt(p.yearEndMonth)||12));
+  p.leadDays = Math.min(90, Math.max(1, parseInt(p.leadDays)||14));
+  return p;
+}
+function craMonthEnd(y, m0){ return new Date(y, m0+1, 0); } // m0: 0-11, rolls over years
+function craLongDate(d){ return `${CRA_MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`; }
+// Every CRA date that the profile says applies, between `from` and `to`.
+function craDeadlines(p, from, to){
+  from = from || startOfToday();
+  to = to || new Date(from.getFullYear()+1, from.getMonth(), from.getDate());
+  const out = [];
+  const add = (id, date, title, detail, src)=>{ if(date>=from && date<=to) out.push({id, date:todayStr(date), title, detail, src}); };
+  const ye = p.yearEndMonth - 1; // month index of the fiscal year-end
+  const y0 = from.getFullYear()-2, y1 = to.getFullYear()+1;
+  const fiscalQuarterEnd = (m0)=> ((m0 - ye) % 3 + 3) % 3 === 0;
+  for(let y=y0; y<=y1; y++){
+    for(let m=0; m<12; m++){
+      const end = craMonthEnd(y, m), next = craMonthEnd(y, m+1), label = `${CRA_MONTHS[m]} ${y}`;
+      if(p.gst==="monthly") add(`gst-m-${todayStr(end)}`, next, `File and pay GST/HST for ${label}`, "Monthly filers file and pay one month after the period ends.", "gstDeadlines");
+      if(p.gst==="quarterly" && fiscalQuarterEnd(m)) add(`gst-q-${todayStr(end)}`, next, `File and pay GST/HST for the quarter ending ${craLongDate(end)}`, "Quarterly filers file and pay one month after the quarter ends.", "gstDeadlines");
+      if(p.gst==="annual" && p.gstInstalments && fiscalQuarterEnd(m)) add(`gst-i-${todayStr(end)}`, next, `GST/HST instalment for the quarter ending ${craLongDate(end)}`, "Annual filers who owed $3,000 or more last year pay instalments within one month after each fiscal quarter.", "gstInstal");
+      if(p.structure==="corp" && p.corpInstalments==="monthly") add(`corp-i-${todayStr(end)}`, end, `Corporate income tax instalment (${label})`, "Monthly instalments are due on the last day of each month of the tax year.", "corpInstal");
+      if(p.structure==="corp" && p.corpInstalments==="quarterly" && fiscalQuarterEnd(m)) add(`corp-i-${todayStr(end)}`, end, `Corporate income tax instalment (quarter ending ${craLongDate(end)})`, "Eligible small CCPCs pay on the last day of each quarter of the tax year.", "corpInstal");
+      if(p.payroll==="regular") add(`pay-r-${todayStr(end)}`, new Date(y, m+1, 15), `Payroll remittance for ${label} pay`, "Regular remitters send CPP, EI and income tax deductions by the 15th of the next month.", "t4001");
+      if(p.payroll==="accel1"){
+        add(`pay-a1-${y}-${m}-a`, new Date(y, m, 25), `Payroll remittance for pay from ${CRA_MONTHS[m]} 1 to 15`, "Accelerated threshold 1: pay from the 1st to the 15th is due by the 25th.", "t4001");
+        add(`pay-a1-${y}-${m}-b`, new Date(y, m+1, 10), `Payroll remittance for pay from ${CRA_MONTHS[m]} 16 to month-end`, "Accelerated threshold 1: pay from the 16th to month-end is due by the 10th of the next month.", "t4001");
+      }
+    }
+    if(p.payroll==="quarterly"){
+      [[3,"January to March"],[6,"April to June"],[9,"July to September"],[12,"October to December"]].forEach(([m,q])=>{
+        add(`pay-q-${y}-${m}`, new Date(y, m, 15), `Payroll remittance for ${q} ${y} pay`, "Quarterly remitters pay by April 15, July 15, October 15 and January 15.", "t4001");
+      });
+    }
+    if(p.payroll!=="none" || p.contractors){
+      const what = p.payroll!=="none" && p.contractors ? "T4 and T4A slips" : (p.payroll!=="none" ? "T4 slips" : "T4A slips");
+      add(`slips-${y}`, craMonthEnd(y+1, 1), `${what} and summary for ${y}`, "Due the last day of February. More than 5 slips of a type must be filed electronically.", "deadlines");
+    }
+    const fye = craMonthEnd(y, ye);
+    if(p.gst==="annual"){
+      if(p.structure==="sole" && p.yearEndMonth===12){
+        add(`gst-a-pay-${y}`, new Date(y+1, 3, 30), `Pay GST/HST owing for ${y}`, "Sole proprietors with a December 31 year-end pay by April 30.", "gstDeadlines");
+        add(`gst-a-file-${y}`, new Date(y+1, 5, 15), `File your ${y} GST/HST return`, "Sole proprietors with a December 31 year-end file by June 15.", "gstDeadlines");
+      } else {
+        add(`gst-a-${todayStr(fye)}`, craMonthEnd(y, ye+3), `File and pay GST/HST for the year ending ${craLongDate(fye)}`, "Annual filers file and pay three months after their fiscal year-end.", "gstDeadlines");
+      }
+    }
+    if(p.structure==="sole"){
+      add(`t1-pay-${y}`, new Date(y+1, 3, 30), `Pay income tax owing for ${y}`, "Self-employed people pay any balance owing by April 30.", "deadlines");
+      add(`t1-file-${y}`, new Date(y+1, 5, 15), `File your ${y} income tax return (with form T2125)`, "Self-employed people file by June 15.", "deadlines");
+      if(p.incomeInstalments) [[2,15],[5,15],[8,15],[11,15]].forEach(([m,d])=>{
+        add(`t1-i-${y}-${m}`, new Date(y, m, d), `Income tax instalment (${CRA_MONTHS[m]} ${d})`, "Instalments are due March 15, June 15, September 15 and December 15.", "indInstal");
+      });
+    }
+    if(p.structure==="corp"){
+      add(`t2-bal-${todayStr(fye)}`, craMonthEnd(y, ye+(p.smallCcpc?3:2)), `Pay corporate income tax balance for the year ending ${craLongDate(fye)}`, p.smallCcpc ? "Three months after year-end for a CCPC that meets the small business deduction conditions." : "Generally two months after year-end.", "corpInstal");
+      add(`t2-file-${todayStr(fye)}`, craMonthEnd(y, ye+6), `File the T2 return for the year ending ${craLongDate(fye)}`, "Due within six months of the end of the tax year.", "deadlines");
+    }
+  }
+  return out.sort((a,b)=>a.date.localeCompare(b.date) || a.title.localeCompare(b.title));
+}
+function craTaskFor(ev){
+  const s = CRA_SRC[ev.src];
+  return {id:uid(), title:ev.title, priority:"High", due:ev.date, status:"Open", assignedDept:"finance",
+    notes:`${ev.detail} CRA source: ${s ? s.u : ""}`, sourceAutomation:"cra_due_dates", sourceId:"cra_"+ev.id};
+}
+function craAddTask(ev){
+  if(state.tasks.some(t=>t.sourceId==="cra_"+ev.id)) return false;
+  state.tasks.push(craTaskFor(ev));
+  return true;
+}
+function craProfileSummary(p){
+  const parts = [p.structure==="corp" ? "corporation" : "sole proprietor", `fiscal year ends ${CRA_MONTHS[p.yearEndMonth-1]}`];
+  parts.push(p.gst==="none" ? "not registered for GST/HST" : `files GST/HST ${p.gst}`);
+  if(p.payroll!=="none") parts.push(`${({regular:"regular",quarterly:"quarterly",accel1:"accelerated (threshold 1)",accel2:"accelerated (threshold 2)"})[p.payroll]} payroll remitter`);
+  if(p.contractors) parts.push("pays contractors (T4A)");
+  return parts.join(", ");
+}
+
+/* ---- The CRA Tax Guide tab ---- */
+const CRA_EXAMPLES = ["When is my HST due?","Do I need to register for GST/HST?","How much CPP and EI do I deduct?","Can I claim my home office?","How long do I keep receipts?"];
+function renderCraGuide(panel){
+  const p = ensureTaxProfile();
+  const upcoming = p.set ? craDeadlines(p) : [];
+  const inTasks = (ev)=>state.tasks.some(t=>t.sourceId==="cra_"+ev.id);
+  const sel = (id, label, val, opts)=>`<div class="field"><label for="${id}">${label}</label><select id="${id}">${opts.map(([v,t])=>`<option value="${v}" ${String(val)===String(v)?"selected":""}>${t}</option>`).join("")}</select></div>`;
+  const chk = (id, label, on)=>`<label class="cra-check"><input type="checkbox" id="${id}" ${on?"checked":""}> ${label}</label>`;
+  const areas = [...new Set(CRA_TOPICS.map(t=>t.area))];
+  panel.innerHTML = `
+    <h2 class="title">CRA Tax Guide${botTag("finance")}</h2>
+    <div class="warn-box"><strong>General information, not tax advice.</strong> Every point here comes from the Canada Revenue Agency's own pages, checked ${CRA_CHECKED}, and links to its source. Rules and amounts change and your situation may differ, so confirm anything important on the CRA page or with an accountant. Foreman never files or pays anything with the CRA.</div>
+
+    <h3 style="font-size:.95rem;margin:4px 0 8px;">Ask a tax question</h3>
+    <form id="craAskForm" class="inline-form" style="margin-bottom:8px;">
+      <div class="field"><label for="cra_q">Your question</label><input id="cra_q" type="text" placeholder="e.g. When is my HST due?" value="${escapeHtml(window._craQ||"")}"></div>
+      <div><button class="btn primary" type="submit">Find the answer</button></div>
+    </form>
+    <div class="cra-examples" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">${CRA_EXAMPLES.map(e=>`<button type="button" class="btn ghost small" data-craex="${escapeHtml(e)}">${escapeHtml(e)}</button>`).join("")}</div>
+    <div id="craAnswer" aria-live="polite"></div>
+
+    <h3 style="font-size:.95rem;margin:24px 0 8px;">Your CRA dates</h3>
+    ${p.set ? `<p class="sub" style="margin-bottom:10px;">For a ${escapeHtml(craProfileSummary(p))}. ${state.automations.cra_due_dates!==false ? `Each date becomes a task ${p.leadDays} days ahead, through the CRA due dates automation.` : `The CRA due dates automation is off, so add dates to Tasks yourself below, or turn it on in Automations.`}</p>`
+      : `<p class="sub" style="margin-bottom:10px;">Tell Foreman how your business is set up and it lists every CRA filing and payment date that applies to you, then turns each one into a task before it's due.</p>`}
+    <details id="craProfileBox" ${p.set?"":"open"} style="margin-bottom:14px;">
+      <summary style="cursor:pointer;font-weight:600;font-size:.86rem;">${p.set?"Change your tax profile":"Set up your tax profile"}</summary>
+      <form id="craProfileForm" style="margin-top:10px;">
+        <div class="grid cols-2" style="gap:10px;">
+          ${sel("cra_structure","How is the business set up?", p.structure, [["sole","Sole proprietor or self-employed"],["corp","Corporation"]])}
+          ${sel("cra_yearEnd","Fiscal year ends at the end of", p.yearEndMonth, CRA_MONTHS.map((m,i)=>[i+1,m]))}
+          ${sel("cra_gst","GST/HST filing", p.gst, [["none","Not registered"],["annual","Annual"],["quarterly","Quarterly"],["monthly","Monthly"]])}
+          ${sel("cra_payroll","Payroll remitter type", p.payroll, [["none","No employees"],["regular","Regular (15th of next month)"],["quarterly","Quarterly"],["accel1","Accelerated, threshold 1"],["accel2","Accelerated, threshold 2"]])}
+          ${sel("cra_corpInst","Corporate tax instalments", p.corpInstalments, [["none","None ($3,000 or less in tax)"],["monthly","Monthly"],["quarterly","Quarterly (eligible small CCPC)"]])}
+          <div class="field"><label for="cra_lead">Create each task this many days ahead</label><input id="cra_lead" type="number" min="1" max="90" value="${p.leadDays}"></div>
+        </div>
+        ${chk("cra_gstInst","I pay GST/HST instalments (annual filers who owed $3,000 or more last year)", p.gstInstalments)}
+        ${chk("cra_incomeInst","I pay personal income tax instalments (sole proprietors)", p.incomeInstalments)}
+        ${chk("cra_ccpc","The corporation is a CCPC that meets the small business deduction conditions (three months to pay the balance)", p.smallCcpc)}
+        ${chk("cra_contractors","I pay contractors more than $500 a year (T4A slips)", p.contractors)}
+        <p class="sub" style="font-size:.76rem;margin:6px 0 10px;">Not sure? Your CRA account and the letters the CRA sends show your GST/HST period and payroll remitter type. Partnerships have their own rules, so check those with an accountant.</p>
+        <button class="btn primary" type="submit">Save tax profile</button>
+      </form>
+    </details>
+    ${p.set && p.payroll==="accel2" ? `<div class="warn-box">Threshold 2 remitters pay within three working days after the 7th, 14th, 21st and last day of each month. Those dates depend on bank days, so Foreman doesn't list them; your payroll provider usually handles them.</div>` : ""}
+    ${p.set ? (upcoming.length ? `
+      <div class="toprow" style="margin-bottom:6px;"><span class="sub" style="margin:0;">Next 12 months</span><button type="button" class="btn ghost small" id="craAdd90">Add the next 90 days to Tasks</button></div>
+      <ul class="cra-dates">${upcoming.map(ev=>{ const d=parseDay(ev.date), wk=d.getDay()===0||d.getDay()===6; return `<li>
+          <div class="cd-date">${escapeHtml(craLongDate(d))}${wk?`<span>${d.getDay()===0?"Sunday":"Saturday"}: next business day counts</span>`:""}</div>
+          <div class="cd-what">${escapeHtml(ev.title)}<span>${escapeHtml(ev.detail)} <a href="${CRA_SRC[ev.src].u}" target="_blank" rel="noopener">CRA page</a></span></div>
+          <div class="cd-act">${inTasks(ev) ? `<span class="status-line ok">In Tasks</span>` : `<button type="button" class="btn ghost small" data-craadd="${escapeHtml(ev.id)}" aria-label="Add to Tasks: ${escapeHtml(ev.title)}">Add to Tasks</button>`}</div>
+        </li>`; }).join("")}</ul>` : `<div class="empty">No CRA dates in the next 12 months for this profile.</div>`) : ""}
+
+    <h3 style="font-size:.95rem;margin:24px 0 8px;">Everything in the guide</h3>
+    ${areas.map(a=>`<h4 style="font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--text-dim);margin:14px 0 6px;">${escapeHtml(a)}</h4>${CRA_TOPICS.filter(t=>t.area===a).map(t=>craTopicHtml(t,false)).join("")}`).join("")}
+  `;
+  const showAnswer = (q)=>{
+    window._craQ = q;
+    const box = document.getElementById("craAnswer");
+    const hits = craSearch(q);
+    if(!hits.length){
+      box.innerHTML = `<div class="empty">Nothing in the guide matches that yet. Try other words, or browse the topics below. The CRA's <a href="https://www.canada.ca/en/revenue-agency/services/tax/businesses.html" target="_blank" rel="noopener">business tax pages</a> cover everything else.</div>`;
+      return;
+    }
+    box.innerHTML = `${hits.map((t,i)=>craTopicHtml(t, i===0, true)).join("")}
+      <div style="margin-top:10px;"><button type="button" class="btn ghost small" id="craAskSup">Ask ${escapeHtml(botName("supervisor")||"the Supervisor")} about my situation</button></div>
+      <div id="craSupExchange" style="margin-top:10px;"></div>`;
+    document.getElementById("craAskSup").onclick = ()=>{
+      const prompt = buildSupervisorPrompt("finance", q);
+      renderPromptExchange(document.getElementById("craSupExchange"), prompt, (answer)=>{
+        state.supervisorLog.unshift({id:uid(), dept:"finance", question:q, answer:answer.trim(), ts:new Date().toISOString(), taskCreated:false});
+        logAudit("CRA Tax Guide", `Asked: ${q}`);
+        saveState();
+        document.getElementById("craSupExchange").innerHTML = `<div class="status-line ok">Saved to the Supervisor's history, where you can turn it into a task.</div>`;
+      }, {saveLabel:"Save answer"});
+    };
+  };
+  document.getElementById("craAskForm").onsubmit = (e)=>{ e.preventDefault(); const q = document.getElementById("cra_q").value.trim(); if(q) showAnswer(q); };
+  panel.querySelectorAll("[data-craex]").forEach(b=>{ b.onclick = ()=>{ document.getElementById("cra_q").value = b.dataset.craex; showAnswer(b.dataset.craex); }; });
+  if(window._craQ) showAnswer(window._craQ);
+  document.getElementById("craProfileForm").onsubmit = (e)=>{
+    e.preventDefault();
+    const v = (id)=>document.getElementById(id);
+    Object.assign(p, {set:true, structure:v("cra_structure").value, yearEndMonth:parseInt(v("cra_yearEnd").value)||12, gst:v("cra_gst").value,
+      payroll:v("cra_payroll").value, corpInstalments:v("cra_corpInst").value, leadDays:Math.min(90, Math.max(1, parseInt(v("cra_lead").value)||14)),
+      gstInstalments:v("cra_gstInst").checked, incomeInstalments:v("cra_incomeInst").checked, smallCcpc:v("cra_ccpc").checked, contractors:v("cra_contractors").checked});
+    logAudit("CRA Tax Guide", `Saved tax profile: ${craProfileSummary(p)}`);
+    saveState();
+    runAutomations();
+    renderCraGuide(panel);
+  };
+  panel.querySelectorAll("[data-craadd]").forEach(b=>{
+    b.onclick = ()=>{
+      const ev = upcoming.find(x=>x.id===b.dataset.craadd);
+      if(ev && craAddTask(ev)){ logAudit("CRA Tax Guide", `Added to Tasks: ${ev.title} (${ev.date})`); saveState(); }
+      renderCraGuide(panel);
+    };
+  });
+  const add90 = document.getElementById("craAdd90");
+  if(add90) add90.onclick = ()=>{
+    const limit = new Date(startOfToday()); limit.setDate(limit.getDate()+90);
+    const n = upcoming.filter(ev=>parseDay(ev.date)<=limit).filter(craAddTask).length;
+    logAudit("CRA Tax Guide", `Added ${n} CRA date(s) to Tasks`);
+    saveState();
+    renderCraGuide(panel);
   };
 }
 
@@ -4843,6 +5331,18 @@ function renderDocuments(panel){
 
 /* ========================= AUTOMATIONS ========================= */
 const AUTOMATIONS = [
+  {
+    id:"cra_due_dates",
+    name:"CRA due dates → create task",
+    desc:"Once your tax profile is set in the CRA Tax Guide, create a task for each GST/HST, income tax, payroll and slip date that applies to you, ahead of the due date. Nothing is filed or paid.",
+    dept:"finance",
+    run(){
+      const p = ensureTaxProfile();
+      if(!p.set) return [];
+      const from = startOfToday(), to = new Date(from); to.setDate(to.getDate()+p.leadDays);
+      return craDeadlines(p, from, to).filter(craAddTask).map(ev=>`${ev.title} (${ev.date})`);
+    }
+  },
   {
     id:"followup_overdue",
     name:"Follow-up overdue → create task",
@@ -5755,8 +6255,19 @@ function buildBusinessContext(){
   lines.push(`Tasks: ${openTasks.length} open, ${overdueTasks.length} overdue.`);
   if(overdueTasks.length) lines.push(list(overdueTasks, t=>`${t.title} (due ${t.due})`, 5));
   lines.push(`Customers: ${state.customers.length} on file, ${followUps.length} with a follow-up due now${followUps.length?": "+followUps.slice(0,8).map(c=>c.name).join(", "):""}.`);
+  const tp = ensureTaxProfile();
+  if(tp.set){
+    const soon = craDeadlines(tp, today, new Date(today.getFullYear(), today.getMonth()+3, today.getDate()));
+    lines.push(`Tax profile: ${craProfileSummary(tp)}.`);
+    if(soon.length) lines.push(`CRA dates in the next 3 months:\n${list(soon, ev=>`${ev.date} — ${ev.title}`, 6)}`);
+  }
   lines.push(`Documents: ${expiringDocs.length} expiring within 30 days or already expired${expiringDocs.length?": "+expiringDocs.slice(0,8).map(d=>`${d.name} (${d.expiry})`).join(", "):""}.`);
   return lines.join("\n");
+}
+function craPromptBlock(question){
+  const hits = craSearch(question, 3);
+  if(!hits.length) return "";
+  return `\n\nCRA REFERENCE (general information from canada.ca, checked ${CRA_CHECKED}; use it where it applies, say which source it came from, and tell the owner to confirm anything important with the CRA or an accountant):\n${craReferenceText(hits)}`;
 }
 function buildSupervisorPrompt(deptId, question){
   const supName = botName("supervisor") || "the Supervisor";
@@ -5769,7 +6280,7 @@ BUSINESS DATA:
 ${buildBusinessContext()}
 
 QUESTION FROM ${deptBot.toUpperCase()} (${deptLabel}):
-${question}${instructionsBlock(deptId)}
+${question}${instructionsBlock(deptId)}${craPromptBlock(question)}
 
 Give a direct, specific recommendation in under 150 words. This is advice for the owner to act on — you are not taking any action yourself.`;
 }
@@ -6478,6 +6989,7 @@ function render(){
   else if(activeTab==="connectors") renderConnectors(panel);
   else if(activeTab==="reports") renderReports(panel);
   else if(activeTab==="taxprep") renderTaxPrep(panel);
+  else if(activeTab==="craguide") renderCraGuide(panel);
   else if(activeTab==="audit") renderAuditLog(panel);
   else if(activeTab==="backend") renderBackendSync(panel);
 }
