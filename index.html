@@ -315,10 +315,14 @@
   .pricing-list li:before{content:""; position:absolute; left:0; top:14px; width:18px; height:18px; border-radius:50%; background:var(--teal-dim) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F6E5C' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12l4 4 8-8'/%3E%3C/svg%3E") center/12px no-repeat;}
   @media (max-width:520px){ .pricing-card{padding:40px 22px 30px;} .pricing-card .price{font-size:3rem;} }
 
-  /* buy */
-  .buy-box{max-width:640px; margin:0 auto; text-align:center;}
-  .buy-box .btn{font-size:1.05rem; padding:16px 34px;}
+  /* buy: the checkout button sits on the price card */
+  .btn-block{width:100%;}
+  .pricing-card .secure{display:flex; align-items:center; justify-content:center; gap:7px; margin-top:14px; font-size:.86rem; color:var(--text-dim);}
+  .pricing-card .secure svg{flex:none;}
   .fine{font-size:.82rem; color:var(--text-dim);}
+  .pricing-card .fine{margin-top:4px;}
+  .after-buy{max-width:540px; margin:28px auto 0; text-align:center; font-size:.9rem; color:var(--text-dim); display:grid; gap:10px;}
+  .after-buy a{color:var(--amber-deep); font-weight:600;}
 
   /* faq */
   .faq{display:grid; gap:12px;}
@@ -331,7 +335,15 @@
   .faq summary:focus-visible{outline-offset:-2px; border-radius:12px;}
   .faq details p{padding:0 22px 20px; color:var(--text-dim); line-height:1.7;}
 
+  /* FAQ with the contact card beside it */
+  .faq-layout{display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:56px; align-items:start;}
+  .faq-side{position:sticky; top:104px;}
+  .faq-side .section-head{margin-bottom:28px;}
+  #faq .faq details{background:var(--paper);}
+  @media (max-width:900px){ .faq-layout{grid-template-columns:1fr; gap:8px;} .faq-side{position:static;} .faq-side .contact-info-card{margin-bottom:28px;} }
+
   /* contact */
+  .contact-info-card .ctext{color:var(--text-dim); font-size:.95rem; margin-bottom:10px;}
   .contact-info-card{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:30px; box-shadow:var(--shadow-md);}
   .contact-info-card .clabel{font-size:var(--fs-xs); font-weight:700; color:var(--amber-ink); text-transform:uppercase; letter-spacing:.08em; margin-bottom:8px;}
   .contact-info-card .cval{font-size:1.2rem; font-weight:600;}
@@ -344,13 +356,18 @@
   .final-cta h2{color:#fff; max-width:660px; margin:0 auto 16px;}
   .final-cta .section-lead{color:var(--on-night); max-width:480px; margin:0 auto 36px;}
 
-  footer{background:var(--night); color:var(--on-night-dim); padding:36px 0; border-top:1px solid var(--night-line);}
-  footer .container{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; font-size:.82rem;}
+  footer{background:var(--night); color:var(--on-night-dim); padding:56px 0 32px; border-top:1px solid var(--night-line); font-size:.88rem;}
+  .foot-grid{display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr); gap:32px 48px; padding-bottom:36px; border-bottom:1px solid var(--night-line);}
+  .foot-brand img{height:34px; width:auto; margin-bottom:14px;}
+  .foot-brand p{max-width:340px; line-height:1.6;}
+  .foot-col{display:flex; flex-direction:column; gap:10px; align-items:flex-start;}
+  .foot-h{font-family:var(--mono); font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); margin-bottom:4px;}
   footer a{color:var(--on-night); text-decoration:none;}
   footer a:hover{color:#fff; text-decoration:underline;}
+  .foot-legal{padding-top:24px; font-size:.8rem; line-height:1.6; max-width:820px;}
+  @media (max-width:760px){ .foot-grid{grid-template-columns:1fr 1fr;} .foot-brand{grid-column:1 / -1;} }
 
-  /* new in this version */
-  .new-badge{display:inline-block; background:var(--teal); color:#fff; font-size:.68rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; padding:3px 9px; border-radius:20px; vertical-align:middle;}
+  /* also built in */
   .new-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px;}
   .new-card{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; display:flex; flex-direction:column; transition:transform .2s, box-shadow .2s;}
   .new-card:hover{transform:translateY(-3px); box-shadow:var(--shadow-md);}
@@ -358,7 +375,7 @@
   .new-card div{padding:20px 22px 24px;}
   .new-card h3{font-size:1.08rem; margin-bottom:6px;}
   .new-card p{color:var(--text-dim); font-size:.93rem;}
-  .new-more{margin-top:28px;}
+  .all-title{font-size:1.2rem; margin:64px 0 20px;}
   @media (max-width:900px){ .new-grid{grid-template-columns:1fr 1fr;} }
   @media (max-width:600px){ .new-grid{grid-template-columns:1fr;} }
 
@@ -404,7 +421,7 @@
   .stat-row .stat{background:none; padding:24px 24px 22px; border-left:1px solid var(--night-line);}
   .stat-row .stat:first-child{border-left:0; padding-left:0;}
   .stat .num{font-family:var(--mono); font-weight:500; font-size:2.2rem; letter-spacing:-.02em; color:var(--gold); font-variant-numeric:tabular-nums;}
-  .stat .label{font-size:.74rem; text-transform:uppercase; letter-spacing:.09em; color:var(--on-night-dim); line-height:1.5;}
+  .stat .label{font-size:.86rem; color:var(--on-night); line-height:1.45; letter-spacing:0; max-width:220px;}
   @media (max-width:760px){
     .stat-row .stat{padding:20px 16px;}
     .stat-row .stat:nth-child(odd){border-left:0; padding-left:0;}
@@ -436,7 +453,6 @@
   .faq details[open] summary:after{content:"\2212"; transform:none;}
   .contact-info-card{border-radius:6px; box-shadow:none;}
   .contact-info-card .clabel{font-family:var(--mono); font-weight:500; letter-spacing:.14em;}
-  .new-badge{border-radius:2px; font-family:var(--mono); font-weight:500;}
   .new-card{border-radius:6px;}
   .new-card:hover{transform:none;}
   footer{border-top-color:rgba(201,168,106,.18);}
@@ -450,6 +466,24 @@
     .hero-lead{font-size:1rem; margin-bottom:24px;}
     .hero-ctas{flex-wrap:nowrap; gap:10px;}
     .hero-ctas .btn{flex:1 1 0; padding:12px 10px; font-size:.95rem; white-space:nowrap;}
+  }
+
+  /* phone: shorter page, same content. Feature cards put the icon beside the
+     words, and the "also built in" cards put a small picture beside them. */
+  @media (max-width:600px){
+    .section-head{margin-bottom:36px;}
+    .feature-grid{gap:12px;}
+    .feature{display:grid; grid-template-columns:40px minmax(0,1fr); column-gap:16px; padding:20px 18px;}
+    .feature .ficon{width:40px; height:40px; margin:0; grid-row:span 2;}
+    .feature h3{margin:2px 0 4px;}
+    .new-grid{gap:12px;}
+    .new-card{flex-direction:row; align-items:stretch;}
+    .new-card img{width:38%; flex:none; aspect-ratio:auto; height:auto; min-height:100%; border-bottom:0; border-right:1px solid var(--line);}
+    .new-card div{padding:14px 16px;}
+    .new-card h3{font-size:1rem;}
+    .new-card p{font-size:.88rem; line-height:1.5;}
+    .all-title{margin-top:48px;}
+    .tour{gap:56px;}
   }
 
   /* gentle reveal on scroll; off for people who ask for less motion, and without JavaScript */
@@ -640,9 +674,9 @@
 <section id="new" aria-labelledby="new-title">
   <div class="container">
     <div class="section-head reveal">
-      <div class="kicker">New in this version <span class="new-badge">New</span></div>
+      <div class="kicker">Also built in</div>
       <h2 id="new-title">More of the back office, done for you.</h2>
-      <p class="section-lead">The latest version adds the paperwork small businesses asked for most, with the same rule as everything else: real numbers, computed in code.</p>
+      <p class="section-lead">Paperwork that usually needs another app, handled in the same file, with the same rule as everything else: real numbers, computed in code.</p>
     </div>
     <div class="new-grid">
       <article class="new-card reveal">
@@ -670,36 +704,20 @@
         <div><h3>Bank import and receipt photos</h3><p>Import your bank's statement file instead of typing it in, and keep a photo of each receipt with its expense.</p></div>
       </article>
     </div>
-    <ul class="ticks new-more reveal">
-      <li>A "Needs you today" list on the dashboard: late invoices, billing that is due, overdue tasks</li>
-      <li>Double-entry accounting: chart of accounts, journal, general ledger, trial balance, balance sheet and period close, kept for you from your invoices and expenses</li>
-      <li>Late payment interest on overdue invoices, at a rate you set</li>
-      <li>Bots that offer to help: each one spots work in your own data, such as overdue reminders, recurring bills, low stock or a month to close, and does it only when you say yes</li>
-      <li>Built for bigger books: thousands of invoices open instantly, long lists are searchable, and data past the usual 5 MB browser limit keeps saving</li>
-      <li>Undo for ten seconds after removing anything</li>
-    </ul>
-  </div>
-</section>
-
-<section id="everything" aria-labelledby="everything-title">
-  <div class="container">
-    <div class="section-head reveal">
-      <div class="kicker">Everything in the box</div>
-      <h2 id="everything-title">One file. All of this.</h2>
-    </div>
+    <h3 class="all-title reveal" id="everything">Also in the box</h3>
     <ul class="all-grid reveal">
-      <li><b>Finance, invoicing & budgets</b><span>Real totals, computed in code</span></li>
-      <li><b>CRM & sales pipeline</b><span>Customers, deals and follow-ups</span></li>
-      <li><b>Inventory & recurring revenue</b><span>Reorder points and billing cycles</span></li>
-      <li><b>Five named department bots</b><span>Finance, Sales, Marketing, Operations, Customers</span></li>
-      <li><b>A Supervisor</b><span>Answers questions from your real numbers</span></li>
-      <li><b>AI-drafted marketing and documents</b><span>Free AI on your own device, or your own Claude account</span></li>
+      <li><b>A "Needs you today" list</b><span>Late invoices, billing that is due and overdue tasks, on the dashboard</span></li>
+      <li><b>Double-entry accounting</b><span>Chart of accounts, journal, general ledger, trial balance, balance sheet and period close, kept for you from your invoices and expenses</span></li>
       <li><b>GST/HST by province</b><span>Your registration number printed on invoices</span></li>
-      <li><b>Year-end tax summary</b><span>A ready-made CSV for your accountant</span></li>
+      <li><b>Late payment interest</b><span>On overdue invoices, at a rate you set</span></li>
+      <li><b>Bots that offer to help</b><span>Each spots work in your own data, such as overdue reminders, recurring bills, low stock or a month to close, and does it only when you say yes</span></li>
       <li><b>Employees and pay runs</b><span>Alongside vendors, locations, tasks and documents</span></li>
+      <li><b>Year-end tax summary</b><span>A ready-made CSV for your accountant</span></li>
       <li><b>CSV export for every module</b><span>Plus a one-click full JSON backup</span></li>
       <li><b>Automatic daily backups</b><span>A real file saved to your Downloads folder</span></li>
+      <li><b>Built for bigger books</b><span>Thousands of invoices open instantly, long lists are searchable, and data past the usual 5 MB browser limit keeps saving</span></li>
       <li><b>App Lock and an audit log</b><span>A lock screen, and a record of every action</span></li>
+      <li><b>Undo</b><span>For ten seconds after removing anything</span></li>
     </ul>
   </div>
 </section>
@@ -745,7 +763,7 @@
       <h2>One purchase. Your own copy, forever.</h2>
       <p class="section-lead">No subscription, no shared account, no monthly bill from us. You own the copy — you can even host it yourself for free.</p>
     </div>
-    <div class="pricing-card reveal">
+    <div class="pricing-card reveal" id="buy">
       <div class="kicker">Foreman OS — Standard License</div>
       <div class="price">$199<small> CAD one-time</small></div>
       <div class="price-note">One-time purchase. Yours to keep, no recurring fee, ever.</div>
@@ -755,31 +773,30 @@
         <li>Named department bots and a Supervisor</li>
         <li>One file, no setup — open it and go</li>
         <li>Built-in automatic daily backups</li>
-        <li>Yours to keep — no recurring fee, ever</li>
       </ul>
-      <a href="#buy" class="btn btn-primary" style="width:100%;">Get Foreman <span class="arr" aria-hidden="true">→</span></a>
+      <a href="https://buy.stripe.com/aFaaEX8md34G2B2gcw2Ry02" class="btn btn-primary btn-block">Buy Foreman — $199 CAD <span class="arr" aria-hidden="true">→</span></a>
+      <p class="secure"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>Secure checkout, powered by Stripe.</p>
+      <p class="fine">Sold to buyers in Canada only. The price is $199 CAD, with no sales tax added.</p>
+    </div>
+    <div class="after-buy reveal">
+      <p>You'll land straight on your download page the moment you pay, with setup steps right there — no waiting on an email. No server, no hosting account, no setup beyond that. Your data stays in your own browser, on your own device.</p>
+      <p>Questions first? <a href="#contact">Contact me</a> instead, or <a href="foreman-demo.html">try the live demo</a>.</p>
     </div>
   </div>
 </section>
 
-<section id="buy" class="on-panel">
-  <div class="container buy-box reveal">
-    <div class="kicker">Get started</div>
-    <h2>Ready for your own copy?</h2>
-    <p class="section-lead" style="margin:0 auto 32px;">Secure checkout, powered by Stripe.</p>
-    <a href="https://buy.stripe.com/aFaaEX8md34G2B2gcw2Ry02" class="btn btn-primary">Buy Foreman — $199 CAD <span class="arr" aria-hidden="true">→</span></a>
-    <p class="fine" style="margin-top:12px;">One-time purchase. Yours to keep, no recurring fee, ever.</p>
-    <p class="fine" style="margin-top:6px;">Sold to buyers in Canada only. The price is $199 CAD, with no sales tax added.</p>
-    <p class="fine" style="font-size:.88rem; margin:18px auto 0; max-width:480px;">You'll land straight on your download page the moment you pay, with setup steps right there — no waiting on an email. No server, no hosting account, no setup beyond that. Your data stays in your own browser, on your own device.</p>
-    <p class="fine" style="margin-top:10px;">Questions first? <a href="#contact" style="color:var(--amber-deep); font-weight:600;">Contact me</a> instead.</p>
-  </div>
-</section>
-
-<section id="faq">
-  <div class="container" style="max-width:800px;">
-    <div class="section-head center reveal">
-      <div class="kicker">Before you buy</div>
-      <h2>Questions people ask first</h2>
+<section id="faq" class="on-panel">
+  <div class="container faq-layout">
+    <div class="faq-side">
+      <div class="section-head reveal">
+        <div class="kicker">Before you buy</div>
+        <h2>Questions people ask first</h2>
+      </div>
+      <div class="contact-info-card reveal" id="contact">
+        <div class="clabel">Contact</div>
+        <p class="ctext">Questions, or ready to buy? Email me directly — checked regularly.</p>
+        <div class="cval"><a href="mailto:roger@foreman-os.ca">roger@foreman-os.ca</a></div>
+      </div>
     </div>
     <div class="faq">
       <details open>
@@ -822,20 +839,6 @@
   </div>
 </section>
 
-<section id="contact" class="on-panel">
-  <div class="container" style="max-width:520px; text-align:center;">
-    <div class="section-head center reveal">
-      <div class="kicker">Contact</div>
-      <h2>Questions, or ready to buy?</h2>
-      <p class="section-lead">Email me directly — checked regularly.</p>
-    </div>
-    <div class="contact-info-card reveal">
-      <div class="clabel">Email</div>
-      <div class="cval"><a href="mailto:roger@foreman-os.ca">roger@foreman-os.ca</a></div>
-    </div>
-  </div>
-</section>
-
 <section class="final-cta">
   <div class="container reveal">
     <h2>Stop stitching together five tools you don't have time to learn.</h2>
@@ -847,8 +850,26 @@
 
 <footer>
   <div class="container">
-    <div>© 2026 Roger Flynn. Foreman OS is a product of Roger Flynn, Berwick, NS. One-time purchase, no refunds after delivery — try the live demo first. Your data stays on your device; I don't collect it.</div>
-    <div><a href="foreman-demo.html">Live demo</a> · <a href="https://bsky.app/profile/foreman-os.ca" target="_blank" rel="noopener">Follow on Bluesky</a> · <a href="press.html">Press kit</a></div>
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <img src="logo-nav.png" alt="Foreman OS, by Roger Flynn" width="218" height="36" loading="lazy">
+        <p>Every workplace needs a Foreman. One-time-purchase business software, built in Berwick, Nova Scotia.</p>
+      </div>
+      <nav class="foot-col" aria-label="Product">
+        <div class="foot-h">Product</div>
+        <a href="#features">Features</a>
+        <a href="foreman-demo.html">Live demo</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <nav class="foot-col" aria-label="Contact">
+        <div class="foot-h">Contact</div>
+        <a href="mailto:roger@foreman-os.ca">roger@foreman-os.ca</a>
+        <a href="https://bsky.app/profile/foreman-os.ca" target="_blank" rel="noopener">Follow on Bluesky</a>
+        <a href="press.html">Press kit</a>
+      </nav>
+    </div>
+    <div class="foot-legal">© 2026 Roger Flynn. Foreman OS is a product of Roger Flynn, Berwick, NS. One-time purchase, no refunds after delivery — try the live demo first. Your data stays on your device; I don't collect it.</div>
   </div>
 </footer>
 
