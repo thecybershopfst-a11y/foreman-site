@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Roger Flynn · Foreman OS</title>
+<meta name="claude:search" content="A digital business card for Roger Flynn of Foreman OS. A dark navy card with gold foil edges materializes from drifting gold dust, tilts with a holographic sheen, and flips to show a QR code that adds the contact. Buttons save the contact, call, email, visit the website and share the card.">
+<meta name="description" content="Roger Flynn, Founder &amp; Developer of Foreman OS. Every workplace needs a Foreman.">
+<meta name="theme-color" content="#080D18">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#080D18; --ink:#0B1220; --ink-soft:#18223A; --line:#1C2740;
+  --gold:#C9A86A; --gold-bright:#E2C88E; --gold-deep:#B8812F; --cream:#F5F3EE; --dim:#8A93A3;
+  --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --mx:50%; --my:30%; --rx:0deg; --ry:0deg;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--night);color:var(--cream);font-family:var(--sans);overflow-x:hidden;
+  min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:max(28px,env(safe-area-inset-top)) 18px max(28px,env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
+/* aurora */
+.aurora{position:fixed;inset:-20%;z-index:0;pointer-events:none;filter:blur(60px);opacity:.55;
+  background:
+   radial-gradient(40% 35% at 20% 20%,rgba(201,168,106,.22),transparent 70%),
+   radial-gradient(35% 30% at 80% 30%,rgba(29,107,82,.20),transparent 70%),
+   radial-gradient(45% 40% at 50% 90%,rgba(38,50,75,.55),transparent 70%);
+  animation:drift 22s ease-in-out infinite alternate}
+@keyframes drift{0%{transform:translate3d(-3%,-2%,0) rotate(0)}100%{transform:translate3d(3%,2%,0) rotate(8deg)}}
+canvas#dust{position:fixed;inset:0;z-index:1;pointer-events:none}
+main{position:relative;z-index:2;width:min(94vw,460px);display:flex;flex-direction:column;align-items:center;gap:26px}
+
+/* card */
+.stage{perspective:1400px;width:100%}
+.card{position:relative;width:100%;aspect-ratio:1.75/1;transform-style:preserve-3d;cursor:pointer;
+  transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .12s ease-out;
+  opacity:0;filter:blur(14px);scale:.92}
+.card.in{animation:materialize 1.6s cubic-bezier(.2,.8,.2,1) .9s forwards}
+@keyframes materialize{0%{opacity:0;filter:blur(14px);scale:.92}60%{opacity:1;filter:blur(0)}100%{opacity:1;filter:blur(0);scale:1}}
+.flipper{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,1.3,.4,1)}
+.card.flipped .flipper{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:18px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  background:
+    radial-gradient(120% 90% at 0% 0%,#1A2540 0%,transparent 55%),
+    radial-gradient(90% 80% at 100% 100%,#141C30 0%,transparent 60%),
+    linear-gradient(135deg,#0E1628,#0A1120 60%,#070B15);
+  box-shadow:0 30px 60px -20px rgba(0,0,0,.75),0 0 0 1px rgba(201,168,106,.10) inset,0 0 80px -30px rgba(201,168,106,.35)}
+.face::before{/* gilded edge */content:"";position:absolute;inset:0;border-radius:18px;padding:1.2px;pointer-events:none;
+  background:linear-gradient(var(--edge,120deg),rgba(226,200,142,.95),rgba(184,129,47,.25) 30%,rgba(226,200,142,.75) 55%,rgba(184,129,47,.2) 80%,rgba(226,200,142,.9));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.guilloche{position:absolute;inset:0;opacity:.13;pointer-events:none}
+.sheen{position:absolute;inset:0;pointer-events:none;mix-blend-mode:color-dodge;opacity:.55;
+  background:
+   radial-gradient(60% 80% at var(--mx) var(--my),rgba(255,236,190,.35),transparent 60%),
+   linear-gradient(115deg,transparent 30%,rgba(226,200,142,.0) 38%,rgba(255,240,205,.28) 46%,rgba(160,220,200,.16) 52%,rgba(226,200,142,.0) 60%,transparent 70%);
+  background-size:100% 100%,250% 250%;background-position:0 0,var(--sx,50%) var(--sy,50%)}
+.sweep{position:absolute;inset:-40%;pointer-events:none;mix-blend-mode:screen;opacity:0;
+  background:linear-gradient(100deg,transparent 42%,rgba(255,240,205,.55) 50%,transparent 58%);transform:translateX(-60%)}
+.card.in .sweep{animation:sweep 1.8s ease-in-out 2.1s forwards}
+@keyframes sweep{0%{opacity:0;transform:translateX(-60%)}20%{opacity:1}100%{opacity:0;transform:translateX(60%)}}
+
+.front{padding:6.5% 7%;display:flex;flex-direction:column;justify-content:space-between}
+.top{display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px}
+.emblem{width:clamp(40px,12vw,54px);height:auto;filter:drop-shadow(0 0 12px rgba(201,168,106,.35))}
+.wordmark{font-family:var(--mono);font-size:clamp(10px,2.6vw,12px);letter-spacing:.32em;color:var(--gold-bright)}
+.place{font-family:var(--mono);font-size:clamp(8px,2vw,9.5px);letter-spacing:.22em;color:var(--dim);text-align:right;line-height:1.6}
+.name{font-family:var(--serif);font-size:clamp(34px,10.4vw,48px);line-height:1;letter-spacing:.005em;
+  background:linear-gradient(180deg,#FBF8F1 0%,#F5F3EE 55%,#E9DCC0 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.role{margin-top:8px;font-size:clamp(9.5px,2.5vw,11px);letter-spacing:.26em;text-transform:uppercase;color:#B9C0CC}
+.bottom{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.tagline{font-family:var(--serif);font-style:italic;font-size:clamp(15px,4.2vw,19px);color:var(--gold-bright);min-height:1.2em;white-space:nowrap}
+.tagline .caret{display:inline-block;width:1px;height:1em;background:var(--gold-bright);margin-left:2px;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.site{font-family:var(--mono);font-size:clamp(9px,2.3vw,10.5px);letter-spacing:.12em;color:var(--dim)}
+
+.back{transform:rotateY(180deg);padding:6% 6.5%;display:flex;align-items:center;gap:6%}
+.qr{flex:0 0 auto;height:86%;aspect-ratio:1;background:var(--cream);border-radius:12px;padding:3.5%;
+  box-shadow:0 0 0 1px rgba(201,168,106,.6),0 0 30px -6px rgba(201,168,106,.6)}
+.qr svg{width:100%;height:100%;display:block}
+.qr svg path{fill:#0B1220}
+.details{display:flex;flex-direction:column;gap:10px;min-width:0}
+.details .k{font-family:var(--mono);font-size:9px;letter-spacing:.24em;color:var(--gold);text-transform:uppercase}
+.details .v{font-size:clamp(11.5px,3.2vw,14px);color:var(--cream);overflow-wrap:anywhere}
+.details .hint{font-family:var(--serif);font-style:italic;color:var(--gold-bright);font-size:clamp(13px,3.6vw,16px)}
+
+.tap{font-family:var(--mono);font-size:10px;letter-spacing:.24em;color:var(--dim);text-transform:uppercase;opacity:0;transition:opacity 1s}
+.tap.show{opacity:.8}
+
+/* actions */
+.actions{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px;opacity:0;transform:translateY(10px);transition:opacity .9s ease,transform .9s ease}
+.actions.show{opacity:1;transform:none}
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;padding:14px 12px;border-radius:14px;text-decoration:none;
+  font-size:14.5px;font-weight:500;color:var(--cream);background:rgba(24,34,58,.72);border:1px solid rgba(201,168,106,.22);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .15s,border-color .2s,background .2s;cursor:pointer;font-family:var(--sans)}
+.btn:hover{border-color:rgba(226,200,142,.6);background:rgba(28,39,64,.9)}
+.btn:active{transform:scale(.97)}
+.btn svg{width:18px;height:18px;flex:0 0 auto}
+.btn.primary{grid-column:1/-1;background:linear-gradient(135deg,#D6B97F,#B8812F);color:#0B1220;border:none;font-weight:600;
+  box-shadow:0 10px 30px -10px rgba(201,168,106,.7)}
+.btn.wallet{grid-column:1/-1;background:#000;border:1px solid #333;color:#fff;font-weight:600}
+.btn.wallet[hidden]{display:none}
+#share{grid-column:1/-1}
+footer{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:#5B6475;text-align:center;opacity:0;transition:opacity 1.2s ease .4s}
+footer.show{opacity:1}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:rgba(24,34,58,.95);border:1px solid rgba(201,168,106,.4);
+  color:var(--cream);padding:10px 16px;border-radius:999px;font-size:13px;opacity:0;transition:all .35s;z-index:5}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* emblem draw-in */
+.ring{stroke-dasharray:420;stroke-dashoffset:420}
+.arc{stroke-dasharray:110;stroke-dashoffset:110}
+.ticks,.letter,.orb{opacity:0}
+.card.in .ring{animation:draw 1.6s ease 1.3s forwards}
+.card.in .ticks{animation:fade .6s ease 2.1s forwards}
+.card.in .arc{animation:draw 1.1s cubic-bezier(.6,0,.2,1) 2.3s forwards}
+.card.in .letter{animation:fade .9s ease 1.9s forwards}
+.card.in .orb{animation:fade .4s ease 3.2s forwards,pulse 3.2s ease-in-out 3.6s infinite}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fade{to{opacity:1}}
+@keyframes pulse{0%,100%{filter:drop-shadow(0 0 0 rgba(226,200,142,0))}50%{filter:drop-shadow(0 0 6px rgba(226,200,142,.95))}}
+
+@media (prefers-reduced-motion:reduce){
+  .aurora,.card.in,.card.in *{animation:none!important}
+  .card{opacity:1;filter:none;scale:1}
+  .ring,.arc{stroke-dashoffset:0}.ticks,.letter,.orb{opacity:1}
+  .actions,.tap,footer{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="aurora"></div>
+<canvas id="dust" aria-hidden="true"></canvas>
+<main>
+  <div class="stage">
+    <div class="card" id="card" role="button" tabindex="0" aria-label="Business card for Roger Flynn, Foreman OS. Tap to turn it over.">
+      <div class="flipper">
+        <!-- FRONT -->
+        <section class="face front">
+          <svg class="guilloche" viewBox="0 0 350 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <g fill="none" stroke="#C9A86A" stroke-width=".35" id="gl"></g>
+          </svg>
+          <div class="top">
+            <div class="brand">
+              <svg class="emblem" viewBox="0 0 100 100" aria-hidden="true">
+                <circle class="ring" cx="50" cy="50" r="34" fill="none" stroke="#3A4558" stroke-width="2.2" transform="rotate(-90 50 50)"/>
+                <g class="ticks" stroke="#3A4558" stroke-width="2.2" stroke-linecap="round">
+                  <line x1="50" y1="9" x2="50" y2="16"/><line x1="50" y1="84" x2="50" y2="91"/>
+                  <line x1="9" y1="50" x2="16" y2="50"/><line x1="84" y1="50" x2="91" y2="50"/>
+                </g>
+                <path class="arc" d="M50 16 A34 34 0 0 1 84 50" fill="none" stroke="#C9A86A" stroke-width="3" stroke-linecap="round"/>
+                <circle class="orb" cx="70" cy="32" r="3.4" fill="#D6B97F"/>
+                <text class="letter" x="50" y="63" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="700" font-size="38" fill="#F5F3EE">F</text>
+              </svg>
+              <span class="wordmark">FOREMAN&nbsp;OS</span>
+            </div>
+            <div class="place">BERWICK<br>NOVA SCOTIA</div>
+          </div>
+          <div>
+            <h1 class="name">Roger Flynn</h1>
+            <div class="role">Founder &amp; Developer</div>
+          </div>
+          <div class="bottom">
+            <div class="tagline" id="tagline" aria-label="Every workplace needs a Foreman."></div>
+            <div class="site">foreman-os.ca</div>
+          </div>
+          <div class="sheen"></div>
+          <div class="sweep"></div>
+        </section>
+        <!-- BACK -->
+        <section class="face back" aria-label="Back of card with QR code">
+          <div class="qr"><svg viewBox="2 2 49 49" shape-rendering="crispEdges" aria-label="QR code with Roger Flynn contact details"><path d="M2,2H3V3H2zM3,2H4V3H3zM4,2H5V3H4zM5,2H6V3H5zM6,2H7V3H6zM7,2H8V3H7zM8,2H9V3H8zM10,2H11V3H10zM11,2H12V3H11zM16,2H17V3H16zM17,2H18V3H17zM20,2H21V3H20zM21,2H22V3H21zM25,2H26V3H25zM26,2H27V3H26zM31,2H32V3H31zM32,2H33V3H32zM33,2H34V3H33zM34,2H35V3H34zM39,2H40V3H39zM42,2H43V3H42zM44,2H45V3H44zM45,2H46V3H45zM46,2H47V3H46zM47,2H48V3H47zM48,2H49V3H48zM49,2H50V3H49zM50,2H51V3H50zM2,3H3V4H2zM8,3H9V4H8zM11,3H12V4H11zM16,3H17V4H16zM18,3H19V4H18zM19,3H20V4H19zM22,3H23V4H22zM24,3H25V4H24zM28,3H29V4H28zM29,3H30V4H29zM30,3H31V4H30zM32,3H33V4H32zM33,3H34V4H33zM37,3H38V4H37zM40,3H41V4H40zM41,3H42V4H41zM42,3H43V4H42zM44,3H45V4H44zM50,3H51V4H50zM2,4H3V5H2zM4,4H5V5H4zM5,4H6V5H5zM6,4H7V5H6zM8,4H9V5H8zM10,4H11V5H10zM11,4H12V5H11zM12,4H13V5H12zM13,4H14V5H13zM17,4H18V5H17zM18,4H19V5H18zM19,4H20V5H19zM24,4H25V5H24zM25,4H26V5H25zM27,4H28V5H27zM28,4H29V5H28zM30,4H31V5H30zM35,4H36V5H35zM38,4H39V5H38zM39,4H40V5H39zM41,4H42V5H41zM42,4H43V5H42zM44,4H45V5H44zM46,4H47V5H46zM47,4H48V5H47zM48,4H49V5H48zM50,4H51V5H50zM2,5H3V6H2zM4,5H5V6H4zM5,5H6V6H5zM6,5H7V6H6zM8,5H9V6H8zM10,5H11V6H10zM11,5H12V6H11zM17,5H18V6H17zM20,5H21V6H20zM23,5H24V6H23zM24,5H25V6H24zM25,5H26V6H25zM26,5H27V6H26zM28,5H29V6H28zM29,5H30V6H29zM33,5H34V6H33zM35,5H36V6H35zM36,5H37V6H36zM37,5H38V6H37zM38,5H39V6H38zM41,5H42V6H41zM44,5H45V6H44zM46,5H47V6H46zM47,5H48V6H47zM48,5H49V6H48zM50,5H51V6H50zM2,6H3V7H2zM4,6H5V7H4zM5,6H6V7H5zM6,6H7V7H6zM8,6H9V7H8zM10,6H11V7H10zM11,6H12V7H11zM12,6H13V7H12zM13,6H14V7H13zM14,6H15V7H14zM15,6H16V7H15zM16,6H17V7H16zM17,6H18V7H17zM18,6H19V7H18zM21,6H22V7H21zM24,6H25V7H24zM25,6H26V7H25zM26,6H27V7H26zM27,6H28V7H27zM28,6H29V7H28zM29,6H30V7H29zM37,6H38V7H37zM38,6H39V7H38zM39,6H40V7H39zM44,6H45V7H44zM46,6H47V7H46zM47,6H48V7H47zM48,6H49V7H48zM50,6H51V7H50zM2,7H3V8H2zM8,7H9V8H8zM15,7H16V8H15zM19,7H20V8H19zM20,7H21V8H20zM21,7H22V8H21zM22,7H23V8H22zM23,7H24V8H23zM24,7H25V8H24zM28,7H29V8H28zM29,7H30V8H29zM32,7H33V8H32zM33,7H34V8H33zM34,7H35V8H34zM35,7H36V8H35zM37,7H38V8H37zM38,7H39V8H38zM40,7H41V8H40zM44,7H45V8H44zM50,7H51V8H50zM2,8H3V9H2zM3,8H4V9H3zM4,8H5V9H4zM5,8H6V9H5zM6,8H7V9H6zM7,8H8V9H7zM8,8H9V9H8zM10,8H11V9H10zM12,8H13V9H12zM14,8H15V9H14zM16,8H17V9H16zM18,8H19V9H18zM20,8H21V9H20zM22,8H23V9H22zM24,8H25V9H24zM26,8H27V9H26zM28,8H29V9H28zM30,8H31V9H30zM32,8H33V9H32zM34,8H35V9H34zM36,8H37V9H36zM38,8H39V9H38zM40,8H41V9H40zM42,8H43V9H42zM44,8H45V9H44zM45,8H46V9H45zM46,8H47V9H46zM47,8H48V9H47zM48,8H49V9H48zM49,8H50V9H49zM50,8H51V9H50zM11,9H12V10H11zM12,9H13V10H12zM14,9H15V10H14zM16,9H17V10H16zM17,9H18V10H17zM18,9H19V10H18zM19,9H20V10H19zM21,9H22V10H21zM24,9H25V10H24zM28,9H29V10H28zM31,9H32V10H31zM35,9H36V10H35zM36,9H37V10H36zM40,9H41V10H40zM42,9H43V10H42zM2,10H3V11H2zM3,10H4V11H3zM4,10H5V11H4zM5,10H6V11H5zM8,10H9V11H8zM10,10H11V11H10zM11,10H12V11H11zM19,10H20V11H19zM24,10H25V11H24zM25,10H26V11H25zM26,10H27V11H26zM27,10H28V11H27zM28,10H29V11H28zM30,10H31V11H30zM32,10H33V11H32zM36,10H37V11H36zM37,10H38V11H37zM43,10H44V11H43zM46,10H47V11H46zM47,10H48V11H47zM48,10H49V11H48zM50,10H51V11H50zM4,11H5V12H4zM7,11H8V12H7zM9,11H10V12H9zM17,11H18V12H17zM20,11H21V12H20zM21,11H22V12H21zM24,11H25V12H24zM25,11H26V12H25zM26,11H27V12H26zM27,11H28V12H27zM31,11H32V12H31zM32,11H33V12H32zM34,11H35V12H34zM35,11H36V12H35zM37,11H38V12H37zM38,11H39V12H38zM39,11H40V12H39zM43,11H44V12H43zM44,11H45V12H44zM45,11H46V12H45zM46,11H47V12H46zM47,11H48V12H47zM48,11H49V12H48zM50,11H51V12H50zM2,12H3V13H2zM3,12H4V13H3zM4,12H5V13H4zM5,12H6V13H5zM8,12H9V13H8zM9,12H10V13H9zM11,12H12V13H11zM12,12H13V13H12zM13,12H14V13H13zM14,12H15V13H14zM15,12H16V13H15zM20,12H21V13H20zM21,12H22V13H21zM22,12H23V13H22zM23,12H24V13H23zM25,12H26V13H25zM28,12H29V13H28zM31,12H32V13H31zM32,12H33V13H32zM33,12H34V13H33zM34,12H35V13H34zM35,12H36V13H35zM36,12H37V13H36zM41,12H42V13H41zM43,12H44V13H43zM44,12H45V13H44zM45,12H46V13H45zM46,12H47V13H46zM47,12H48V13H47zM10,13H11V14H10zM12,13H13V14H12zM14,13H15V14H14zM15,13H16V14H15zM16,13H17V14H16zM18,13H19V14H18zM20,13H21V14H20zM21,13H22V14H21zM22,13H23V14H22zM23,13H24V14H23zM24,13H25V14H24zM26,13H27V14H26zM27,13H28V14H27zM28,13H29V14H28zM30,13H31V14H30zM31,13H32V14H31zM32,13H33V14H32zM34,13H35V14H34zM38,13H39V14H38zM39,13H40V14H39zM41,13H42V14H41zM44,13H45V14H44zM45,13H46V14H45zM47,13H48V14H47zM48,13H49V14H48zM50,13H51V14H50zM2,14H3V15H2zM5,14H6V15H5zM6,14H7V15H6zM7,14H8V15H7zM8,14H9V15H8zM9,14H10V15H9zM10,14H11V15H10zM12,14H13V15H12zM14,14H15V15H14zM15,14H16V15H15zM16,14H17V15H16zM19,14H20V15H19zM21,14H22V15H21zM23,14H24V15H23zM24,14H25V15H24zM25,14H26V15H25zM26,14H27V15H26zM28,14H29V15H28zM29,14H30V15H29zM31,14H32V15H31zM36,14H37V15H36zM37,14H38V15H37zM38,14H39V15H38zM39,14H40V15H39zM40,14H41V15H40zM42,14H43V15H42zM47,14H48V15H47zM7,15H8V16H7zM16,15H17V16H16zM19,15H20V16H19zM22,15H23V16H22zM23,15H24V16H23zM25,15H26V16H25zM26,15H27V16H26zM27,15H28V16H27zM28,15H29V16H28zM30,15H31V16H30zM35,15H36V16H35zM40,15H41V16H40zM45,15H46V16H45zM46,15H47V16H46zM47,15H48V16H47zM49,15H50V16H49zM2,16H3V17H2zM3,16H4V17H3zM4,16H5V17H4zM8,16H9V17H8zM10,16H11V17H10zM12,16H13V17H12zM17,16H18V17H17zM18,16H19V17H18zM19,16H20V17H19zM24,16H25V17H24zM27,16H28V17H27zM29,16H30V17H29zM32,16H33V17H32zM34,16H35V17H34zM35,16H36V17H35zM36,16H37V17H36zM38,16H39V17H38zM39,16H40V17H39zM40,16H41V17H40zM43,16H44V17H43zM46,16H47V17H46zM47,16H48V17H47zM48,16H49V17H48zM49,16H50V17H49zM4,17H5V18H4zM6,17H7V18H6zM7,17H8V18H7zM11,17H12V18H11zM12,17H13V18H12zM17,17H18V18H17zM19,17H20V18H19zM20,17H21V18H20zM23,17H24V18H23zM26,17H27V18H26zM27,17H28V18H27zM28,17H29V18H28zM29,17H30V18H29zM30,17H31V18H30zM31,17H32V18H31zM32,17H33V18H32zM34,17H35V18H34zM35,17H36V18H35zM36,17H37V18H36zM37,17H38V18H37zM38,17H39V18H38zM39,17H40V18H39zM40,17H41V18H40zM42,17H43V18H42zM43,17H44V18H43zM44,17H45V18H44zM46,17H47V18H46zM49,17H50V18H49zM2,18H3V19H2zM7,18H8V19H7zM8,18H9V19H8zM10,18H11V19H10zM12,18H13V19H12zM13,18H14V19H13zM15,18H16V19H15zM16,18H17V19H16zM18,18H19V19H18zM19,18H20V19H19zM22,18H23V19H22zM27,18H28V19H27zM29,18H30V19H29zM33,18H34V19H33zM34,18H35V19H34zM36,18H37V19H36zM42,18H43V19H42zM45,18H46V19H45zM46,18H47V19H46zM9,19H10V20H9zM10,19H11V20H10zM12,19H13V20H12zM15,19H16V20H15zM16,19H17V20H16zM18,19H19V20H18zM19,19H20V20H19zM20,19H21V20H20zM24,19H25V20H24zM25,19H26V20H25zM26,19H27V20H26zM29,19H30V20H29zM31,19H32V20H31zM34,19H35V20H34zM35,19H36V20H35zM36,19H37V20H36zM38,19H39V20H38zM39,19H40V20H39zM41,19H42V20H41zM42,19H43V20H42zM43,19H44V20H43zM46,19H47V20H46zM47,19H48V20H47zM2,20H3V21H2zM4,20H5V21H4zM5,20H6V21H5zM6,20H7V21H6zM8,20H9V21H8zM11,20H12V21H11zM14,20H15V21H14zM17,20H18V21H17zM18,20H19V21H18zM20,20H21V21H20zM26,20H27V21H26zM27,20H28V21H27zM29,20H30V21H29zM33,20H34V21H33zM34,20H35V21H34zM35,20H36V21H35zM36,20H37V21H36zM40,20H41V21H40zM43,20H44V21H43zM45,20H46V21H45zM46,20H47V21H46zM47,20H48V21H47zM48,20H49V21H48zM50,20H51V21H50zM3,21H4V22H3zM4,21H5V22H4zM5,21H6V22H5zM12,21H13V22H12zM15,21H16V22H15zM16,21H17V22H16zM21,21H22V22H21zM22,21H23V22H22zM23,21H24V22H23zM26,21H27V22H26zM27,21H28V22H27zM28,21H29V22H28zM30,21H31V22H30zM34,21H35V22H34zM38,21H39V22H38zM39,21H40V22H39zM41,21H42V22H41zM46,21H47V22H46zM6,22H7V23H6zM7,22H8V23H7zM8,22H9V23H8zM9,22H10V23H9zM10,22H11V23H10zM13,22H14V23H13zM14,22H15V23H14zM15,22H16V23H15zM18,22H19V23H18zM21,22H22V23H21zM25,22H26V23H25zM29,22H30V23H29zM30,22H31V23H30zM31,22H32V23H31zM32,22H33V23H32zM37,22H38V23H37zM39,22H40V23H39zM40,22H41V23H40zM42,22H43V23H42zM44,22H45V23H44zM45,22H46V23H45zM47,22H48V23H47zM49,22H50V23H49zM50,22H51V23H50zM2,23H3V24H2zM4,23H5V24H4zM6,23H7V24H6zM9,23H10V24H9zM10,23H11V24H10zM15,23H16V24H15zM18,23H19V24H18zM19,23H20V24H19zM20,23H21V24H20zM21,23H22V24H21zM22,23H23V24H22zM24,23H25V24H24zM25,23H26V24H25zM27,23H28V24H27zM29,23H30V24H29zM30,23H31V24H30zM31,23H32V24H31zM32,23H33V24H32zM34,23H35V24H34zM38,23H39V24H38zM43,23H44V24H43zM44,23H45V24H44zM48,23H49V24H48zM50,23H51V24H50zM3,24H4V25H3zM4,24H5V25H4zM5,24H6V25H5zM6,24H7V25H6zM7,24H8V25H7zM8,24H9V25H8zM9,24H10V25H9zM10,24H11V25H10zM11,24H12V25H11zM15,24H16V25H15zM16,24H17V25H16zM18,24H19V25H18zM19,24H20V25H19zM20,24H21V25H20zM24,24H25V25H24zM25,24H26V25H25zM26,24H27V25H26zM27,24H28V25H27zM28,24H29V25H28zM29,24H30V25H29zM30,24H31V25H30zM31,24H32V25H31zM32,24H33V25H32zM33,24H34V25H33zM34,24H35V25H34zM36,24H37V25H36zM38,24H39V25H38zM39,24H40V25H39zM41,24H42V25H41zM42,24H43V25H42zM43,24H44V25H43zM44,24H45V25H44zM45,24H46V25H45zM46,24H47V25H46zM47,24H48V25H47zM2,25H3V26H2zM3,25H4V26H3zM5,25H6V26H5zM6,25H7V26H6zM10,25H11V26H10zM17,25H18V26H17zM20,25H21V26H20zM22,25H23V26H22zM23,25H24V26H23zM24,25H25V26H24zM28,25H29V26H28zM31,25H32V26H31zM32,25H33V26H32zM33,25H34V26H33zM34,25H35V26H34zM40,25H41V26H40zM41,25H42V26H41zM42,25H43V26H42zM46,25H47V26H46zM47,25H48V26H47zM48,25H49V26H48zM49,25H50V26H49zM3,26H4V27H3zM5,26H6V27H5zM6,26H7V27H6zM8,26H9V27H8zM10,26H11V27H10zM11,26H12V27H11zM14,26H15V27H14zM15,26H16V27H15zM18,26H19V27H18zM19,26H20V27H19zM20,26H21V27H20zM21,26H22V27H21zM23,26H24V27H23zM24,26H25V27H24zM26,26H27V27H26zM28,26H29V27H28zM31,26H32V27H31zM32,26H33V27H32zM35,26H36V27H35zM38,26H39V27H38zM39,26H40V27H39zM42,26H43V27H42zM44,26H45V27H44zM46,26H47V27H46zM47,26H48V27H47zM49,26H50V27H49zM50,26H51V27H50zM2,27H3V28H2zM4,27H5V28H4zM5,27H6V28H5zM6,27H7V28H6zM10,27H11V28H10zM11,27H12V28H11zM13,27H14V28H13zM14,27H15V28H14zM15,27H16V28H15zM17,27H18V28H17zM19,27H20V28H19zM21,27H22V28H21zM22,27H23V28H22zM24,27H25V28H24zM28,27H29V28H28zM30,27H31V28H30zM33,27H34V28H33zM35,27H36V28H35zM39,27H40V28H39zM40,27H41V28H40zM41,27H42V28H41zM42,27H43V28H42zM46,27H47V28H46zM48,27H49V28H48zM49,27H50V28H49zM3,28H4V29H3zM6,28H7V29H6zM7,28H8V29H7zM8,28H9V29H8zM9,28H10V29H9zM10,28H11V29H10zM12,28H13V29H12zM14,28H15V29H14zM16,28H17V29H16zM17,28H18V29H17zM18,28H19V29H18zM19,28H20V29H19zM20,28H21V29H20zM21,28H22V29H21zM22,28H23V29H22zM24,28H25V29H24zM25,28H26V29H25zM26,28H27V29H26zM27,28H28V29H27zM28,28H29V29H28zM29,28H30V29H29zM32,28H33V29H32zM34,28H35V29H34zM35,28H36V29H35zM37,28H38V29H37zM38,28H39V29H38zM39,28H40V29H39zM40,28H41V29H40zM42,28H43V29H42zM43,28H44V29H43zM44,28H45V29H44zM45,28H46V29H45zM46,28H47V29H46zM2,29H3V30H2zM4,29H5V30H4zM6,29H7V30H6zM7,29H8V30H7zM9,29H10V30H9zM12,29H13V30H12zM13,29H14V30H13zM14,29H15V30H14zM16,29H17V30H16zM22,29H23V30H22zM25,29H26V30H25zM29,29H30V30H29zM30,29H31V30H30zM31,29H32V30H31zM32,29H33V30H32zM36,29H37V30H36zM42,29H43V30H42zM44,29H45V30H44zM45,29H46V30H45zM2,30H3V31H2zM3,30H4V31H3zM7,30H8V31H7zM8,30H9V31H8zM11,30H12V31H11zM13,30H14V31H13zM15,30H16V31H15zM17,30H18V31H17zM20,30H21V31H20zM21,30H22V31H21zM22,30H23V31H22zM23,30H24V31H23zM24,30H25V31H24zM25,30H26V31H25zM28,30H29V31H28zM29,30H30V31H29zM33,30H34V31H33zM34,30H35V31H34zM35,30H36V31H35zM36,30H37V31H36zM40,30H41V31H40zM43,30H44V31H43zM47,30H48V31H47zM49,30H50V31H49zM4,31H5V32H4zM5,31H6V32H5zM7,31H8V32H7zM10,31H11V32H10zM13,31H14V32H13zM15,31H16V32H15zM18,31H19V32H18zM21,31H22V32H21zM24,31H25V32H24zM25,31H26V32H25zM27,31H28V32H27zM28,31H29V32H28zM29,31H30V32H29zM30,31H31V32H30zM31,31H32V32H31zM33,31H34V32H33zM34,31H35V32H34zM35,31H36V32H35zM36,31H37V32H36zM38,31H39V32H38zM39,31H40V32H39zM41,31H42V32H41zM42,31H43V32H42zM44,31H45V32H44zM48,31H49V32H48zM7,32H8V33H7zM8,32H9V33H8zM9,32H10V33H9zM10,32H11V33H10zM12,32H13V33H12zM14,32H15V33H14zM15,32H16V33H15zM19,32H20V33H19zM20,32H21V33H20zM21,32H22V33H21zM27,32H28V33H27zM29,32H30V33H29zM30,32H31V33H30zM31,32H32V33H31zM34,32H35V33H34zM35,32H36V33H35zM36,32H37V33H36zM37,32H38V33H37zM38,32H39V33H38zM41,32H42V33H41zM43,32H44V33H43zM44,32H45V33H44zM46,32H47V33H46zM49,32H50V33H49zM50,32H51V33H50zM4,33H5V34H4zM5,33H6V34H5zM11,33H12V34H11zM12,33H13V34H12zM13,33H14V34H13zM19,33H20V34H19zM20,33H21V34H20zM22,33H23V34H22zM23,33H24V34H23zM28,33H29V34H28zM30,33H31V34H30zM31,33H32V34H31zM35,33H36V34H35zM37,33H38V34H37zM39,33H40V34H39zM42,33H43V34H42zM43,33H44V34H43zM46,33H47V34H46zM47,33H48V34H47zM49,33H50V34H49zM50,33H51V34H50zM2,34H3V35H2zM3,34H4V35H3zM6,34H7V35H6zM8,34H9V35H8zM9,34H10V35H9zM10,34H11V35H10zM11,34H12V35H11zM19,34H20V35H19zM21,34H22V35H21zM23,34H24V35H23zM24,34H25V35H24zM26,34H27V35H26zM28,34H29V35H28zM30,34H31V35H30zM31,34H32V35H31zM33,34H34V35H33zM36,34H37V35H36zM40,34H41V35H40zM43,34H44V35H43zM45,34H46V35H45zM48,34H49V35H48zM3,35H4V36H3zM4,35H5V36H4zM13,35H14V36H13zM14,35H15V36H14zM16,35H17V36H16zM23,35H24V36H23zM25,35H26V36H25zM26,35H27V36H26zM28,35H29V36H28zM30,35H31V36H30zM31,35H32V36H31zM32,35H33V36H32zM34,35H35V36H34zM37,35H38V36H37zM38,35H39V36H38zM39,35H40V36H39zM41,35H42V36H41zM43,35H44V36H43zM44,35H45V36H44zM45,35H46V36H45zM49,35H50V36H49zM2,36H3V37H2zM4,36H5V37H4zM5,36H6V37H5zM7,36H8V37H7zM8,36H9V37H8zM14,36H15V37H14zM16,36H17V37H16zM19,36H20V37H19zM21,36H22V37H21zM22,36H23V37H22zM25,36H26V37H25zM26,36H27V37H26zM27,36H28V37H27zM28,36H29V37H28zM31,36H32V37H31zM32,36H33V37H32zM35,36H36V37H35zM36,36H37V37H36zM37,36H38V37H37zM39,36H40V37H39zM41,36H42V37H41zM42,36H43V37H42zM48,36H49V37H48zM3,37H4V38H3zM6,37H7V38H6zM9,37H10V38H9zM12,37H13V38H12zM13,37H14V38H13zM17,37H18V38H17zM18,37H19V38H18zM19,37H20V38H19zM22,37H23V38H22zM24,37H25V38H24zM25,37H26V38H25zM27,37H28V38H27zM29,37H30V38H29zM33,37H34V38H33zM35,37H36V38H35zM36,37H37V38H36zM40,37H41V38H40zM41,37H42V38H41zM43,37H44V38H43zM45,37H46V38H45zM47,37H48V38H47zM48,37H49V38H48zM49,37H50V38H49zM3,38H4V39H3zM4,38H5V39H4zM7,38H8V39H7zM8,38H9V39H8zM9,38H10V39H9zM10,38H11V39H10zM11,38H12V39H11zM14,38H15V39H14zM17,38H18V39H17zM20,38H21V39H20zM23,38H24V39H23zM25,38H26V39H25zM26,38H27V39H26zM27,38H28V39H27zM36,38H37V39H36zM37,38H38V39H37zM38,38H39V39H38zM39,38H40V39H39zM41,38H42V39H41zM42,38H43V39H42zM44,38H45V39H44zM45,38H46V39H45zM46,38H47V39H46zM47,38H48V39H47zM49,38H50V39H49zM50,38H51V39H50zM3,39H4V40H3zM10,39H11V40H10zM12,39H13V40H12zM14,39H15V40H14zM15,39H16V40H15zM16,39H17V40H16zM17,39H18V40H17zM18,39H19V40H18zM21,39H22V40H21zM27,39H28V40H27zM31,39H32V40H31zM33,39H34V40H33zM34,39H35V40H34zM35,39H36V40H35zM37,39H38V40H37zM38,39H39V40H38zM40,39H41V40H40zM41,39H42V40H41zM42,39H43V40H42zM43,39H44V40H43zM45,39H46V40H45zM46,39H47V40H46zM48,39H49V40H48zM49,39H50V40H49zM3,40H4V41H3zM7,40H8V41H7zM8,40H9V41H8zM10,40H11V41H10zM14,40H15V41H14zM19,40H20V41H19zM20,40H21V41H20zM21,40H22V41H21zM22,40H23V41H22zM26,40H27V41H26zM27,40H28V41H27zM29,40H30V41H29zM32,40H33V41H32zM34,40H35V41H34zM38,40H39V41H38zM39,40H40V41H39zM41,40H42V41H41zM42,40H43V41H42zM43,40H44V41H43zM45,40H46V41H45zM46,40H47V41H46zM47,40H48V41H47zM48,40H49V41H48zM49,40H50V41H49zM3,41H4V42H3zM4,41H5V42H4zM5,41H6V42H5zM9,41H10V42H9zM10,41H11V42H10zM13,41H14V42H13zM15,41H16V42H15zM18,41H19V42H18zM19,41H20V42H19zM21,41H22V42H21zM22,41H23V42H22zM27,41H28V42H27zM28,41H29V42H28zM30,41H31V42H30zM31,41H32V42H31zM33,41H34V42H33zM34,41H35V42H34zM41,41H42V42H41zM42,41H43V42H42zM46,41H47V42H46zM49,41H50V42H49zM50,41H51V42H50zM2,42H3V43H2zM3,42H4V43H3zM4,42H5V43H4zM8,42H9V43H8zM11,42H12V43H11zM12,42H13V43H12zM14,42H15V43H14zM15,42H16V43H15zM16,42H17V43H16zM18,42H19V43H18zM22,42H23V43H22zM23,42H24V43H23zM24,42H25V43H24zM25,42H26V43H25zM26,42H27V43H26zM27,42H28V43H27zM28,42H29V43H28zM29,42H30V43H29zM31,42H32V43H31zM32,42H33V43H32zM34,42H35V43H34zM39,42H40V43H39zM42,42H43V43H42zM43,42H44V43H43zM44,42H45V43H44zM45,42H46V43H45zM46,42H47V43H46zM10,43H11V44H10zM11,43H12V44H11zM13,43H14V44H13zM15,43H16V44H15zM16,43H17V44H16zM17,43H18V44H17zM18,43H19V44H18zM19,43H20V44H19zM20,43H21V44H20zM21,43H22V44H21zM23,43H24V44H23zM24,43H25V44H24zM28,43H29V44H28zM29,43H30V44H29zM34,43H35V44H34zM35,43H36V44H35zM36,43H37V44H36zM37,43H38V44H37zM38,43H39V44H38zM39,43H40V44H39zM41,43H42V44H41zM42,43H43V44H42zM46,43H47V44H46zM48,43H49V44H48zM50,43H51V44H50zM2,44H3V45H2zM3,44H4V45H3zM4,44H5V45H4zM5,44H6V45H5zM6,44H7V45H6zM7,44H8V45H7zM8,44H9V45H8zM12,44H13V45H12zM13,44H14V45H13zM15,44H16V45H15zM16,44H17V45H16zM17,44H18V45H17zM18,44H19V45H18zM19,44H20V45H19zM21,44H22V45H21zM22,44H23V45H22zM23,44H24V45H23zM24,44H25V45H24zM26,44H27V45H26zM28,44H29V45H28zM30,44H31V45H30zM36,44H37V45H36zM38,44H39V45H38zM40,44H41V45H40zM42,44H43V45H42zM44,44H45V45H44zM46,44H47V45H46zM48,44H49V45H48zM49,44H50V45H49zM50,44H51V45H50zM2,45H3V46H2zM8,45H9V46H8zM14,45H15V46H14zM17,45H18V46H17zM18,45H19V46H18zM19,45H20V46H19zM20,45H21V46H20zM22,45H23V46H22zM23,45H24V46H23zM24,45H25V46H24zM28,45H29V46H28zM30,45H31V46H30zM31,45H32V46H31zM34,45H35V46H34zM35,45H36V46H35zM38,45H39V46H38zM42,45H43V46H42zM46,45H47V46H46zM47,45H48V46H47zM49,45H50V46H49zM2,46H3V47H2zM4,46H5V47H4zM5,46H6V47H5zM6,46H7V47H6zM8,46H9V47H8zM11,46H12V47H11zM12,46H13V47H12zM13,46H14V47H13zM16,46H17V47H16zM17,46H18V47H17zM18,46H19V47H18zM19,46H20V47H19zM20,46H21V47H20zM23,46H24V47H23zM24,46H25V47H24zM25,46H26V47H25zM26,46H27V47H26zM27,46H28V47H27zM28,46H29V47H28zM29,46H30V47H29zM30,46H31V47H30zM33,46H34V47H33zM35,46H36V47H35zM36,46H37V47H36zM39,46H40V47H39zM40,46H41V47H40zM42,46H43V47H42zM43,46H44V47H43zM44,46H45V47H44zM45,46H46V47H45zM46,46H47V47H46zM48,46H49V47H48zM2,47H3V48H2zM4,47H5V48H4zM5,47H6V48H5zM6,47H7V48H6zM8,47H9V48H8zM10,47H11V48H10zM14,47H15V48H14zM17,47H18V48H17zM20,47H21V48H20zM23,47H24V48H23zM26,47H27V48H26zM27,47H28V48H27zM29,47H30V48H29zM30,47H31V48H30zM31,47H32V48H31zM32,47H33V48H32zM34,47H35V48H34zM39,47H40V48H39zM41,47H42V48H41zM42,47H43V48H42zM44,47H45V48H44zM45,47H46V48H45zM48,47H49V48H48zM2,48H3V49H2zM4,48H5V49H4zM5,48H6V49H5zM6,48H7V49H6zM8,48H9V49H8zM10,48H11V49H10zM11,48H12V49H11zM12,48H13V49H12zM15,48H16V49H15zM17,48H18V49H17zM21,48H22V49H21zM22,48H23V49H22zM23,48H24V49H23zM24,48H25V49H24zM28,48H29V49H28zM29,48H30V49H29zM31,48H32V49H31zM34,48H35V49H34zM35,48H36V49H35zM36,48H37V49H36zM38,48H39V49H38zM40,48H41V49H40zM41,48H42V49H41zM43,48H44V49H43zM44,48H45V49H44zM45,48H46V49H45zM46,48H47V49H46zM49,48H50V49H49zM50,48H51V49H50zM2,49H3V50H2zM8,49H9V50H8zM10,49H11V50H10zM11,49H12V50H11zM12,49H13V50H12zM15,49H16V50H15zM18,49H19V50H18zM19,49H20V50H19zM21,49H22V50H21zM23,49H24V50H23zM26,49H27V50H26zM27,49H28V50H27zM31,49H32V50H31zM32,49H33V50H32zM34,49H35V50H34zM36,49H37V50H36zM38,49H39V50H38zM40,49H41V50H40zM43,49H44V50H43zM48,49H49V50H48zM2,50H3V51H2zM3,50H4V51H3zM4,50H5V51H4zM5,50H6V51H5zM6,50H7V51H6zM7,50H8V51H7zM8,50H9V51H8zM10,50H11V51H10zM11,50H12V51H11zM15,50H16V51H15zM17,50H18V51H17zM18,50H19V51H18zM19,50H20V51H19zM20,50H21V51H20zM21,50H22V51H21zM27,50H28V51H27zM28,50H29V51H28zM31,50H32V51H31zM32,50H33V51H32zM33,50H34V51H33zM35,50H36V51H35zM37,50H38V51H37zM38,50H39V51H38zM40,50H41V51H40zM43,50H44V51H43zM44,50H45V51H44zM48,50H49V51H48zM49,50H50V51H49zM50,50H51V51H50z"/></svg></div>
+          <div class="details">
+            <div class="hint">Scan to add me to your contacts</div>
+                        <div><div class="k">Email</div><div class="v">roger@foreman-os.ca</div></div>
+            <div><div class="k">Web</div><div class="v">foreman-os.ca</div></div>
+          </div>
+          <div class="sheen"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+  <div class="tap" id="tap">Tap the card to turn it over</div>
+
+  <nav class="actions" id="actions">
+    <a class="btn primary" id="save" href="Roger-Flynn-Foreman.vcf" download="Roger-Flynn-Foreman.vcf">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
+      Save to my contacts</a>
+    <a class="btn wallet" id="wallet" href="Roger-Flynn-Foreman.pkpass" >
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5V8H3zM3 9.5h18V10H3zM3 11.5h18v6A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z" opacity=".9"/></svg>
+      Add to Apple Wallet</a>
+    <a class="btn" href="mailto:roger@foreman-os.ca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg>Email</a>
+    <a class="btn" href="https://foreman-os.ca" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>Website</a>
+    <button class="btn" id="share" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/></svg>Share card</button>
+  </nav>
+  <footer id="foot">EVERY WORKPLACE NEEDS A FOREMAN</footer>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+(()=>{
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const card = document.getElementById('card');
+
+/* guilloché rosette */
+const gl = document.getElementById('gl');
+let d='';
+for(let k=0;k<28;k++){
+  const r0=60+k*4.2; let p='';
+  for(let i=0;i<=360;i+=3){const a=i*Math.PI/180;const r=r0+6*Math.sin(a*9+k*.5);
+    const x=300+r*Math.cos(a), y=170+r*Math.sin(a); p+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);}
+  d+=`<path d="${p}Z"/>`;
+}
+gl.innerHTML=d;
+
+/* gold dust: converge, then drift */
+const cv=document.getElementById('dust'),cx=cv.getContext('2d');
+let W,H,DPR=Math.min(devicePixelRatio||1,2),P=[];
+function size(){W=cv.width=innerWidth*DPR;H=cv.height=innerHeight*DPR;cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px'}
+size();addEventListener('resize',size);
+const N=reduce?0:Math.round(Math.min(230,innerWidth*innerHeight/4500));
+const t0=performance.now();
+function target(){const r=card.getBoundingClientRect();return{x:(r.left+r.width/2)*DPR,y:(r.top+r.height/2)*DPR}}
+for(let i=0;i<N;i++){const a=Math.random()*Math.PI*2,rr=Math.max(innerWidth,innerHeight)*DPR*(.55+Math.random()*.4);
+  P.push({x:innerWidth*DPR/2+Math.cos(a)*rr,y:innerHeight*DPR/2+Math.sin(a)*rr,vx:0,vy:0,s:(Math.random()*1.9+.5)*DPR,tw:Math.random()*6.28,conv:Math.random()<.75,glow:Math.random()<.18})}
+let bursts=[];
+function frame(now){
+  const t=(now-t0)/1000;cx.clearRect(0,0,W,H);const T=target();
+  for(const p of P){
+    if(t<1.9&&p.conv){p.x+=(T.x-p.x)*.045;p.y+=(T.y-p.y)*.045}
+    else{ if(!p.free){p.free=1;const a=Math.random()*6.28,v=(Math.random()*1.4+.3)*DPR;p.vx=Math.cos(a)*v;p.vy=Math.sin(a)*v}
+      p.vx*=.985;p.vy=p.vy*.985-.006*DPR;p.x+=p.vx+Math.sin(t*.5+p.tw)*.12*DPR;p.y+=p.vy;
+      if(p.y<-10){p.y=H+10;p.x=Math.random()*W} if(p.x<-10)p.x=W+10; if(p.x>W+10)p.x=-10;}
+    const a=.35+.45*Math.sin(t*2+p.tw);
+    const al=Math.max(.12,a);
+    if(p.glow){const g=cx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.s*7);g.addColorStop(0,`rgba(255,236,190,${al*.55})`);g.addColorStop(1,'rgba(255,236,190,0)');cx.fillStyle=g;cx.beginPath();cx.arc(p.x,p.y,p.s*7,0,6.283);cx.fill()}
+    cx.beginPath();cx.fillStyle=`rgba(232,208,150,${al})`;cx.arc(p.x,p.y,p.s,0,6.283);cx.fill();
+  }
+  bursts=bursts.filter(b=>b.life>0);
+  for(const b of bursts){b.life-=1;b.x+=b.vx;b.y+=b.vy;b.vy+=.04*DPR;
+    cx.beginPath();cx.fillStyle=`rgba(255,236,190,${b.life/60})`;cx.arc(b.x,b.y,b.s,0,6.283);cx.fill()}
+  requestAnimationFrame(frame);
+}
+if(!reduce)requestAnimationFrame(frame);
+function burst(x,y){if(reduce)return;for(let i=0;i<26;i++){const a=Math.random()*6.283,v=(Math.random()*3+1)*DPR;
+  bursts.push({x:x*DPR,y:y*DPR,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1*DPR,s:(Math.random()*1.5+.6)*DPR,life:40+Math.random()*25})}}
+
+/* reveal */
+requestAnimationFrame(()=>card.classList.add('in'));
+const tag="Every workplace needs a Foreman.",tl=document.getElementById('tagline');
+function typeTag(){ if(reduce){tl.textContent=tag;return}
+  let i=0;const caret='<span class="caret"></span>';
+  const iv=setInterval(()=>{i++;tl.innerHTML=tag.slice(0,i)+caret;if(i>=tag.length){clearInterval(iv);setTimeout(()=>tl.textContent=tag,1600)}},55)}
+setTimeout(typeTag,reduce?0:2600);
+setTimeout(()=>{document.getElementById('actions').classList.add('show');document.getElementById('tap').classList.add('show');document.getElementById('foot').classList.add('show')},reduce?0:3300);
+
+/* tilt + holographic sheen */
+let flipped=false;
+function setTilt(nx,ny){ // nx,ny in -1..1
+  const max=11;
+  card.style.setProperty('--ry',(nx*max)+'deg');card.style.setProperty('--rx',(-ny*max*.8)+'deg');
+  card.style.setProperty('--mx',(50+nx*45)+'%');card.style.setProperty('--my',(40+ny*45)+'%');
+  card.style.setProperty('--sx',(50+nx*50)+'%');card.style.setProperty('--sy',(50+ny*50)+'%');
+  card.style.setProperty('--edge',(120+nx*60)+'deg');
+}
+if(!reduce){
+  addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const r=card.getBoundingClientRect();
+    setTilt(Math.max(-1,Math.min(1,(e.clientX-(r.left+r.width/2))/(r.width/1.2))),Math.max(-1,Math.min(1,(e.clientY-(r.top+r.height/2))/(r.height*1.4))))});
+  card.addEventListener('pointerleave',()=>setTilt(0,0));
+  let t=0;(function idle(){t+=.012;if(!window._gyro)setTilt(Math.sin(t)*.35,Math.cos(t*.8)*.25);requestAnimationFrame(idle)})();
+  addEventListener('pointermove',()=>{window._gyro=true},{once:true});
+}
+function onOrient(e){if(e.gamma==null)return;window._gyro=true;setTilt(Math.max(-1,Math.min(1,e.gamma/30)),Math.max(-1,Math.min(1,(e.beta-45)/30)))}
+let asked=false;
+function askGyro(){ if(asked||reduce)return;asked=true;
+  if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
+    DeviceOrientationEvent.requestPermission().then(s=>{if(s==='granted')addEventListener('deviceorientation',onOrient)}).catch(()=>{})}
+  else addEventListener('deviceorientation',onOrient)}
+
+function flip(e){askGyro();flipped=!flipped;card.classList.toggle('flipped',flipped);
+  card.setAttribute('aria-label',flipped?'Back of card with QR code. Tap to turn it back.':'Business card for Roger Flynn, Foreman OS. Tap to turn it over.');
+  const r=card.getBoundingClientRect();burst(e&&e.clientX?e.clientX:r.left+r.width/2,e&&e.clientY?e.clientY:r.top+r.height/2)}
+card.addEventListener('click',flip);
+card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}});
+
+/* share */
+const toast=document.getElementById('toast');
+function say(m){toast.textContent=m;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2200)}
+document.getElementById('share').addEventListener('click',async e=>{
+  burst(e.clientX,e.clientY);
+  const data={title:'Roger Flynn · Foreman OS',text:'Roger Flynn, Founder & Developer, Foreman OS. Every workplace needs a Foreman.',url:location.href.startsWith('http')?location.href:'https://foreman-os.ca'};
+  try{ if(navigator.share){await navigator.share(data)} else {await navigator.clipboard.writeText(data.url);say('Link copied')} }catch(_){}
+});
+document.getElementById('save').addEventListener('click',e=>burst(e.clientX,e.clientY));
+})();
+</script>
+</body>
+</html>
