@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2mcdVPOXDxWO5N7aDlx66myqnIgv26b7TX3OzYUPYk4=' 'sha256-ZmKbGtcOJfYa1abbzKX+fKHg7Jcn5wQzpshiBrAzUPU=' 'sha256-tB1oK/emzssb4NCeCmweWxJ9ZS1KqV+tQNPmkqHePBU=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src blob: https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src data: blob:; connect-src https: data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2mcdVPOXDxWO5N7aDlx66myqnIgv26b7TX3OzYUPYk4=' 'sha256-JJgdm0vb7CDXsLah96pWy3+BxEbwdRvBqQv7iLAAMv8=' 'sha256-tB1oK/emzssb4NCeCmweWxJ9ZS1KqV+tQNPmkqHePBU=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src blob: https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src data: blob:; connect-src https: data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -2441,9 +2441,299 @@ function invoiceMailto(inv, cust){
   const lines = billLines(inv);
   if(invoicePaidAmount(inv)>0){ lines.push(`Paid to date: ${money(invoicePaidAmount(inv))}`); lines.push(`Balance due: ${money(invoiceBalance(inv))}`); }
   const subject = `Invoice ${invoiceNo(inv)} from ${b.name||"us"}`;
-  const body = `Hi ${inv.customer},\n\nHere is invoice ${invoiceNo(inv)}${b.name?` from ${b.name}`:""} for ${money(invoiceBalance(inv)>0 && invoicePaidAmount(inv)>0 ? invoiceBalance(inv) : invoiceTotal(inv))}${inv.dueDate?`, due ${inv.dueDate}`:""}.\n\n${lines.join("\n")}${(b.invoiceTerms||"").trim()?`\n\n${b.invoiceTerms.trim()}`:""}${b.taxNumber?`\n\nGST/HST no. ${b.taxNumber}`:""}\n\nThanks,\n${signOff()}`;
+  const body = `Hi ${inv.customer},\n\nHere is invoice ${invoiceNo(inv)}${b.name?` from ${b.name}`:""} for ${money(invoiceBalance(inv)>0 && invoicePaidAmount(inv)>0 ? invoiceBalance(inv) : invoiceTotal(inv))}${inv.dueDate?`, due ${inv.dueDate}`:""}. The invoice is attached as a PDF.\n\n${lines.join("\n")}${(b.invoiceTerms||"").trim()?`\n\n${b.invoiceTerms.trim()}`:""}${b.taxNumber?`\n\nGST/HST no. ${b.taxNumber}`:""}\n\nThanks,\n${signOff()}`;
   const to = String((cust && cust.email)||"").replace(/[^\w.+@-]/g,"");
   return `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+/* ========================= INVOICE PDF =========================
+   The customer gets the invoice as a real PDF file, not only as text in an
+   email. Foreman writes the PDF itself, here in the browser: no outside
+   service, no account, works offline. It shows the same numbers as the
+   invoice on screen (they come from the same functions), with the logo and
+   colour from Business Setup. Text is real text (Helvetica), so the
+   customer can search it and copy from it. The email still goes from the
+   owner's own mail app; Foreman never sends anything itself. */
+const PDF_WIDTHS = {
+  F1:[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,350,556,350,222,556,333,1000,556,556,333,1000,667,333,1000,350,611,350,350,222,222,333,333,350,556,1000,333,1000,500,333,944,350,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500],
+  F2:[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,350,556,350,278,556,500,1000,556,556,333,1000,667,333,1000,350,611,350,350,278,278,500,500,350,556,1000,333,1000,556,333,944,350,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556]
+};
+// Characters past Latin-1 that Helvetica's Windows encoding still has.
+const PDF_WIN = {0x20AC:128,0x201A:130,0x0192:131,0x201E:132,0x2026:133,0x2020:134,0x2021:135,0x02C6:136,0x2030:137,0x0160:138,0x2039:139,0x0152:140,0x017D:142,0x2018:145,0x2019:146,0x201C:147,0x201D:148,0x2022:149,0x2013:150,0x2014:151,0x02DC:152,0x2122:153,0x0161:154,0x203A:155,0x0153:156,0x017E:158,0x0178:159};
+// Spaces and dashes that number formatting in some languages uses.
+const PDF_SUB = {0x2212:"-",0x2010:"-",0x2011:"-",0x202F:" ",0x2009:" ",0x2007:" ",0x2002:" ",0x2003:" ",0x200B:"",0xFEFF:""};
+// Text turned into the bytes the PDF font can show. Accented letters (é, ç,
+// ü...) are kept; a character the font doesn't have becomes "?".
+function pdfBytes(str){
+  let out = "";
+  for(const ch of String(str==null ? "" : str).normalize("NFC")){
+    const c = ch.codePointAt(0);
+    if(c===9 || c===10 || c===13){ out += " "; continue; }
+    if(c in PDF_SUB){ out += PDF_SUB[c]; continue; }
+    if((c>=32 && c<127) || (c>=160 && c<=255)) out += String.fromCharCode(c);
+    else if(PDF_WIN[c]) out += String.fromCharCode(PDF_WIN[c]);
+    else if(c>=0x300 && c<0x370) continue; // a stray accent mark on its own
+    else if(c>=0x1F000 || (c>=0x2600 && c<0x27C0) || (c>=0xFE00 && c<0xFE10) || c===0x200D) continue; // emoji: left out
+    else out += "?";
+  }
+  return out;
+}
+function pdfWidth(bytes, font, size){
+  const t = PDF_WIDTHS[font]; let w = 0;
+  for(let i=0;i<bytes.length;i++){ const c = bytes.charCodeAt(i); w += (c>=32 ? t[c-32] : 0) || 556; }
+  return w*size/1000;
+}
+function pdfStr(bytes){
+  return "(" + bytes.replace(/[\\()]/g, m=>"\\"+m).replace(/[\x80-\xff]/g, m=>"\\"+m.charCodeAt(0).toString(8).padStart(3,"0")) + ")";
+}
+// Text broken into lines that fit maxW points; very long words are split.
+function pdfWrap(text, font, size, maxW){
+  const lines = [];
+  String(text==null ? "" : text).split(/\r?\n/).forEach(par=>{
+    if(!par.trim()){ lines.push(""); return; }
+    let line = "";
+    for(let w of pdfBytes(par).split(/ +/)){
+      if(!w) continue;
+      while(pdfWidth(w, font, size) > maxW && w.length>1){
+        let n = w.length; while(n>1 && pdfWidth(w.slice(0,n), font, size) > maxW) n--;
+        if(line){ lines.push(line); line = ""; }
+        lines.push(w.slice(0,n)); w = w.slice(n);
+      }
+      const next = line ? line+" "+w : w;
+      if(pdfWidth(next, font, size) <= maxW) line = next; else { lines.push(line); line = w; }
+    }
+    if(line) lines.push(line);
+  });
+  while(lines.length && lines[lines.length-1]==="") lines.pop();
+  return lines;
+}
+// The logo as a JPEG on white, ready to put in a PDF. Kept once made, so the
+// Email button can make the PDF straight away when tapped.
+let pdfLogoCache = {src:null, val:null};
+function pdfLogoSrc(){
+  const src = state.brand && state.brand.logo;
+  return src && /^data:image\/(png|jpeg|webp|svg\+xml);/.test(src) ? src : null;
+}
+async function pdfLogo(){
+  const src = pdfLogoSrc();
+  if(!src) return null;
+  if(pdfLogoCache.src===src) return pdfLogoCache.val;
+  let val = null;
+  try{
+    const img = new Image(); img.src = src;
+    if(img.decode) await img.decode(); else await new Promise((res,rej)=>{ img.onload = res; img.onerror = rej; });
+    const w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height;
+    if(!w0 || !h0) throw new Error("logo has no size");
+    // Sharp when printed: about 3 pixels for every point it fills on the page.
+    const scale = Math.min(1, 600/w0, 240/h0) || 1;
+    const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w0*scale)); c.height = Math.max(1, Math.round(h0*scale));
+    const ctx = c.getContext && c.getContext("2d"); if(!ctx) throw new Error("no canvas");
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    const url = c.toDataURL("image/jpeg", 0.92);
+    if(!/^data:image\/jpeg;base64,/.test(url)) throw new Error("no jpeg");
+    val = {data: atob(url.split(",")[1]), w: c.width, h: c.height};
+  }catch(e){ val = null; }
+  pdfLogoCache = {src, val};
+  return val;
+}
+function pdfLogoNow(){ const src = pdfLogoSrc(); return src && pdfLogoCache.src===src ? pdfLogoCache.val : null; }
+
+// The invoice as PDF file bytes (US Letter, the usual paper size in Canada).
+function invoicePdf(inv, opts={}){
+  const b = state.business;
+  const cust = opts.cust!==undefined ? opts.cust : state.customers.find(c=>(c.name||"").trim().toLowerCase()===(inv.customer||"").trim().toLowerCase());
+  const logo = opts.logo || null;
+  const W = 612, H = 792, M = 50, BOTTOM = H-60;
+  const brandHex = (state.brand && state.brand.color) || DOC_DEFAULT_COLOR;
+  const bar = hexToRgb(brandHex) || hexToRgb(DOC_DEFAULT_COLOR);
+  const accent = hexToRgb(docInk(brandHex));
+  const soft = bar.map(v=>Math.round(255-(255-v)*0.10));
+  const INK = [28,30,33], DIM = [90,96,104], LINE = [214,218,223];
+  const col = (c)=>c.map(v=>(v/255).toFixed(3)).join(" ");
+  const B = pdfBytes;
+  const pages = []; let ops = null; let y = 0;
+  // Positions are measured from the top of the page; the PDF counts from the bottom.
+  const text = (x, top, s, o={})=>{
+    if(!s) return;
+    const font = o.font||"F1", size = o.size||10;
+    let px = x; const w = pdfWidth(s, font, size);
+    if(o.align==="right") px = x-w; else if(o.align==="center") px = x-w/2;
+    ops.push(`BT /${font} ${size} Tf ${col(o.color||INK)} rg ${px.toFixed(2)} ${(H-top).toFixed(2)} Td ${pdfStr(s)} Tj ET`);
+  };
+  const rect = (x, top, w, h, c)=>ops.push(`${col(c)} rg ${x.toFixed(2)} ${(H-top-h).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f`);
+  const hline = (x1, x2, top, c=LINE, wd=0.75)=>ops.push(`${col(c)} RG ${wd} w ${x1.toFixed(2)} ${(H-top).toFixed(2)} m ${x2.toFixed(2)} ${(H-top).toFixed(2)} l S`);
+  const newPage = ()=>{ ops = []; pages.push(ops); rect(0, 0, W, 7, bar); y = 40; };
+  const no = inv.number ? String(inv.number) : "Draft";
+
+  // --- Letterhead: who it's from, and what it is ---
+  newPage();
+  let left = 44;
+  if(logo){
+    const scale = Math.min(170/logo.w, 56/logo.h);
+    const dw = logo.w*scale, dh = logo.h*scale;
+    ops.push(`q ${dw.toFixed(2)} 0 0 ${dh.toFixed(2)} ${M.toFixed(2)} ${(H-left-dh).toFixed(2)} cm /Im1 Do Q`);
+    left += dh + 8;
+  }
+  pdfWrap(b.name || "", "F2", 16, 300).forEach(l=>{ left += 17; text(M, left, l, {font:"F2", size:16}); });
+  left += 4;
+  [b.location, b.phone, b.email, b.website].filter(Boolean).forEach(s=>pdfWrap(s, "F1", 9, 300).forEach(l=>{ left += 12; text(M, left, l, {size:9, color:DIM}); }));
+  if(b.taxNumber){ left += 12; text(M, left, B(`GST/HST no. ${b.taxNumber}`), {size:9, color:DIM}); }
+  let right = 44+22;
+  text(W-M, right, B("INVOICE"), {font:"F2", size:22, color:accent, align:"right"});
+  [[ "Invoice no.", no ], [ "Issue date", invoiceIssued(inv) || "-" ], [ "Due date", inv.dueDate || "On receipt" ]].forEach(([k,v])=>{
+    right += 15;
+    text(W-M, right, B(v), {font:"F2", size:10, align:"right"});
+    text(W-M-pdfWidth(B(v), "F2", 10)-8, right, B(k), {size:10, color:DIM, align:"right"});
+  });
+  y = Math.max(left, right) + 18;
+  hline(M, W-M, y); y += 22;
+
+  // --- Bill to, and the amount due ---
+  const total = invoiceTotal(inv), paid = invoicePaidAmount(inv), balance = invoiceBalance(inv);
+  const due = paid>0 && total>0 ? balance : total;
+  // Marked Paid by hand, with no payment written down: still shown as paid.
+  const markedPaid = inv.status==="Paid" && !(paid>0) && total>0;
+  const boxW = 200, boxX = W-M-boxW, boxTop = y-12;
+  rect(boxX, boxTop, boxW, 62, soft);
+  text(boxX+14, boxTop+18, B(markedPaid ? "PAID" : paid>0 && balance<=0.005 ? "PAID IN FULL" : "AMOUNT DUE"), {font:"F2", size:8, color:DIM});
+  text(boxX+14, boxTop+42, B(money(due)), {font:"F2", size:20, color:accent});
+  const lastPay = invoicePayments(inv).map(p=>p.date||"").sort().pop();
+  text(boxX+14, boxTop+55, B(markedPaid ? "Thank you" : paid>0 && balance<=0.005 ? (lastPay ? `Thank you. Paid ${lastPay}` : "Thank you") : inv.dueDate ? `Due ${inv.dueDate}` : "Due on receipt"), {size:8.5, color:DIM});
+  let bt = y;
+  text(M, bt, B("BILL TO"), {font:"F2", size:8, color:DIM});
+  pdfWrap(inv.customer || "", "F2", 11, boxX-M-20).forEach(l=>{ bt += 15; text(M, bt, l, {font:"F2", size:11}); });
+  const extra = cust ? [cust.company && cust.company.trim().toLowerCase()!==String(inv.customer||"").trim().toLowerCase() ? cust.company : "", cust.email, cust.phone].filter(Boolean) : [];
+  extra.forEach(s=>pdfWrap(s, "F1", 9, boxX-M-20).forEach(l=>{ bt += 12; text(M, bt, l, {size:9, color:DIM}); }));
+  y = Math.max(bt, boxTop+62) + 26;
+
+  // --- Line items ---
+  const cQty = W-M-178, cUnit = W-M-92, cAmt = W-M, descW = cQty-M-46;
+  const head = ()=>{
+    rect(M, y-14, W-2*M, 21, soft);
+    text(M+8, y, B("Description"), {font:"F2", size:9});
+    text(cQty, y, B("Qty"), {font:"F2", size:9, align:"right"});
+    text(cUnit, y, B("Unit price"), {font:"F2", size:9, align:"right"});
+    text(cAmt-8, y, B("Amount"), {font:"F2", size:9, align:"right"});
+    y += 21;
+  };
+  const room = (h)=>{ if(y + h > BOTTOM){ newPage(); text(M, y, B(`Invoice no. ${no} (continued)`), {font:"F2", size:10, color:DIM}); y += 28; return true; } return false; };
+  head();
+  const items = inv.items || [];
+  if(!items.length){ text(M+8, y, B("No line items."), {size:10, color:DIM}); y += 18; }
+  items.forEach(i=>{
+    const lines = pdfWrap(i.desc || "", "F1", 10, descW);
+    if(!lines.length) lines.push("");
+    const h = lines.length*13 + 9;
+    if(room(h)) head();
+    lines.forEach((l, k)=>text(M+8, y + k*13, l, {size:10}));
+    text(cQty, y, B(i.qty!=null ? String(i.qty) : "1"), {size:10, align:"right"});
+    text(cUnit, y, B(money(i.unit!=null ? i.unit : i.amount)), {size:10, align:"right"});
+    text(cAmt-8, y, B(money(i.amount)), {size:10, align:"right"});
+    y += h - 9;
+    hline(M, W-M, y-4); y += 13;
+  });
+
+  // --- Totals ---
+  const rows = [["Subtotal", money(invoiceSubtotal(inv))]];
+  invoiceTaxLines(inv).forEach(t=>rows.push([`${t.label} (${t.rate}%)`, money(t.amount)]));
+  rows.push(["Total", money(total), "bold"]);
+  if(paid>0 && total>0){ rows.push(["Paid to date", money(-paid)]); rows.push(["Balance due", money(balance), "due"]); }
+  room(rows.length*17 + 10);
+  y += 4;
+  const tL = W-M-240;
+  rows.forEach(([k, v, kind])=>{
+    if(kind){ hline(tL, W-M, y-11, kind==="due" ? accent : INK, kind==="due" ? 1.2 : 0.9); y += 3; }
+    const o = kind ? {font:"F2", size:kind==="due" ? 12 : 11, color:kind==="due" ? accent : INK} : {size:10};
+    text(tL, y, B(k), kind ? o : {size:10, color:DIM});
+    text(cAmt-8, y, B(v), Object.assign({}, o, {align:"right"}));
+    y += kind ? 20 : 16;
+  });
+
+  // --- Payments already received ---
+  const pays = invoicePayments(inv);
+  if(pays.length){
+    y += 10; room(24 + pays.length*15);
+    text(M, y, B("PAYMENTS RECEIVED"), {font:"F2", size:8, color:DIM}); y += 15;
+    pays.forEach(p=>{
+      room(15);
+      text(M, y, B(p.date || ""), {size:9.5});
+      text(M+80, y, B(`${p.method||"Payment"}${p.note ? ` - ${p.note}` : ""}`.slice(0, 90)), {size:9.5});
+      text(cAmt-8, y, B(money(p.amount)), {size:9.5, align:"right"});
+      y += 15;
+    });
+  }
+
+  // --- Payment terms / note from Business Setup ---
+  const terms = (b.invoiceTerms || "").trim();
+  if(terms){
+    y += 14;
+    const tl = pdfWrap(terms, "F1", 9.5, W-2*M);
+    room(Math.min(tl.length, 6)*13 + 6);
+    tl.forEach(l=>{ room(13); text(M, y, l, {size:9.5, color:DIM}); y += 13; });
+  }
+
+  // --- Footer on every page ---
+  pages.forEach((p, n)=>{
+    ops = p;
+    hline(M, W-M, H-42, LINE, 0.5);
+    const foot = [b.name, `Invoice no. ${no}`, pages.length>1 ? `Page ${n+1} of ${pages.length}` : ""].filter(Boolean).join("  |  ");
+    text(W/2, H-28, B(foot), {size:8, color:DIM, align:"center"});
+  });
+
+  // --- Put the file together ---
+  const objs = [];
+  const add = (s)=>{ objs.push(s); return objs.length; };
+  const catalog = add(null), pagesObj = add(null);
+  const f1 = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+  const f2 = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+  const now = new Date(); const p2 = (n)=>String(n).padStart(2,"0");
+  const stamp = `D:${now.getFullYear()}${p2(now.getMonth()+1)}${p2(now.getDate())}${p2(now.getHours())}${p2(now.getMinutes())}${p2(now.getSeconds())}`;
+  const info = add(`<< /Title ${pdfStr(B(`Invoice ${no}${b.name ? ` from ${b.name}` : ""}`))} /Author ${pdfStr(B(b.name||""))} /Creator (Foreman OS) /Producer (Foreman OS) /CreationDate (${stamp}) >>`);
+  const img = logo ? add(`<< /Type /XObject /Subtype /Image /Width ${logo.w} /Height ${logo.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${logo.data.length} >>\nstream\n${logo.data}\nendstream`) : 0;
+  const kids = [];
+  pages.forEach((p, n)=>{
+    const content = p.join("\n");
+    const cObj = add(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+    const res = `<< /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >>${img && n===0 ? ` /XObject << /Im1 ${img} 0 R >>` : ""} >>`;
+    kids.push(add(`<< /Type /Page /Parent ${pagesObj} 0 R /MediaBox [0 0 ${W} ${H}] /Resources ${res} /Contents ${cObj} 0 R >>`));
+  });
+  objs[catalog-1] = `<< /Type /Catalog /Pages ${pagesObj} 0 R >>`;
+  objs[pagesObj-1] = `<< /Type /Pages /Kids [${kids.map(k=>`${k} 0 R`).join(" ")}] /Count ${kids.length} >>`;
+  let out = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n";
+  const offs = [];
+  objs.forEach((o, i)=>{ offs.push(out.length); out += `${i+1} 0 obj\n${o}\nendobj\n`; });
+  const xref = out.length;
+  out += `xref\n0 ${objs.length+1}\n0000000000 65535 f \n` + offs.map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("");
+  out += `trailer\n<< /Size ${objs.length+1} /Root ${catalog} 0 R /Info ${info} 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  const bytes = new Uint8Array(out.length);
+  for(let i=0;i<out.length;i++) bytes[i] = out.charCodeAt(i) & 255;
+  return bytes;
+}
+function invoicePdfName(inv){
+  const biz = String(state.business.name||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9 -]+/g,"").trim().replace(/\s+/g,"-").slice(0,40);
+  return `Invoice-${inv.number || "draft"}${biz ? "-"+biz : ""}.pdf`;
+}
+function invoicePdfFile(inv, cust){
+  return new File([invoicePdf(inv, {logo: pdfLogoNow(), cust})], invoicePdfName(inv), {type:"application/pdf"});
+}
+function downloadFile(file){
+  const url = URL.createObjectURL(file);
+  const a = document.createElement("a"); a.href = url; a.download = file.name;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url), 4000);
+}
+// Can this browser hand a PDF to the phone's or computer's share sheet (and
+// from there to Mail, Gmail or Outlook, with the PDF attached)?
+function canSharePdf(){
+  try{
+    return !!(navigator.share && navigator.canShare && navigator.canShare({files:[new File(["%PDF-1.4"], "invoice.pdf", {type:"application/pdf"})]}));
+  }catch(e){ return false; }
+}
+// The short note that goes with the PDF when it's shared.
+function invoiceShareText(inv){
+  const b = state.business;
+  const amt = invoicePaidAmount(inv)>0 && invoiceBalance(inv)>0 ? invoiceBalance(inv) : invoiceTotal(inv);
+  return `Hi ${inv.customer},\n\nHere is invoice ${invoiceNo(inv)}${b.name?` from ${b.name}`:""} for ${money(amt)}${inv.dueDate?`, due ${inv.dueDate}`:""}. The invoice is attached as a PDF.\n\nThanks,\n${signOff()}`;
 }
 function renderInvoices(panel){
   ensureInvoiceNumbers();
@@ -2576,10 +2866,12 @@ function renderInvoiceDetail(panel, inv){
             return extra.length ? `<div style="font-size:.8rem;color:var(--text-dim);line-height:1.5;">${extra.map(escapeHtml).join("<br>")}</div>` : ""; })()}
         </div>
         <div>
-          <a class="btn ghost small no-print" id="invEmail" href="${escapeHtml(invoiceMailto(inv, cust))}" title="Opens your email app with the invoice written out. Nothing is sent until you press Send there.">Email</a>
+          <a class="btn ghost small no-print" id="invEmail" href="${escapeHtml(invoiceMailto(inv, cust))}" title="Makes a PDF of this invoice and opens your email app with it, ready to send. Nothing is sent until you press Send there.">Email PDF</a>
+          <button class="btn ghost small no-print" id="invPdf" type="button" title="Saves this invoice as a PDF file you can attach or keep.">Download PDF</button>
           <button class="btn ghost small no-print" id="invDuplicate" type="button">Duplicate</button>
           <button class="btn ghost small no-print" id="invPrint">Print / Save as PDF</button>
           <button class="btn ghost small no-print" id="invClose">Close</button>
+          <div class="no-print" id="invEmailMsg" role="status" style="font-size:.8rem;color:var(--text-dim);margin-top:6px;max-width:420px;"></div>
         </div>
       </div>
       <table style="margin:14px 0;">
@@ -2763,7 +3055,36 @@ function renderInvoiceDetail(panel, inv){
     activeInvoiceId = copy.id; editingItemId = null;
     saveState(); renderInvoices(panel);
   };
-  document.getElementById("invEmail").addEventListener("click", ()=>{ logAudit("Invoices", `Opened an email draft of ${invoiceNo(inv)} to ${inv.customer}`); saveState(); });
+  // Email PDF: on phones (and computers that have a share sheet) the PDF goes
+  // straight into the owner's mail app as an attachment. Elsewhere the PDF is
+  // saved first and the email opens written out, ready for it to be attached.
+  pdfLogo();
+  const emailMsg = (t)=>{ const el = document.getElementById("invEmailMsg"); if(el) el.textContent = t; };
+  const toAddr = cust && cust.email ? String(cust.email).trim() : "";
+  const saveAndOpenEmail = (file, link)=>{
+    downloadFile(file);
+    logAudit("Invoices", `Saved ${file.name} and opened an email draft of ${invoiceNo(inv)} to ${inv.customer}`); saveState();
+    emailMsg(`${file.name} is saved in your Downloads. Attach it to the email that opened${toAddr?` to ${toAddr}`:""}, then press Send.`);
+    if(link){ const a = document.createElement("a"); a.href = invoiceMailto(inv, cust); a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); }
+  };
+  document.getElementById("invEmail").addEventListener("click", (e)=>{
+    const file = invoicePdfFile(inv, cust);
+    if(canSharePdf()){
+      e.preventDefault();
+      emailMsg(`Pick your email app${toAddr?`, then send it to ${toAddr}`:""}. The PDF is attached.`);
+      navigator.share({files:[file], title:`Invoice ${invoiceNo(inv)} from ${state.business.name||"us"}`, text: invoiceShareText(inv)})
+        .then(()=>{ logAudit("Invoices", `Shared ${file.name} (invoice ${invoiceNo(inv)} for ${inv.customer})`); saveState(); emailMsg(`The invoice PDF went to the app you picked${toAddr?`. Send it to ${toAddr}`:""}.`); })
+        .catch(err=>{ if(err && err.name==="AbortError"){ emailMsg(""); return; } saveAndOpenEmail(file, true); });
+      return;
+    }
+    saveAndOpenEmail(file, false); // the link itself opens the email
+  });
+  document.getElementById("invPdf").onclick = ()=>{
+    const file = invoicePdfFile(inv, cust);
+    downloadFile(file);
+    logAudit("Invoices", `Downloaded ${file.name} (invoice ${invoiceNo(inv)} for ${inv.customer})`); saveState();
+    emailMsg(`${file.name} is saved in your Downloads.`);
+  };
   document.getElementById("invClose").onclick = ()=>{ activeInvoiceId = null; editingItemId = null; renderInvoices(panel); };
   document.getElementById("invPrint").onclick = ()=>{
     logAudit("Invoices", `Printed invoice ${invoiceNo(inv)}: ${inv.customer}`);
