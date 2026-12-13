@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2mcdVPOXDxWO5N7aDlx66myqnIgv26b7TX3OzYUPYk4=' 'sha256-hMEWkvHDkigUQPlur+Scssq4vl2El6fS/ks1dhBepic=' 'sha256-tB1oK/emzssb4NCeCmweWxJ9ZS1KqV+tQNPmkqHePBU=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src blob: https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src data: blob:; connect-src https: data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2mcdVPOXDxWO5N7aDlx66myqnIgv26b7TX3OzYUPYk4=' 'sha256-2eLxIr0l4y2tAsf5jSBXXAkXCcn2I5G6Hz0rpt1AAm4=' 'sha256-tB1oK/emzssb4NCeCmweWxJ9ZS1KqV+tQNPmkqHePBU=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src blob: https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src data: blob:; connect-src https: data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -72,7 +72,7 @@
   #lockOverlay{position:fixed;inset:0;background:var(--side-bg);display:none;align-items:center;justify-content:center;z-index:9999;padding:20px;}
   .lock-card{background:var(--panel);border-radius:12px;padding:32px 30px;max-width:340px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.35);}
   .appshell{display:grid;grid-template-columns:236px 1fr;min-height:100vh;}
-  @media (max-width:820px){.appshell{grid-template-columns:minmax(0,1fr);}}
+  @media (max-width:820px){.appshell{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;}}
 
   .sidebar{min-width:0;background:var(--side-bg);color:var(--side-text);padding:22px 14px 24px;display:flex;flex-direction:column;gap:20px;}
   @media (max-width:820px){.sidebar{padding:16px 14px 10px;}}
@@ -82,6 +82,12 @@
   .wordmark small{display:block;font-family:var(--sans);font-weight:500;font-size:.62rem;letter-spacing:.08em;color:var(--amber);margin-top:5px;text-transform:uppercase;}
   #bizTitle{font-size:.86rem;font-weight:600;color:var(--side-text);margin-top:12px;}
   #bizSub{font-size:.76rem;color:var(--side-text-dim);margin-top:2px;}
+  .app-notice{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:2000;max-width:min(560px,calc(100% - 24px));display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;background:#1c1e21;color:#fff;border-left:4px solid var(--amber-btn);border-radius:10px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.25);font-size:.86rem;line-height:1.4;}
+  .app-notice.error{border-left-color:#E0675C;}
+  .app-notice span{flex:1 1 260px;}
+  .app-notice .btn{background:#fff;color:#1c1e21;border-color:#fff;}
+  .app-notice .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.5);}
+  @media print{.app-notice{display:none;}}
   .save-flash{font-size:.7rem;color:var(--amber);opacity:0;transition:opacity .25s ease;display:block;margin-top:8px;}
   .save-flash.error{color:#F2B8A8;font-weight:700;line-height:1.35;}
   .save-flash.show{opacity:1;}
@@ -359,6 +365,7 @@
 </style>
 </head>
 <body>
+<div class="demo-banner" style="background:#7A5A22;color:#fff;padding:10px 16px;font-size:.85rem;text-align:center;position:sticky;top:0;z-index:50;">You&#39;re viewing a live demo — nothing you enter here is saved. <a href="index.html#pricing" style="color:#fff;text-decoration:underline;font-weight:700;">Get your own copy →</a></div>
 <textarea id="setupAssistantSource" style="display:none" aria-hidden="true">
 # Business Setup &amp; Operations Assistant — Project Instructions
 
@@ -454,7 +461,7 @@ const CORE_KEY = "business-os-core-v1";
 
 function defaultState(){
   return {
-    business:{name:"",industry:"",location:"",phone:"",email:"",website:"",hours:"",employees:"",established:"",goalRevenue:"",goalProfit:"",goalCustomers:"",taxNumber:"",defaultTax:"",invoiceTerms:"",lateRate:""},
+    business:{name:"",industry:"",location:"",phone:"",email:"",website:"",hours:"",employees:"",established:"",goalRevenue:"",goalProfit:"",goalCustomers:"",taxNumber:"",defaultTax:"",invoiceTerms:"",lateRate:"",etransferEmail:"",hourlyRate:""},
     brand:{tagline:"",mission:"",values:"",voice:"",audience:"",logo:"",color:""},
     appearance:{theme:"light",accent:"foreman"},
     finance:{transactions:[]},
@@ -485,6 +492,9 @@ function defaultState(){
     localAi:{enabled:false},
     onboarding:{dismissed:false},
     vehicle:{trips:[], odometer:{}, expenseCategories:[]},
+    timeEntries:[],
+    timer:null,
+    bills:[],
     automation:{enabled:false, workerUrl:"", secret:"", lastSyncAt:"", lastResultsAt:""},
     automationQueue:{},
     botOffers:{snoozed:{}},
@@ -500,6 +510,7 @@ function logAudit(action, detail){
 }
 let state = defaultState();
 let storageLoadFailed = "";
+let knownRev = null, staleTab = false;
 
 async function loadAll(){
   try{
@@ -510,6 +521,7 @@ async function loadAll(){
     // Never save a blank copy over data that is there but couldn't be read.
     if(e && e.bigStore) storageLoadFailed = e.message;
   }
+  if(window.foremanTabGuard) knownRev = window.foremanTabGuard.read();
   normalizeState();
 }
 // Older saved copies (and imported files) may predate newer fields — fill
@@ -520,9 +532,10 @@ function normalizeState(){
   state.brand = Object.assign({}, d.brand, state.brand||{});
   state.appearance = Object.assign({}, d.appearance, state.appearance||{});
   if(!state.finance || !Array.isArray(state.finance.transactions)) state.finance = {transactions:[]};
-  ["customers","pipeline","tasks","content","documents","invoices","estimates","catalog","vendors","inventory","recurring","employees","payRuns","locations","taxChecklist","auditLog","supervisorLog","automationSeen"].forEach(k=>{
+  ["customers","pipeline","tasks","content","documents","invoices","estimates","catalog","vendors","inventory","recurring","employees","payRuns","locations","taxChecklist","auditLog","supervisorLog","automationSeen","timeEntries","bills"].forEach(k=>{
     if(!Array.isArray(state[k])) state[k] = [];
   });
+  if(!state.timer || typeof state.timer!=="object" || !SAFE_DATE_RE.test(String(state.timer.start||"")) || isNaN(new Date(state.timer.start))) state.timer = null;
   if(!state.onboarding || typeof state.onboarding!=="object") state.onboarding = {dismissed:false};
   if(!state.vehicle || typeof state.vehicle!=="object") state.vehicle = {};
   if(!Array.isArray(state.vehicle.trips)) state.vehicle.trips = [];
@@ -636,11 +649,19 @@ async function saveState(){
   // must never take the real data save down with it. The actual save always
   // happens regardless of whether the backup succeeded.
   if(storageLoadFailed){ flashSaveError(storageLoadFailed + " Nothing was saved, so it isn't overwritten. Reload the page; if this keeps happening, restore your latest backup (Data & Backup)."); return false; }
+  const guard = !window.__FOREMAN_DEMO_MODE__ && window.foremanTabGuard;
+  if(guard && (staleTab || guard.read() !== knownRev)){
+    staleTab = true; showStaleTabNotice();
+    flashSaveError("Not saved: Foreman was changed in another tab or window. Reload this page to see the latest, then make this change again.");
+    return false;
+  }
   let backedUp = false;
   try{ backedUp = maybeAutoBackup(); }catch(e){ console.error("auto-backup failed (data save continues regardless)", e); }
   try{
     /* demo: nothing is saved */
+    if(guard){ const r = guard.stamp(); if(r) knownRev = r; }
     flashSaved(backedUp ? "Saved · backed up" : "Saved");
+    askPersistentStorage();
     scheduleAutomationAutoSync();
     return true;
   }catch(e){
@@ -649,6 +670,50 @@ async function saveState(){
     return false;
   }
 }
+/* A second tab or window saved after this one loaded. Saving here would put
+   the older copy back over the newer one, so this tab stops saving and asks
+   for a reload instead. */
+function showStaleTabNotice(){
+  if(document.getElementById("staleTabNotice")) return;
+  const box = document.createElement("div");
+  box.id = "staleTabNotice"; box.setAttribute("role", "alert"); box.className = "app-notice";
+  box.innerHTML = `<span>Foreman was changed in another tab or window. Reload to see the latest before you make more changes here.</span><button type="button" class="btn small" id="staleTabReload">Reload now</button>`;
+  document.body.appendChild(box);
+  box.querySelector("#staleTabReload").onclick = ()=>location.reload();
+}
+/* Browsers may clear a website's saved data when the device runs low on
+   space, and Safari can clear it after a stretch without visits. Once there
+   is real data, Foreman asks the browser to keep it ("persistent storage").
+   Backups still matter: this only stops automatic clean-up. */
+let persistAsked = false;
+function askPersistentStorage(force){
+  if(window.__FOREMAN_DEMO_MODE__ || !IS_STANDALONE || (persistAsked && !force) || !hasMeaningfulData()) return Promise.resolve(window.__foremanPersisted);
+  persistAsked = true;
+  const st = typeof navigator!=="undefined" && navigator.storage;
+  if(!st || !st.persist) return Promise.resolve(window.__foremanPersisted = undefined);
+  return Promise.resolve(st.persisted ? st.persisted() : false)
+    .then(p=> p ? true : st.persist())
+    .then(p=>{ window.__foremanPersisted = !!p; return !!p; })
+    .catch(()=>undefined);
+}
+/* If a screen ever hits a bug, say so plainly instead of leaving a half-drawn
+   page. Saved data isn't touched: every change is saved when it's made. */
+let lastAppErrorAt = 0;
+function noteAppError(){
+  if(Date.now() - lastAppErrorAt < 10000) return;
+  lastAppErrorAt = Date.now();
+  let box = document.getElementById("appErrorNotice");
+  if(!box){
+    box = document.createElement("div");
+    box.id = "appErrorNotice"; box.setAttribute("role", "alert"); box.className = "app-notice error";
+    box.innerHTML = `<span>Something on this screen didn't work. Your saved data hasn't changed. Reloading usually fixes it.</span><button type="button" class="btn small" id="appErrorReload">Reload</button><button type="button" class="btn ghost small" id="appErrorClose" aria-label="Close this message">Close</button>`;
+    document.body.appendChild(box);
+    box.querySelector("#appErrorReload").onclick = ()=>location.reload();
+    box.querySelector("#appErrorClose").onclick = ()=>box.remove();
+  }
+}
+window.addEventListener("error", e=>{ if(e && e.error) noteAppError(); });
+window.addEventListener("unhandledrejection", e=>{ const r = e && e.reason; if(r instanceof TypeError || r instanceof ReferenceError || r instanceof SyntaxError) noteAppError(); });
 function flashSaveError(msg){
   const el = document.getElementById("saveFlash");
   if(!el) return;
@@ -840,6 +905,8 @@ const TABS = [
   {id:"finance", label:"Finance"},
   {id:"accounting", label:"Accounting"},
   {id:"invoices", label:"Invoices"},
+  {id:"time", label:"Time Tracking"},
+  {id:"bills", label:"Bills to Pay"},
   {id:"estimates", label:"Estimates"},
   {id:"recurring", label:"Recurring Revenue"},
   {id:"payroll", label:"Employees & Payroll"},
@@ -865,7 +932,7 @@ const TABS = [
 ];
 const NAV_GROUPS = [
   {label:"Overview", tabs:["dashboard","setup"]},
-  {label:"Run the business", tabs:["finance","accounting","invoices","estimates","recurring","payroll","crm","pipeline","catalog","tasks","marketing","vendors","inventory","locations","vehicle","documents"]},
+  {label:"Run the business", tabs:["finance","accounting","invoices","time","bills","estimates","recurring","payroll","crm","pipeline","catalog","tasks","marketing","vendors","inventory","locations","vehicle","documents"]},
   {label:"Intelligence", tabs:["bots","supervisor","automations"]},
   {label:"Connect", tabs:["connectors"]},
   {label:"Records", tabs:["reports","taxprep","craguide","audit","backend"]}
@@ -1157,11 +1224,16 @@ function computeInsight(){
   const f = computeFinance();
   const overdueTasks = state.tasks.filter(t=>t.status!=="Done" && t.due && parseDay(t.due) < startOfToday());
   const followUps = state.customers.filter(c=>c.followUp && parseDay(c.followUp) <= new Date());
-  if(state.finance.transactions.length===0 && state.customers.length===0 && state.tasks.length===0){
+  if(state.finance.transactions.length===0 && state.customers.length===0 && state.tasks.length===0 && state.bills.length===0){
     return "Nothing logged yet. Start by adding your business details, then log a transaction or a customer — insights here are calculated directly from what you enter, never guessed.";
   }
   if(overdueTasks.length>0){
     return `You have ${overdueTasks.length} overdue task${overdueTasks.length===1?"":"s"}, including "${overdueTasks[0].title}". Clearing these first keeps small problems from becoming bigger ones.`;
+  }
+  const lateBills = state.bills.filter(b=>b.status!=="Paid" && b.dueDate && b.dueDate < todayStr());
+  if(lateBills.length>0){
+    const amt = round2(lateBills.reduce((s,b)=>s+(Number(b.amount)||0),0));
+    return `${lateBills.length} bill${lateBills.length===1?" is":"s are"} past due (${money(amt)}), including ${lateBills[0].vendor}. Paying or calling the supplier today avoids late fees. They're in Bills to Pay.`;
   }
   if(followUps.length>0){
     return `${followUps.length} customer${followUps.length===1?" has":"s have"} a follow-up due, including ${followUps[0].name}. Reaching out today keeps the relationship warm.`;
@@ -1482,6 +1554,14 @@ function buildDemoData(){
       {id:"d-v1", name:"Cornerstone Green Coffee Importers", supplies:"green coffee beans", terms:"Net 30", contact:"Priya Nadel", reach:"orders@cornerstonegreen.ca", notes:""},
       {id:"d-v2", name:"Maritime Packaging Supply", supplies:"bags, labels", terms:"Net 15", contact:"Dave Countway", reach:"902-555-0199", notes:""}
     ],
+    bills:[
+      {id:"d-b1", vendor:"Cornerstone Green Coffee Importers", number:"CG-4471", billDate:relDate(-24), dueDate:relDate(6), amount:1380.00, tax:0, category:"Green coffee beans", notes:"Two bags Colombia, one Ethiopia", status:"Unpaid"},
+      {id:"d-b2", vendor:"Maritime Packaging Supply", number:"20931", billDate:relDate(-3), dueDate:relDate(12), amount:325.50, tax:42.46, category:"Packaging", notes:"", status:"Unpaid"}
+    ],
+    timeEntries:[
+      {id:"d-t1", date:relDate(-6), customer:"Harbourview Inn", desc:"Barista training for front-desk staff", minutes:150, rate:65, billable:true},
+      {id:"d-t2", date:relDate(-2), customer:"Harbourview Inn", desc:"Espresso machine dial-in visit", minutes:45, rate:65, billable:true}
+    ],
     inventory:[
       {id:"d-inv-1", name:"Green coffee beans (kg)", type:"Inventory", quantity:40, reorderAt:50, location:"Roastery & warehouse", notes:"Mixed origin"},
       {id:"d-inv-2", name:"340g kraft bags", type:"Inventory", quantity:800, reorderAt:200, location:"Roastery & warehouse", notes:""},
@@ -1676,6 +1756,8 @@ function renderSetup(panel){
       <div class="field"><label for="s_lateRate">Late payment interest, % per month (leave blank for none)</label><input id="s_lateRate" type="number" step="0.01" min="0" max="5" value="${escapeHtml(b.lateRate||"")}" placeholder="e.g. 2" aria-describedby="s_lateRateHelp">
         <p class="sub" id="s_lateRateHelp" style="margin:4px 0 0;">Lets you add a late charge to an overdue invoice. Canada's Interest Act needs the yearly rate shown, so Foreman prints it on the line for you. Put this rate in your payment terms too, so customers know before they're late.</p></div>
       <div class="field" style="grid-column:1/-1;"><label>Payment terms / note printed on invoices</label><textarea id="s_invoiceTerms" placeholder="e.g. Payment due within 30 days. E-transfer to payments@yourbusiness.ca">${escapeHtml(b.invoiceTerms)}</textarea></div>
+      <div class="field"><label for="s_etransferEmail">Interac e-Transfer email for payments (optional)</label><input id="s_etransferEmail" type="email" value="${escapeHtml(b.etransferEmail||"")}" placeholder="e.g. payments@yourbusiness.ca" aria-describedby="s_etHelp">
+        <p class="sub" id="s_etHelp" style="margin:4px 0 0;">Invoices with money still owing tell the customer to send an e-Transfer here, with the invoice number in the message, so you can match each payment.</p></div>
     </div>
 
     <h3 style="font-size:.9rem;margin:24px 0 12px;">Goals</h3>
@@ -1742,7 +1824,7 @@ function renderSetup(panel){
     b.name=val("s_name"); b.industry=val("s_industry"); b.location=val("s_location");
     b.website=val("s_website"); b.phone=val("s_phone"); b.email=val("s_email");
     b.hours=val("s_hours"); b.employees=val("s_employees");
-    b.taxNumber=val("s_taxNumber"); b.defaultTax=document.getElementById("s_defaultTax").value; b.invoiceTerms=val("s_invoiceTerms"); b.lateRate=lateRateFromInput(val("s_lateRate"));
+    b.taxNumber=val("s_taxNumber"); b.defaultTax=document.getElementById("s_defaultTax").value; b.invoiceTerms=val("s_invoiceTerms"); b.lateRate=lateRateFromInput(val("s_lateRate")); b.etransferEmail=cleanEtransferEmail(val("s_etransferEmail"));
     b.goalRevenue=val("s_goalRevenue"); b.goalProfit=val("s_goalProfit"); b.goalCustomers=val("s_goalCustomers");
     br.tagline=val("br_tagline"); br.voice=val("br_voice"); br.mission=val("br_mission"); br.audience=val("br_audience");
     logAudit("Setup", "Updated business profile / brand");
@@ -2436,12 +2518,24 @@ function billLines(doc){
   lines.push(`Total: ${money(invoiceTotal(doc))}`);
   return lines;
 }
+// Interac e-Transfer is how most Canadian customers pay a small business.
+// When an e-Transfer email is set and money is still owed, the invoice says
+// where to send it and asks for the invoice number in the message.
+function cleanEtransferEmail(v){
+  v = String(v||"").trim();
+  return /^[^\s@<>"'`]+@[^\s@<>"'`]+\.[a-z]{2,}$/i.test(v) ? v : "";
+}
+function etransferLine(inv){
+  const email = cleanEtransferEmail(state.business.etransferEmail);
+  if(!email || !inv || invoiceBalance(inv) <= 0.005) return "";
+  return `Pay by Interac e-Transfer to ${email}. Please put invoice ${invoiceNo(inv)} in the message.`;
+}
 function invoiceMailto(inv, cust){
   const b = state.business;
   const lines = billLines(inv);
   if(invoicePaidAmount(inv)>0){ lines.push(`Paid to date: ${money(invoicePaidAmount(inv))}`); lines.push(`Balance due: ${money(invoiceBalance(inv))}`); }
   const subject = `Invoice ${invoiceNo(inv)} from ${b.name||"us"}`;
-  const body = `Hi ${inv.customer},\n\nHere is invoice ${invoiceNo(inv)}${b.name?` from ${b.name}`:""} for ${money(invoiceBalance(inv)>0 && invoicePaidAmount(inv)>0 ? invoiceBalance(inv) : invoiceTotal(inv))}${inv.dueDate?`, due ${inv.dueDate}`:""}. The invoice is attached as a PDF.\n\n${lines.join("\n")}${(b.invoiceTerms||"").trim()?`\n\n${b.invoiceTerms.trim()}`:""}${b.taxNumber?`\n\nGST/HST no. ${b.taxNumber}`:""}\n\nThanks,\n${signOff()}`;
+  const body = `Hi ${inv.customer},\n\nHere is invoice ${invoiceNo(inv)}${b.name?` from ${b.name}`:""} for ${money(invoiceBalance(inv)>0 && invoicePaidAmount(inv)>0 ? invoiceBalance(inv) : invoiceTotal(inv))}${inv.dueDate?`, due ${inv.dueDate}`:""}. The invoice is attached as a PDF.\n\n${lines.join("\n")}${etransferLine(inv)?`\n\n${etransferLine(inv)}`:""}${(b.invoiceTerms||"").trim()?`\n\n${b.invoiceTerms.trim()}`:""}${b.taxNumber?`\n\nGST/HST no. ${b.taxNumber}`:""}\n\nThanks,\n${signOff()}`;
   const to = String((cust && cust.email)||"").replace(/[^\w.+@-]/g,"");
   return `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
@@ -2724,6 +2818,14 @@ function invoicePdf(inv, opts={}){
     });
   }
 
+  // --- How to pay by e-Transfer, when money is still owed ---
+  const etl = etransferLine(inv);
+  if(etl){
+    y += 14;
+    const el = pdfWrap(etl, "F2", 10, W-2*M);
+    room(el.length*14 + 6);
+    el.forEach(l=>{ room(14); text(M, y, l, {size:10, font:"F2"}); y += 14; });
+  }
   // --- Payment terms / note from Business Setup ---
   const terms = (b.invoiceTerms || "").trim();
   if(terms){
@@ -2955,6 +3057,7 @@ function renderInvoiceDetail(panel, inv){
           <tr><td colspan="3" style="text-align:right;font-weight:700;">Balance due</td><td style="text-align:right;font-weight:700;" id="invBalance">${money(balance)}</td><td class="no-print"></td></tr>` : ""}
         </tfoot>
       </table>
+      ${etransferLine(inv) ? `<div id="invEtransfer" style="font-size:.85rem;font-weight:600;margin-bottom:8px;">${escapeHtml(etransferLine(inv))}</div>` : ""}
       ${b.invoiceTerms ? `<div style="font-size:.8rem;color:var(--text-dim);white-space:pre-wrap;margin-bottom:14px;">${escapeHtml(b.invoiceTerms)}</div>` : ""}
       <form class="inline-form no-print" id="itemForm">
         <div class="row" style="display:grid;grid-template-columns:3fr 1fr 1fr;gap:10px;">
@@ -4117,7 +4220,8 @@ function renderTasks(panel){
   panel.innerHTML = `
     <div class="toprow">
       <div><h2 class="title" style="margin-bottom:2px;">Tasks${botTag("operations")}</h2><p class="sub" style="margin:0;">Whatever needs doing — one list, sorted by due date.</p></div>
-      <button class="btn ghost small" id="exportTasks" ${list.length? "" : "disabled"}>Export CSV</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn ghost small" id="taskCalendar" title="Download a calendar file with every due date: tasks, bills, invoices owed and CRA dates">Add due dates to my calendar</button>
+      <button class="btn ghost small" id="exportTasks" ${list.length? "" : "disabled"}>Export CSV</button></div>
     </div>
     ${instructionsBanner("operations")}
     ${renderAutomationQueueBanner("operations")}
@@ -4165,6 +4269,7 @@ function renderTasks(panel){
     </table>
   `;
   wireListControls(panel, "task", ()=>renderTasks(panel));
+  document.getElementById("taskCalendar").onclick = calendarButton;
   const exportTasksBtn = document.getElementById("exportTasks");
   if(exportTasksBtn) exportTasksBtn.onclick = ()=>{
     const csv = toCSV(["Title","Priority","Due","Owner","Status"], list.map(t=>[t.title,t.priority,t.due,(DEPARTMENTS.find(d=>d.id===taskDept(t))||{}).label,t.status]));
@@ -5011,6 +5116,442 @@ function renderLocations(panel){
       saveState(); renderLocations(panel);
     };
   });
+}
+
+/* ========================= TIME TRACKING =========================
+   For anyone who bills by the hour: a start/stop timer that keeps running
+   across reloads, entries typed in after the fact, and one click to turn a
+   customer's unbilled hours into a draft invoice (one line per entry), so no
+   billable hour is forgotten. */
+function parseHoursInput(v){
+  const s = String(v||"").trim().toLowerCase();
+  if(!s) return 0;
+  let m = s.match(/^(\d{1,3}):([0-5]?\d)$/);
+  if(m) return Number(m[1])*60 + Number(m[2]);
+  m = s.match(/^(?:(\d+(?:\.\d+)?)\s*h(?:ours?|rs?)?)?\s*(?:(\d+)\s*m(?:in(?:utes?)?)?)?$/);
+  if(m && (m[1] || m[2])) return Math.round((Number(m[1]||0))*60 + Number(m[2]||0));
+  const n = Number(s.replace(",", "."));
+  return isFinite(n) && n>0 ? Math.round(n*60) : 0;
+}
+function fmtMinutes(min){
+  min = Math.max(0, Math.round(Number(min)||0));
+  const h = Math.floor(min/60), m = min%60;
+  return h ? `${h} h ${String(m).padStart(2,"0")} min` : `${m} min`;
+}
+function hoursOf(min){ return Math.round((Number(min)||0)/60*100)/100; }
+function timeEntryAmount(t){ return t.billable===false ? 0 : round2(hoursOf(t.minutes) * (Number(t.rate)||0)); }
+function defaultHourlyRate(){
+  const r = Number(state.business.hourlyRate);
+  return r>0 ? r : "";
+}
+function unbilledByCustomer(){
+  const groups = {};
+  state.timeEntries.filter(t=>t.billable!==false && !t.invoiceId && t.customer && Number(t.rate)>0).forEach(t=>{
+    const g = groups[t.customer] || (groups[t.customer] = {customer:t.customer, entries:[], minutes:0, amount:0});
+    g.entries.push(t); g.minutes += Number(t.minutes)||0; g.amount = round2(g.amount + timeEntryAmount(t));
+  });
+  return Object.values(groups).sort((a,b)=>a.customer.localeCompare(b.customer));
+}
+function billTimeEntries(customer){
+  const entries = state.timeEntries.filter(t=>t.customer===customer && t.billable!==false && !t.invoiceId && Number(t.rate)>0)
+    .sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  if(!entries.length) return null;
+  const items = entries.map(t=>{
+    const qty = hoursOf(t.minutes), unit = round2(t.rate);
+    return {id:uid(), desc:`${t.date}: ${t.desc||"Time"} (${fmtMinutes(t.minutes)})`, qty, unit, amount: round2(qty*unit), timeEntryId:t.id};
+  });
+  const inv = createInvoice({customer, dueDate: addDays(invoiceTermsDays(), todayStr()), status:"Draft", items});
+  entries.forEach(t=>{ t.invoiceId = inv.id; });
+  logAudit("Time Tracking", `Billed ${entries.length} time entr${entries.length===1?"y":"ies"} (${fmtMinutes(entries.reduce((s,t)=>s+(Number(t.minutes)||0),0))}) to draft invoice ${invoiceNo(inv)} for ${customer}`);
+  return inv;
+}
+// An entry stays tied to its invoice only while that invoice still has its line.
+function releaseOrphanTime(){
+  state.timeEntries.forEach(t=>{
+    if(!t.invoiceId) return;
+    const inv = state.invoices.find(i=>i.id===t.invoiceId);
+    if(!inv || !(inv.items||[]).some(i=>i.timeEntryId===t.id)) delete t.invoiceId;
+  });
+}
+let timeTick = null;
+function renderTime(panel){
+  releaseOrphanTime();
+  clearInterval(timeTick);
+  const run = state.timer;
+  const today = todayStr();
+  const weekStart = (()=>{ const d = startOfToday(); d.setDate(d.getDate() - ((d.getDay()+6)%7)); return todayStr(d); })();
+  const weekMin = state.timeEntries.filter(t=>t.date>=weekStart && t.date<=today).reduce((s,t)=>s+(Number(t.minutes)||0),0);
+  const groups = unbilledByCustomer();
+  const unbilled = round2(groups.reduce((s,g)=>s+g.amount,0));
+  const v = listView("time");
+  const all = [...state.timeEntries].sort((a,b)=>String(b.date).localeCompare(String(a.date)) || String(b.created||"").localeCompare(String(a.created||"")));
+  const matched = all.filter(t=>{
+    if(v.filter==="unbilled" && (t.invoiceId || t.billable===false)) return false;
+    if(v.filter==="billed" && !t.invoiceId) return false;
+    return listMatches(v.q, [t.date, t.customer, t.desc]);
+  });
+  const shown = matched.slice(0, v.limit);
+  const rate = defaultHourlyRate();
+  const custOptions = `<datalist id="timeCustList">${state.customers.map(c=>`<option value="${escapeHtml(c.name)}">`).join("")}</datalist>`;
+  panel.innerHTML = `
+    <div class="toprow">
+      <div><h2 class="title" style="margin-bottom:2px;">Time Tracking</h2>
+      <p class="sub" style="margin:0;">Track the hours you work for each customer, then turn unbilled hours into an invoice in one click.</p></div>
+      <button class="btn ghost small" id="timeCsv" ${all.length?"":"disabled"}>Export CSV</button>
+    </div>
+    ${custOptions}
+    <div class="card" id="timerBox" style="margin-bottom:14px;">
+      ${run ? `
+        <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
+          <div><div class="k" style="font-size:.78rem;color:var(--text-dim);">Timer running for ${escapeHtml(run.customer||"no customer")}${run.desc?` · ${escapeHtml(run.desc)}`:""}</div>
+          <div class="v" id="timerClock" aria-live="off" style="font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums;">0:00:00</div></div>
+          <div style="display:flex;gap:8px;"><button class="btn primary" id="timerStop">Stop and save</button><button class="btn ghost small" id="timerDiscard">Discard</button></div>
+        </div>` : `
+        <h3 style="font-size:.9rem;margin:0 0 8px;">Start a timer</h3>
+        <div class="row" style="display:grid;grid-template-columns:1.2fr 2fr .8fr auto;gap:10px;align-items:end;">
+          <div class="field"><label for="tm_customer">Customer</label><input id="tm_customer" list="timeCustList" placeholder="Who is this for?"></div>
+          <div class="field"><label for="tm_desc">What you're working on</label><input id="tm_desc" placeholder="e.g. Kitchen rewiring"></div>
+          <div class="field"><label for="tm_rate">Rate per hour</label><input id="tm_rate" type="number" min="0" step="0.01" value="${rate}"></div>
+          <div class="field"><button class="btn primary" id="timerStart" type="button">Start timer</button></div>
+        </div>
+        <p class="sub" style="margin:4px 0 0;">The timer keeps counting if you close Foreman or reload.</p>`}
+    </div>
+    <form class="inline-form" id="timeForm">
+      <h3 style="font-size:.9rem;margin:0 0 8px;">Add time you've already worked</h3>
+      <div class="row" style="display:grid;grid-template-columns:1fr 1.2fr 2fr .8fr .8fr;gap:10px;">
+        <div class="field"><label for="te_date">Date</label><input id="te_date" type="date" value="${today}" required></div>
+        <div class="field"><label for="te_customer">Customer</label><input id="te_customer" list="timeCustList"></div>
+        <div class="field"><label for="te_desc">Work done</label><input id="te_desc" required placeholder="e.g. Site visit and quote"></div>
+        <div class="field"><label for="te_hours">Time</label><input id="te_hours" required placeholder="1.5 or 1:30"></div>
+        <div class="field"><label for="te_rate">Rate per hour</label><input id="te_rate" type="number" min="0" step="0.01" value="${rate}"></div>
+      </div>
+      <label style="display:flex;gap:8px;align-items:center;font-weight:normal;margin:0 0 10px;"><input type="checkbox" id="te_billable" style="width:auto;" checked> Billable to the customer</label>
+      <div id="timeFormMsg" class="sub" role="status" style="margin:0 0 8px;"></div>
+      <div><button class="btn primary" type="submit">Add time</button></div>
+    </form>
+    <div class="grid cols-3" style="margin-bottom:14px;">
+      <div class="card"><div class="k">Hours this week</div><div class="v" id="timeWeek">${fmtMinutes(weekMin)}</div></div>
+      <div class="card"><div class="k">Unbilled work</div><div class="v" id="timeUnbilled">${money(unbilled)}</div></div>
+      <div class="card"><div class="k">Default rate</div><div class="v"><input id="timeDefaultRate" type="number" min="0" step="0.01" value="${rate}" aria-label="Default hourly rate" style="max-width:140px;"></div></div>
+    </div>
+    ${groups.length ? `<h3 style="font-size:.95rem;margin:4px 0 8px;">Ready to bill</h3>
+      <table><thead><tr><th>Customer</th><th style="text-align:right;">Time</th><th style="text-align:right;">Amount</th><th></th></tr></thead><tbody>
+      ${groups.map(g=>`<tr><td>${escapeHtml(g.customer)}</td><td style="text-align:right;">${fmtMinutes(g.minutes)}</td><td style="text-align:right;">${money(g.amount)}</td>
+        <td><button class="btn primary small" data-billtime="${escapeHtml(g.customer)}">Create invoice</button></td></tr>`).join("")}
+      </tbody></table>` : ""}
+    ${listControlsHtml("time", {total:all.length, matched:matched.length, shown:shown.length, noun:"entries", placeholder:"Search time entries",
+      filters:[["","All entries"],["unbilled","Not billed yet"],["billed","Billed"]]})}
+    <table>
+      <thead><tr><th>Date</th><th>Customer</th><th>Work</th><th style="text-align:right;">Time</th><th style="text-align:right;">Amount</th><th></th></tr></thead>
+      <tbody id="timeBody">
+        ${shown.length ? shown.map(t=>{
+          const inv = t.invoiceId && state.invoices.find(i=>i.id===t.invoiceId);
+          return `<tr><td>${t.date}</td><td>${escapeHtml(t.customer||"—")}</td><td>${escapeHtml(t.desc||"")}</td>
+          <td style="text-align:right;">${fmtMinutes(t.minutes)}</td>
+          <td style="text-align:right;">${t.billable===false ? `<span style="color:var(--text-dim);">Not billable</span>` : money(timeEntryAmount(t))}</td>
+          <td>${inv ? `<button class="btn ghost small" data-opentimeinv="${inv.id}">Invoice ${invoiceNo(inv)}</button>` : `<button class="btn ghost small" data-deltime="${t.id}">Remove</button>`}</td></tr>`; }).join("")
+          : `<tr><td colspan="6"><div class="empty">No time logged yet. Start the timer when you start a job.</div></td></tr>`}
+      </tbody>
+    </table>
+  `;
+  wireListControls(panel, "time", ()=>renderTime(panel));
+  if(run){
+    const clock = document.getElementById("timerClock");
+    const draw = ()=>{
+      const el = document.getElementById("timerClock");
+      if(!el || activeTab!=="time"){ clearInterval(timeTick); return; }
+      const sec = Math.max(0, Math.floor((Date.now() - new Date(run.start).getTime())/1000));
+      el.textContent = `${Math.floor(sec/3600)}:${String(Math.floor(sec/60)%60).padStart(2,"0")}:${String(sec%60).padStart(2,"0")}`;
+    };
+    if(clock){ draw(); timeTick = setInterval(draw, 1000); }
+    document.getElementById("timerStop").onclick = ()=>{
+      const minutes = Math.max(1, Math.round((Date.now() - new Date(run.start).getTime())/60000));
+      state.timeEntries.push({id:uid(), date: todayStr(new Date(run.start)), customer: run.customer||"", desc: run.desc||"", minutes, rate: Number(run.rate)||0, billable:true, created:new Date().toISOString()});
+      state.timer = null;
+      logAudit("Time Tracking", `Timer stopped: ${fmtMinutes(minutes)}${run.customer?` for ${run.customer}`:""}`);
+      saveState(); renderTime(panel);
+    };
+    document.getElementById("timerDiscard").onclick = ()=>{
+      if(!confirm("Discard the running timer? The time won't be saved.")) return;
+      state.timer = null; saveState(); renderTime(panel);
+    };
+  } else {
+    document.getElementById("timerStart").onclick = ()=>{
+      state.timer = {start:new Date().toISOString(), customer: val("tm_customer"), desc: val("tm_desc"), rate: Number(val("tm_rate"))||0};
+      logAudit("Time Tracking", `Timer started${state.timer.customer?` for ${state.timer.customer}`:""}`);
+      saveState(); renderTime(panel);
+    };
+  }
+  document.getElementById("timeForm").onsubmit = (e)=>{
+    e.preventDefault();
+    const minutes = parseHoursInput(val("te_hours"));
+    const msg = document.getElementById("timeFormMsg");
+    if(!minutes || minutes > 24*60){ msg.textContent = "Enter the time as hours (1.5), hours and minutes (1:30), or minutes (45m), up to 24 hours."; return; }
+    const date = val("te_date");
+    if(!date){ msg.textContent = "Pick the date you did the work."; return; }
+    state.timeEntries.push({id:uid(), date, customer: val("te_customer"), desc: val("te_desc"), minutes, rate: Number(val("te_rate"))||0,
+      billable: document.getElementById("te_billable").checked, created:new Date().toISOString()});
+    logAudit("Time Tracking", `Added ${fmtMinutes(minutes)}${val("te_customer")?` for ${val("te_customer")}`:""}`);
+    saveState(); renderTime(panel);
+    const f = document.getElementById("te_desc"); if(f) f.focus();
+  };
+  document.getElementById("timeDefaultRate").onchange = (e)=>{
+    const r = Number(e.target.value);
+    state.business.hourlyRate = r>0 ? String(round2(r)) : "";
+    saveState(); renderTime(panel);
+  };
+  panel.querySelectorAll("[data-billtime]").forEach(b=>b.onclick = ()=>{
+    const inv = billTimeEntries(b.dataset.billtime);
+    if(!inv) return;
+    saveState();
+    activeInvoiceId = inv.id; editingItemId = null; goTab("invoices");
+  });
+  panel.querySelectorAll("[data-opentimeinv]").forEach(b=>b.onclick = ()=>{ activeInvoiceId = b.dataset.opentimeinv; editingItemId = null; goTab("invoices"); });
+  panel.querySelectorAll("[data-deltime]").forEach(b=>b.onclick = ()=>{
+    const t = state.timeEntries.find(x=>x.id===b.dataset.deltime);
+    if(!t) return;
+    rememberUndo(`Removed time entry: ${t.desc||t.date}`);
+    state.timeEntries = state.timeEntries.filter(x=>x.id!==t.id);
+    logAudit("Time Tracking", `Removed ${fmtMinutes(t.minutes)}${t.customer?` for ${t.customer}`:""}`);
+    saveState(); renderTime(panel);
+  });
+  document.getElementById("timeCsv").onclick = ()=>{
+    const rows = [...state.timeEntries].sort((a,b)=>String(a.date).localeCompare(String(b.date))).map(t=>{
+      const inv = t.invoiceId && state.invoices.find(i=>i.id===t.invoiceId);
+      return [t.date, t.customer||"", t.desc||"", hoursOf(t.minutes).toFixed(2), t.billable===false?"No":"Yes", Number(t.rate||0).toFixed(2), timeEntryAmount(t).toFixed(2), inv?invoiceNo(inv):""];
+    });
+    downloadText(`time-${todayStr()}.csv`, toCSV(["Date","Customer","Work","Hours","Billable","Rate","Amount","Invoice"], rows));
+    logAudit("Time Tracking", "Exported time entries CSV");
+    saveState();
+  };
+}
+
+/* ========================= BILLS TO PAY =========================
+   Bills from suppliers, with their due dates, so nothing is paid late. A bill
+   isn't an expense until it's paid: "Mark paid" logs the expense in Finance
+   on the day it was paid, with the GST/HST on the bill, so the tax worksheet
+   claims it as an input tax credit. */
+function billStatus(b, today){
+  if(b.status==="Paid") return "Paid";
+  if(b.dueDate && b.dueDate < (today||todayStr())) return "Overdue";
+  return "Unpaid";
+}
+function billsSummary(today){
+  today = today || todayStr();
+  const inWeek = addDays(7, today);
+  const open = state.bills.filter(b=>b.status!=="Paid");
+  const sum = (list)=>round2(list.reduce((s,b)=>s+(Number(b.amount)||0),0));
+  const overdue = open.filter(b=>billStatus(b, today)==="Overdue");
+  const soon = open.filter(b=>b.dueDate && b.dueDate>=today && b.dueDate<=inWeek);
+  return {open, owing:sum(open), overdue, overdueTotal:sum(overdue), soon, soonTotal:sum(soon)};
+}
+function payBill(b, paidDate, method){
+  if(b.status==="Paid") return null;
+  const tax = Math.min(Number(b.tax)||0, Number(b.amount)||0);
+  const tx = {id:uid(), type:"expense", category: b.category || "Supplies", amount: round2(b.amount), date: paidDate || todayStr(),
+    notes:`Bill${b.number?` #${b.number}`:""} from ${b.vendor}${method?` · paid by ${method}`:""}`, billId:b.id};
+  if(tax>0) tx.tax = round2(tax);
+  state.finance.transactions.push(tx);
+  b.status = "Paid"; b.paidDate = tx.date; b.txId = tx.id; if(method) b.method = method;
+  logAudit("Bills", `Paid ${b.vendor}${b.number?` bill #${b.number}`:""}: ${money(b.amount)} (logged as an expense in Finance)`);
+  return tx;
+}
+function renderBills(panel){
+  const today = todayStr();
+  const sum = billsSummary(today);
+  const v = listView("bill");
+  const all = [...state.bills].sort((a,b)=>{
+    const pa = a.status==="Paid", pb = b.status==="Paid";
+    if(pa!==pb) return pa ? 1 : -1;
+    return pa ? String(b.paidDate||"").localeCompare(String(a.paidDate||"")) : String(a.dueDate||"9999").localeCompare(String(b.dueDate||"9999"));
+  });
+  const matched = all.filter(b=>{
+    if(v.filter && billStatus(b, today)!==v.filter && !(v.filter==="Unpaid" && billStatus(b, today)==="Overdue")) return false;
+    return listMatches(v.q, [b.vendor, b.number, b.category, b.notes]);
+  });
+  const shown = matched.slice(0, v.limit);
+  const cats = [...new Set(["Supplies","Rent","Utilities","Insurance","Professional fees","Repairs and maintenance","Advertising","Telephone and internet","Fuel",
+    ...state.finance.transactions.filter(t=>t.type==="expense").map(t=>t.category).filter(Boolean)])].sort();
+  const tp = suggestedTaxPreset();
+  panel.innerHTML = `
+    <div class="toprow">
+      <div><h2 class="title" style="margin-bottom:2px;">Bills to Pay${botTag("finance")}</h2>
+      <p class="sub" style="margin:0;">Supplier bills and when they're due. Mark one paid and Foreman logs the expense, with its GST/HST, in Finance.</p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn ghost small" id="billsCalendar" title="Download a calendar file with every due date: bills, tasks, invoices owed and CRA dates">Add due dates to my calendar</button>
+      <button class="btn ghost small" id="billsCsv" ${all.length?"":"disabled"}>Export CSV</button></div>
+    </div>
+    <div class="grid cols-3" style="margin-bottom:14px;">
+      <div class="card"><div class="k">Still to pay</div><div class="v" id="billsOwing">${money(sum.owing)}</div></div>
+      <div class="card"><div class="k">Due in the next 7 days</div><div class="v" id="billsSoon">${money(sum.soonTotal)}</div></div>
+      <div class="card"><div class="k">Overdue</div><div class="v" id="billsOverdue" style="${sum.overdue.length?"color:var(--error);":""}">${money(sum.overdueTotal)}</div></div>
+    </div>
+    <form class="inline-form" id="billForm">
+      <h3 style="font-size:.9rem;margin:0 0 8px;">Add a bill</h3>
+      <datalist id="billVendList">${state.vendors.map(x=>`<option value="${escapeHtml(x.name)}">`).join("")}</datalist>
+      <datalist id="billCatList">${cats.map(c=>`<option value="${escapeHtml(c)}">`).join("")}</datalist>
+      <div class="row" style="display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:10px;">
+        <div class="field"><label for="bl_vendor">Supplier</label><input id="bl_vendor" required list="billVendList"></div>
+        <div class="field"><label for="bl_number">Bill or invoice no.</label><input id="bl_number"></div>
+        <div class="field"><label for="bl_date">Bill date</label><input id="bl_date" type="date" value="${today}"></div>
+        <div class="field"><label for="bl_due">Due date</label><input id="bl_due" type="date" required value="${addDays(30, today)}"></div>
+      </div>
+      <div class="row" style="display:grid;grid-template-columns:1fr 1fr 1.4fr 1.4fr;gap:10px;">
+        <div class="field"><label for="bl_amount">Total, tax included</label><input id="bl_amount" type="number" min="0.01" step="0.01" required></div>
+        <div class="field"><label for="bl_tax">GST/HST on the bill</label><input id="bl_tax" type="number" min="0" step="0.01" placeholder="0.00"></div>
+        <div class="field"><label for="bl_category">Expense category</label><input id="bl_category" list="billCatList" value="Supplies"></div>
+        <div class="field"><label for="bl_notes">Notes</label><input id="bl_notes"></div>
+      </div>
+      <p class="sub" style="margin:0 0 8px;"><button type="button" class="btn ghost small" id="billTaxCalc">Work out ${tp.label} ${tp.rate}% from the total</button> Leave the tax blank if the bill has none.</p>
+      <div id="billFormMsg" class="sub" role="status" style="margin:0 0 8px;"></div>
+      <div><button class="btn primary" type="submit">Add bill</button></div>
+    </form>
+    ${listControlsHtml("bill", {total:all.length, matched:matched.length, shown:shown.length, noun:"bills", placeholder:"Search bills",
+      filters:[["","All bills"],["Unpaid","Not paid yet"],["Overdue","Overdue"],["Paid","Paid"]]})}
+    <table>
+      <thead><tr><th>Due</th><th>Supplier</th><th>Bill no.</th><th style="text-align:right;">Amount</th><th>Status</th><th></th></tr></thead>
+      <tbody id="billBody">
+        ${shown.length ? shown.map(b=>{ const st = billStatus(b, today);
+          return `<tr><td>${b.dueDate||"—"}</td><td>${escapeHtml(b.vendor)}${b.category?`<div style="color:var(--text-dim);font-size:.76rem;">${escapeHtml(b.category)}</div>`:""}</td>
+          <td>${escapeHtml(b.number||"—")}</td><td style="text-align:right;">${money(b.amount)}${Number(b.tax)>0?`<div style="color:var(--text-dim);font-size:.76rem;">incl. ${money(b.tax)} tax</div>`:""}</td>
+          <td><span class="pill ${st==="Paid"?"ok":st==="Overdue"?"crit":"warn"}" data-billstatus="${b.id}">${st}${st==="Paid"&&b.paidDate?` ${b.paidDate}`:""}</span></td>
+          <td style="white-space:nowrap;">${st==="Paid" ? `<button class="btn ghost small" data-unpaybill="${b.id}">Undo paid</button>` :
+            `<button class="btn primary small" data-paybill="${b.id}">Mark paid</button> <button class="btn ghost small" data-delbill="${b.id}">Remove</button>`}</td></tr>`; }).join("")
+          : `<tr><td colspan="6"><div class="empty">No bills yet. Add one when it arrives and Foreman keeps track of the due date.</div></td></tr>`}
+      </tbody>
+    </table>
+    <div id="billPayBox"></div>
+  `;
+  wireListControls(panel, "bill", ()=>renderBills(panel));
+  document.getElementById("billsCalendar").onclick = calendarButton;
+  document.getElementById("billTaxCalc").onclick = ()=>{
+    const amt = Number(document.getElementById("bl_amount").value);
+    if(amt>0) document.getElementById("bl_tax").value = round2(amt - amt/(1+tp.rate/100)).toFixed(2);
+  };
+  document.getElementById("billForm").onsubmit = (e)=>{
+    e.preventDefault();
+    const amount = round2(document.getElementById("bl_amount").value), tax = round2(document.getElementById("bl_tax").value||0);
+    const msg = document.getElementById("billFormMsg");
+    if(!(amount>0)){ msg.textContent = "Enter the bill's total."; return; }
+    if(tax<0 || tax>=amount){ msg.textContent = "The GST/HST has to be less than the bill's total."; return; }
+    const vendor = val("bl_vendor");
+    state.bills.push({id:uid(), vendor, number: val("bl_number"), billDate: val("bl_date"), dueDate: val("bl_due"), amount, tax, category: val("bl_category"), notes: val("bl_notes"), status:"Unpaid", created:new Date().toISOString()});
+    logAudit("Bills", `Added ${vendor} bill: ${money(amount)} due ${val("bl_due")}`);
+    saveState(); renderBills(panel);
+  };
+  panel.querySelectorAll("[data-paybill]").forEach(btn=>btn.onclick = ()=>{
+    const b = state.bills.find(x=>x.id===btn.dataset.paybill); if(!b) return;
+    const box = document.getElementById("billPayBox");
+    box.innerHTML = `<form class="inline-form" id="billPayForm" style="margin-top:14px;">
+      <h3 style="font-size:.9rem;margin:0 0 8px;">Paying ${escapeHtml(b.vendor)}: ${money(b.amount)}</h3>
+      <div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:420px;">
+        <div class="field"><label for="bp_date">Paid on</label><input id="bp_date" type="date" value="${today}" required></div>
+        <div class="field"><label for="bp_method">Paid by</label><select id="bp_method">${PAYMENT_METHODS.map(m=>`<option>${m}</option>`).join("")}</select></div>
+      </div>
+      <div style="display:flex;gap:8px;"><button class="btn primary" type="submit">Record payment</button><button class="btn ghost small" type="button" id="bp_cancel">Cancel</button></div>
+    </form>`;
+    document.getElementById("bp_cancel").onclick = ()=>{ box.innerHTML = ""; };
+    document.getElementById("billPayForm").onsubmit = (e)=>{
+      e.preventDefault();
+      payBill(b, val("bp_date"), document.getElementById("bp_method").value);
+      saveState(); renderBills(panel);
+    };
+    const f = document.getElementById("bp_date"); if(f) f.focus();
+  });
+  panel.querySelectorAll("[data-unpaybill]").forEach(btn=>btn.onclick = ()=>{
+    const b = state.bills.find(x=>x.id===btn.dataset.unpaybill); if(!b) return;
+    rememberUndo(`Undid payment of ${b.vendor} bill`);
+    state.finance.transactions = state.finance.transactions.filter(t=>t.id!==b.txId);
+    b.status = "Unpaid"; delete b.paidDate; delete b.txId; delete b.method;
+    logAudit("Bills", `Undid payment of ${b.vendor}${b.number?` bill #${b.number}`:""} (removed its expense from Finance)`);
+    saveState(); renderBills(panel);
+  });
+  panel.querySelectorAll("[data-delbill]").forEach(btn=>btn.onclick = ()=>{
+    const b = state.bills.find(x=>x.id===btn.dataset.delbill); if(!b) return;
+    rememberUndo(`Removed ${b.vendor} bill`);
+    state.bills = state.bills.filter(x=>x.id!==b.id);
+    logAudit("Bills", `Removed ${b.vendor} bill: ${money(b.amount)}`);
+    saveState(); renderBills(panel);
+  });
+  document.getElementById("billsCsv").onclick = ()=>{
+    const rows = all.map(b=>[b.vendor, b.number||"", b.billDate||"", b.dueDate||"", Number(b.amount).toFixed(2), Number(b.tax||0).toFixed(2), b.category||"", billStatus(b, today), b.paidDate||"", b.method||""]);
+    downloadText(`bills-${today}.csv`, toCSV(["Supplier","Bill no.","Bill date","Due date","Total","GST/HST","Category","Status","Paid on","Paid by"], rows));
+    logAudit("Bills", "Exported bills CSV");
+    saveState();
+  };
+}
+
+/* ========================= CALENDAR FILE =========================
+   One .ics file with every date that matters: invoices customers still owe,
+   bills to pay, tasks, recurring billing and CRA due dates. Google Calendar,
+   Outlook and the iPhone calendar all import it; nothing is sent anywhere. */
+function icsEscape(s){ return String(s||"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n"); }
+function icsFold(line){
+  const out = []; let cur = line;
+  while(new TextEncoder().encode(cur).length > 74){
+    let cut = 74; while(new TextEncoder().encode(cur.slice(0, cut)).length > 74) cut--;
+    out.push(cur.slice(0, cut)); cur = " " + cur.slice(cut);
+  }
+  out.push(cur); return out.join("\r\n");
+}
+function calendarEvents(today){
+  today = today || todayStr();
+  const ev = [];
+  state.invoices.forEach(inv=>{
+    const st = invoiceStatusDisplay(inv);
+    if(!inv.dueDate || st==="Paid" || st==="Draft" || invoiceBalance(inv)<=0.005) return;
+    ev.push({uid:"inv-"+inv.id, date:inv.dueDate, title:`Payment due: invoice ${invoiceNo(inv)} from ${inv.customer} (${money(invoiceBalance(inv))})`, alarm:false});
+  });
+  state.bills.forEach(b=>{
+    if(b.status==="Paid" || !b.dueDate) return;
+    ev.push({uid:"bill-"+b.id, date:b.dueDate, title:`Pay ${b.vendor}${b.number?` bill #${b.number}`:""} (${money(b.amount)})`, alarm:true});
+  });
+  state.tasks.forEach(t=>{
+    if(t.status==="Done" || !t.due) return;
+    ev.push({uid:"task-"+t.id, date:t.due, title:`Task: ${t.title}`, alarm:true});
+  });
+  state.recurring.forEach(r=>{
+    if(r.status && String(r.status).toLowerCase()!=="active") return;
+    const d = r.nextDate;
+    if(d && SAFE_DATE_RE.test(d)) ev.push({uid:"rec-"+r.id, date:d.slice(0,10), title:`Recurring billing: ${r.customer||"customer"}${r.amount?` (${money(r.amount)})`:""}`, alarm:false});
+  });
+  const p = state.taxProfile;
+  if(p && p.set){
+    try{
+      const from = parseDay(today);
+      craDeadlines(p, from, new Date(from.getFullYear()+1, from.getMonth(), from.getDate())).forEach(d=>{
+        if(state.tasks.some(t=>t.sourceId==="cra_"+d.id)) return; // already in Tasks, so already in this file
+        ev.push({uid:"cra-"+d.id, date:d.date, title:`CRA: ${d.title}`, alarm:true});
+      });
+    }catch(e){}
+  }
+  return ev.filter(e=>SAFE_DATE_RE.test(e.date)).sort((a,b)=>a.date.localeCompare(b.date));
+}
+function buildCalendarFile(today){
+  const stamp = new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+  const biz = state.business.name || "Foreman";
+  const lines = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Foreman OS//Due dates//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH", "X-WR-CALNAME:"+icsEscape(biz+" due dates")];
+  calendarEvents(today).forEach(e=>{
+    const d = e.date.replace(/-/g,""), next = addDays(1, e.date).replace(/-/g,"");
+    lines.push("BEGIN:VEVENT", "UID:"+e.uid+"@foreman-os.ca", "DTSTAMP:"+stamp, "DTSTART;VALUE=DATE:"+d, "DTEND;VALUE=DATE:"+next,
+      "SUMMARY:"+icsEscape(e.title), "TRANSP:TRANSPARENT");
+    if(e.alarm) lines.push("BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsEscape(e.title),"TRIGGER:-PT15H","END:VALARM");
+    lines.push("END:VEVENT");
+  });
+  lines.push("END:VCALENDAR");
+  return lines.map(icsFold).join("\r\n") + "\r\n";
+}
+function calendarButton(e){
+  const n = downloadCalendarFile();
+  const btn = e && e.currentTarget;
+  if(btn) btn.textContent = n ? `Calendar file saved (${n} date${n===1?"":"s"}). Open it to add them` : "No upcoming due dates yet";
+}
+function downloadCalendarFile(){
+  const n = calendarEvents().length;
+  if(!n) return 0;
+  downloadText(`foreman-due-dates-${todayStr()}.ics`, buildCalendarFile(), "text/calendar");
+  logAudit("Calendar", `Downloaded a calendar file with ${n} due date${n===1?"":"s"}`);
+  saveState();
+  return n;
 }
 
 /* ========================= VEHICLE LOG =========================
@@ -6475,7 +7016,7 @@ function draftReminder(inv){
   const days = inv.dueDate ? Math.max(0, Math.round((startOfToday()-parseDay(inv.dueDate))/86400000)) : 0;
   const terms = (state.business.invoiceTerms||"").trim();
   return { subject:`Reminder: invoice ${invoiceNo(inv)} from ${state.business.name||"us"}`,
-    body:`Hi ${inv.customer},\n\nA quick reminder that invoice ${invoiceNo(inv)} for ${money(invoiceTotal(inv))}${invoicePaidAmount(inv)>0?` (${money(invoiceBalance(inv))} still owed after your payment of ${money(invoicePaidAmount(inv))})`:""}${inv.dueDate?` was due on ${inv.dueDate}${days?` (${days} day${days===1?"":"s"} ago)`:""}`:" is still open"}. If it's already on its way, thank you, and please ignore this note.${terms?`\n\n${terms}`:""}\n\nThanks,\n${signOff()}` };
+    body:`Hi ${inv.customer},\n\nA quick reminder that invoice ${invoiceNo(inv)} for ${money(invoiceTotal(inv))}${invoicePaidAmount(inv)>0?` (${money(invoiceBalance(inv))} still owed after your payment of ${money(invoicePaidAmount(inv))})`:""}${inv.dueDate?` was due on ${inv.dueDate}${days?` (${days} day${days===1?"":"s"} ago)`:""}`:" is still open"}. If it's already on its way, thank you, and please ignore this note.${etransferLine(inv)?`\n\n${etransferLine(inv)}`:""}${terms?`\n\n${terms}`:""}\n\nThanks,\n${signOff()}` };
 }
 function draftCheckIn(c){
   return { subject:`Checking in from ${state.business.name||"us"}`,
@@ -7327,7 +7868,24 @@ function renderAuditLog(panel){
 // Automatic daily backup status, App Lock, on-device AI, and full
 // export/import. There is no server: export/import is how data moves
 // between devices.
+function persistStatusText(p){
+  if(p===true) return "This browser has agreed to keep Foreman's data: it won't clear it on its own to free up space.";
+  if(p===false) return `This browser hasn't agreed to keep Foreman's data, so it could clear it if the device runs low on space or Foreman goes unopened for weeks. Your backup files are your safety net. <button type="button" class="btn ghost small" id="persistAsk">Ask again</button>`;
+  return "This browser doesn't say whether it keeps saved data long term, so keep your backup files safe.";
+}
+function showPersistStatus(){
+  const el = document.getElementById("persistStatus");
+  if(!el || window.__FOREMAN_DEMO_MODE__ || !IS_STANDALONE) return;
+  if(!hasMeaningfulData()){ el.textContent = ""; return; }
+  askPersistentStorage(true).then(p=>{
+    const box = document.getElementById("persistStatus"); if(!box) return;
+    box.innerHTML = persistStatusText(p);
+    const again = document.getElementById("persistAsk");
+    if(again) again.onclick = ()=>showPersistStatus();
+  });
+}
 function renderBackendSync(panel){
+  setTimeout(showPersistStatus, 0);
   const cfg = state.backendConfig;
   const lastAuto = state.lastAutoBackup ? new Date(state.lastAutoBackup).toLocaleString() : null;
   panel.innerHTML = `
@@ -7340,6 +7898,7 @@ function renderBackendSync(panel){
       <p class="sub" style="margin:8px 0 0;">${lastAuto ? "Last automatic backup: " + lastAuto : "No automatic backup yet — it fires on your first save once there's real data to protect."}</p>
       <p class="sub" id="dataSize" style="margin:8px 0 0;">${(()=>{ const mb = JSON.stringify(state).length/1e6; const big = typeof window.foremanUsesBigStore==="function" && window.foremanUsesBigStore(CORE_KEY);
         return `Your data: ${mb<0.1?"under 0.1":mb.toFixed(1)} MB${big ? ", kept in this browser's large storage because it outgrew the usual 5 MB space." : mb>3.5 ? ". When it passes about 5 MB, Foreman moves it to this browser's larger storage on its own." : "."}`; })()}</p>
+      <p class="sub" id="persistStatus" style="margin:8px 0 0;"></p>
     </div>
 
     <h3 style="font-size:.9rem;margin-bottom:10px;">App Lock (optional)</h3>
@@ -8343,6 +8902,8 @@ function render(){
   else if(activeTab==="inventory") renderInventory(panel);
   else if(activeTab==="locations") renderLocations(panel);
   else if(activeTab==="vehicle") renderVehicle(panel);
+  else if(activeTab==="time") renderTime(panel);
+  else if(activeTab==="bills") renderBills(panel);
   else if(activeTab==="documents") renderDocuments(panel);
   else if(activeTab==="automations") renderAutomations(panel);
   else if(activeTab==="bots") renderBots(panel);
@@ -8357,6 +8918,10 @@ function render(){
 }
 
 (async function init(){
+  window.addEventListener("storage", e=>{
+    const g = window.foremanTabGuard;
+    if(g && !window.__FOREMAN_DEMO_MODE__ && e.key===g.key && e.newValue!==knownRev){ staleTab = true; showStaleTabNotice(); }
+  });
   wireMobileChrome();
   wireSearch();
   wireUndoKeys();
@@ -8386,11 +8951,15 @@ function render(){
   }
   if(window.__FOREMAN_DEMO_MODE__){
     loadDemoData();
-    const banner = document.createElement("div");
-    banner.className = "demo-banner";
-    banner.style.cssText = "background:var(--amber);color:#fff;padding:10px 16px;font-size:.85rem;text-align:center;position:sticky;top:0;z-index:50;";
-    banner.innerHTML = "You&#39;re viewing a live demo — nothing you enter here is saved. <a href=\"index.html#pricing\" style=\"color:#fff;text-decoration:underline;font-weight:700;\">Get your own copy →</a>";
-    document.body.insertBefore(banner, document.body.firstChild);
+    // The demo build puts this banner in the page itself, so it is there from
+    // the first paint and nothing jumps down when the app starts.
+    if(!document.querySelector(".demo-banner")){
+      const banner = document.createElement("div");
+      banner.className = "demo-banner";
+      banner.style.cssText = "background:#7A5A22;color:#fff;padding:10px 16px;font-size:.85rem;text-align:center;position:sticky;top:0;z-index:50;";
+      banner.innerHTML = "You&#39;re viewing a live demo — nothing you enter here is saved. <a href=\"index.html#pricing\" style=\"color:#fff;text-decoration:underline;font-weight:700;\">Get your own copy →</a>";
+      document.body.insertBefore(banner, document.body.firstChild);
+    }
     return;
   }
   if(state.appLock && state.appLock.enabled && !isUnlockedThisSession()){

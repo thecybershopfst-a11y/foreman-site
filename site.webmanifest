@@ -1,0 +1,17 @@
+{
+  "name": "Foreman OS",
+  "short_name": "Foreman",
+  "description": "Run your small business from one place. Every workplace needs a Foreman.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "browser",
+  "background_color": "#080D18",
+  "theme_color": "#080D18",
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
