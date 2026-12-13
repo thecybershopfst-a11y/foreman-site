@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2mcdVPOXDxWO5N7aDlx66myqnIgv26b7TX3OzYUPYk4=' 'sha256-JJgdm0vb7CDXsLah96pWy3+BxEbwdRvBqQv7iLAAMv8=' 'sha256-tB1oK/emzssb4NCeCmweWxJ9ZS1KqV+tQNPmkqHePBU=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src blob: https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src data: blob:; connect-src https: data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2mcdVPOXDxWO5N7aDlx66myqnIgv26b7TX3OzYUPYk4=' 'sha256-hMEWkvHDkigUQPlur+Scssq4vl2El6fS/ks1dhBepic=' 'sha256-tB1oK/emzssb4NCeCmweWxJ9ZS1KqV+tQNPmkqHePBU=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src blob: https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src data: blob:; connect-src https: data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -2513,29 +2513,90 @@ function pdfLogoSrc(){
   const src = state.brand && state.brand.logo;
   return src && /^data:image\/(png|jpeg|webp|svg\+xml);/.test(src) ? src : null;
 }
+// An SVG logo is drawn at a set size, so it prints sharp and keeps its shape
+// even when the file gives no size of its own (only a viewBox).
+function pdfSvgSized(src){
+  let svg = "";
+  const body = src.slice(src.indexOf(",")+1);
+  try{ svg = /;base64,/.test(src.slice(0, src.indexOf(",")+1)) ? decodeURIComponent(escape(atob(body))) : decodeURIComponent(body); }catch(e){ return null; }
+  const m = /<svg\b[^>]*>/i.exec(svg); if(!m) return null;
+  const tag = m[0];
+  const attr = (n)=>{ const r = new RegExp(`\\s${n}\\s*=\\s*["']([^"']*)["']`, "i").exec(tag); return r ? r[1] : ""; };
+  const num = (v)=>{ const r = /^\s*([\d.]+)\s*(px)?\s*$/.exec(v||""); return r ? parseFloat(r[1]) : 0; };
+  let w = num(attr("width")), h = num(attr("height"));
+  const vb = attr("viewBox").trim().split(/[\s,]+/).map(Number);
+  if(vb.length===4 && vb[2]>0 && vb[3]>0){ if(!(w>0 && h>0)){ if(w>0) h = w*vb[3]/vb[2]; else if(h>0) w = h*vb[2]/vb[3]; else { w = vb[2]; h = vb[3]; } } }
+  if(!(w>0 && h>0)) return null;
+  const scale = Math.min(900/w, 300/h);
+  const cw = Math.max(1, Math.round(w*scale)), ch = Math.max(1, Math.round(h*scale));
+  let t = tag.replace(/\s(width|height)\s*=\s*["'][^"']*["']/gi, "");
+  if(!/\sviewBox\s*=/i.test(t)) t = t.replace(/^<svg/i, `<svg viewBox="0 0 ${w} ${h}"`);
+  t = t.replace(/^<svg/i, `<svg width="${cw}" height="${ch}"`);
+  if(!/\spreserveAspectRatio\s*=/i.test(t)) t = t.replace(/^<svg/i, `<svg preserveAspectRatio="xMidYMid meet"`);
+  return {url: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.replace(tag, t)), w: cw, h: ch};
+}
 async function pdfLogo(){
   const src = pdfLogoSrc();
   if(!src) return null;
   if(pdfLogoCache.src===src) return pdfLogoCache.val;
-  let val = null;
-  try{
-    const img = new Image(); img.src = src;
-    if(img.decode) await img.decode(); else await new Promise((res,rej)=>{ img.onload = res; img.onerror = rej; });
-    const w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height;
-    if(!w0 || !h0) throw new Error("logo has no size");
-    // Sharp when printed: about 3 pixels for every point it fills on the page.
-    const scale = Math.min(1, 600/w0, 240/h0) || 1;
-    const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w0*scale)); c.height = Math.max(1, Math.round(h0*scale));
-    const ctx = c.getContext && c.getContext("2d"); if(!ctx) throw new Error("no canvas");
-    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, c.width, c.height);
-    ctx.drawImage(img, 0, 0, c.width, c.height);
-    const url = c.toDataURL("image/jpeg", 0.92);
-    if(!/^data:image\/jpeg;base64,/.test(url)) throw new Error("no jpeg");
-    val = {data: atob(url.split(",")[1]), w: c.width, h: c.height};
-  }catch(e){ val = null; }
-  pdfLogoCache = {src, val};
-  return val;
+  if(pdfLogoCache.pending && pdfLogoCache.pendingSrc===src) return pdfLogoCache.pending;
+  const work = (async ()=>{
+    let val = null;
+    try{
+      const isSvg = /^data:image\/svg\+xml/.test(src);
+      const sized = isSvg ? pdfSvgSized(src) : null;
+      const img = new Image(); img.src = sized ? sized.url : src;
+      // A picture that never loads mustn't hold up the PDF.
+      await Promise.race([img.decode ? img.decode() : new Promise((res,rej)=>{ img.onload = res; img.onerror = rej; }),
+        new Promise((res,rej)=>setTimeout(()=>rej(new Error("logo took too long")), 5000))]);
+      const w0 = sized ? sized.w : (img.naturalWidth || img.width), h0 = sized ? sized.h : (img.naturalHeight || img.height);
+      if(!w0 || !h0) throw new Error("logo has no size");
+      // Sharp when printed: about 3 pixels for every point it fills on the
+      // page. Small logos are drawn larger, smoothly, so the JPEG step
+      // doesn't leave blocky edges; big ones are shrunk.
+      const scale = Math.min(900/w0, 300/h0, Math.max(1, 480/w0, 160/h0)) || 1;
+      const cw = Math.max(1, Math.round(w0*scale)), ch = Math.max(1, Math.round(h0*scale));
+      // A see-through logo in light colours is made for dark backgrounds and
+      // would all but vanish on white paper. Print it on a dark panel instead.
+      const plate = pdfLogoPlate(img, cw, ch);
+      const pad = plate ? Math.round(Math.min(cw, ch)*0.1) : 0;
+      const c = document.createElement("canvas"); c.width = cw + pad*2; c.height = ch + pad*2;
+      const ctx = c.getContext && c.getContext("2d"); if(!ctx) throw new Error("no canvas");
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+      ctx.fillStyle = plate || "#ffffff"; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, pad, pad, cw, ch);
+      const url = c.toDataURL("image/jpeg", 0.95);
+      if(!/^data:image\/jpeg;base64,/.test(url)) throw new Error("no jpeg");
+      val = {data: atob(url.split(",")[1]), w: c.width, h: c.height, plate};
+    }catch(e){ val = null; }
+    if(pdfLogoSrc()===src) pdfLogoCache = {src, val};
+    return val;
+  })();
+  pdfLogoCache.pending = work; pdfLogoCache.pendingSrc = src;
+  return work;
 }
+// The dark panel colour for a light, see-through logo, or null when the logo
+// reads well on white: the document colour when it's dark enough, else ink.
+function pdfLogoPlate(img, w, h){
+  try{
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const x = c.getContext("2d"); x.drawImage(img, 0, 0, w, h);
+    const d = x.getImageData(0, 0, w, h).data;
+    let clear = 0, solid = 0, light = 0, n = 0;
+    for(let i=0;i<d.length;i+=16){
+      n++;
+      if(d[i+3]<32) clear++;
+      else if(d[i+3]>128){ solid++; if((0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2])/255 > 0.75) light++; }
+    }
+    if(!(clear/n >= 0.1 && solid>0 && light/solid >= 0.6)) return null;
+    const hex = (state.brand && state.brand.color) || DOC_DEFAULT_COLOR;
+    const rgb = hexToRgb(hex);
+    const lum = rgb ? (0.2126*rgb[0]+0.7152*rgb[1]+0.0722*rgb[2])/255 : 1;
+    return rgb && lum < 0.45 ? hex : "#1c1e21";
+  }catch(e){ return null; }
+}
+// Is the logo still being got ready for the PDF?
+function pdfLogoPending(){ const src = pdfLogoSrc(); return !!src && pdfLogoCache.src!==src; }
 function pdfLogoNow(){ const src = pdfLogoSrc(); return src && pdfLogoCache.src===src ? pdfLogoCache.val : null; }
 
 // The invoice as PDF file bytes (US Letter, the usual paper size in Canada).
@@ -2569,7 +2630,7 @@ function invoicePdf(inv, opts={}){
   newPage();
   let left = 44;
   if(logo){
-    const scale = Math.min(170/logo.w, 56/logo.h);
+    const scale = Math.min(190/logo.w, 64/logo.h);
     const dw = logo.w*scale, dh = logo.h*scale;
     ops.push(`q ${dw.toFixed(2)} 0 0 ${dh.toFixed(2)} ${M.toFixed(2)} ${(H-left-dh).toFixed(2)} cm /Im1 Do Q`);
     left += dh + 8;
@@ -2872,6 +2933,7 @@ function renderInvoiceDetail(panel, inv){
           <button class="btn ghost small no-print" id="invPrint">Print / Save as PDF</button>
           <button class="btn ghost small no-print" id="invClose">Close</button>
           <div class="no-print" id="invEmailMsg" role="status" style="font-size:.8rem;color:var(--text-dim);margin-top:6px;max-width:420px;"></div>
+          ${pdfLogoSrc() ? "" : `<div class="no-print" id="invLogoHint" style="font-size:.8rem;color:var(--text-dim);margin-top:6px;max-width:420px;">Your logo isn't set, so it won't print on this invoice. <button class="btn ghost small" id="invAddLogo" type="button">Add your logo</button></div>`}
         </div>
       </div>
       <table style="margin:14px 0;">
@@ -3058,32 +3120,60 @@ function renderInvoiceDetail(panel, inv){
   // Email PDF: on phones (and computers that have a share sheet) the PDF goes
   // straight into the owner's mail app as an attachment. Elsewhere the PDF is
   // saved first and the email opens written out, ready for it to be attached.
-  pdfLogo();
+  // A light logo gets the same dark panel on screen as in the PDF.
+  pdfLogo().then(v=>{ if(v && v.plate) document.querySelectorAll("#invDetail .doc-logo").forEach(im=>{ im.style.background = v.plate; im.style.padding = "6px 10px"; }); });
   const emailMsg = (t)=>{ const el = document.getElementById("invEmailMsg"); if(el) el.textContent = t; };
   const toAddr = cust && cust.email ? String(cust.email).trim() : "";
   const saveAndOpenEmail = (file, link)=>{
     downloadFile(file);
     logAudit("Invoices", `Saved ${file.name} and opened an email draft of ${invoiceNo(inv)} to ${inv.customer}`); saveState();
-    emailMsg(`${file.name} is saved in your Downloads. Attach it to the email that opened${toAddr?` to ${toAddr}`:""}, then press Send.`);
+    emailMsg(`${file.name} is saved in your Downloads. Attach it to the email that opened${toAddr?` to ${toAddr}`:""}, then press Send.${logoNote()}`);
     if(link){ const a = document.createElement("a"); a.href = invoiceMailto(inv, cust); a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); }
   };
-  document.getElementById("invEmail").addEventListener("click", (e)=>{
+  const logoNote = ()=> pdfLogoSrc() && !pdfLogoNow() ? " Your logo couldn't be added to it; try adding it again in Business Setup." : "";
+  const addLogo = document.getElementById("invAddLogo");
+  if(addLogo) addLogo.onclick = ()=>{ goTab("setup"); const f = document.getElementById("br_logo"); if(f){ f.focus(); if(f.scrollIntoView) f.scrollIntoView({block:"center"}); } };
+  document.getElementById("invEmail").addEventListener("click", async (e)=>{
+    // The logo is still being got ready (only just after opening the
+    // invoice): wait for it, so the PDF never goes out without it.
+    if(pdfLogoPending()){
+      e.preventDefault();
+      emailMsg("Adding your logo to the PDF...");
+      await pdfLogo();
+      const file = invoicePdfFile(inv, cust);
+      if(canSharePdf()){
+        try{
+          await navigator.share({files:[file], title:`Invoice ${invoiceNo(inv)} from ${state.business.name||"us"}`, text: invoiceShareText(inv)});
+          logAudit("Invoices", `Shared ${file.name} (invoice ${invoiceNo(inv)} for ${inv.customer})`); saveState();
+          emailMsg(`The invoice PDF went to the app you picked${toAddr?`. Send it to ${toAddr}`:""}.${logoNote()}`);
+        }catch(err){
+          if(err && err.name==="AbortError"){ emailMsg(""); return; }
+          // The phone wants a fresh tap after the wait; the logo is ready now.
+          if(err && err.name==="NotAllowedError"){ emailMsg("Your logo is ready. Tap Email PDF again."); return; }
+          saveAndOpenEmail(file, true);
+        }
+        return;
+      }
+      saveAndOpenEmail(file, true);
+      return;
+    }
     const file = invoicePdfFile(inv, cust);
     if(canSharePdf()){
       e.preventDefault();
       emailMsg(`Pick your email app${toAddr?`, then send it to ${toAddr}`:""}. The PDF is attached.`);
       navigator.share({files:[file], title:`Invoice ${invoiceNo(inv)} from ${state.business.name||"us"}`, text: invoiceShareText(inv)})
-        .then(()=>{ logAudit("Invoices", `Shared ${file.name} (invoice ${invoiceNo(inv)} for ${inv.customer})`); saveState(); emailMsg(`The invoice PDF went to the app you picked${toAddr?`. Send it to ${toAddr}`:""}.`); })
+        .then(()=>{ logAudit("Invoices", `Shared ${file.name} (invoice ${invoiceNo(inv)} for ${inv.customer})`); saveState(); emailMsg(`The invoice PDF went to the app you picked${toAddr?`. Send it to ${toAddr}`:""}.${logoNote()}`); })
         .catch(err=>{ if(err && err.name==="AbortError"){ emailMsg(""); return; } saveAndOpenEmail(file, true); });
       return;
     }
     saveAndOpenEmail(file, false); // the link itself opens the email
   });
-  document.getElementById("invPdf").onclick = ()=>{
+  document.getElementById("invPdf").onclick = async ()=>{
+    if(pdfLogoPending()){ emailMsg("Adding your logo to the PDF..."); await pdfLogo(); }
     const file = invoicePdfFile(inv, cust);
     downloadFile(file);
     logAudit("Invoices", `Downloaded ${file.name} (invoice ${invoiceNo(inv)} for ${inv.customer})`); saveState();
-    emailMsg(`${file.name} is saved in your Downloads.`);
+    emailMsg(`${file.name} is saved in your Downloads.${logoNote()}`);
   };
   document.getElementById("invClose").onclick = ()=>{ activeInvoiceId = null; editingItemId = null; renderInvoices(panel); };
   document.getElementById("invPrint").onclick = ()=>{
