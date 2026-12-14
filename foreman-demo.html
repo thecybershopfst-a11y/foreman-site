@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2mcdVPOXDxWO5N7aDlx66myqnIgv26b7TX3OzYUPYk4=' 'sha256-2eLxIr0l4y2tAsf5jSBXXAkXCcn2I5G6Hz0rpt1AAm4=' 'sha256-tB1oK/emzssb4NCeCmweWxJ9ZS1KqV+tQNPmkqHePBU=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src blob: https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src data: blob:; connect-src https: data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2mcdVPOXDxWO5N7aDlx66myqnIgv26b7TX3OzYUPYk4=' 'sha256-W3DHHXvwfIBz1iLfG/N0V0QB1G+FMmc3ro7oz3GPH7k=' 'sha256-tB1oK/emzssb4NCeCmweWxJ9ZS1KqV+tQNPmkqHePBU=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src blob: https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src data: blob:; connect-src https: data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -501,7 +501,8 @@ function defaultState(){
     automationSeen:[],
     invoiceCounter:1000,
     estimateCounter:1000,
-    accounting:{accounts:[], journal:[], map:{}, lockDate:"", closes:[]}
+    accounting:{accounts:[], journal:[], map:{}, lockDate:"", closes:[]},
+    taxForms:{map:{}, method:"", quickKind:"services", province:"", home:{}, inventory:{}}
   };
 }
 function logAudit(action, detail){
@@ -926,6 +927,7 @@ const TABS = [
   {id:"connectors", label:"Connect Live Services"},
   {id:"reports", label:"Reports"},
   {id:"taxprep", label:"Tax Prep"},
+  {id:"taxforms", label:"Tax Form Filler"},
   {id:"craguide", label:"CRA Tax Guide"},
   {id:"audit", label:"Audit Log"},
   {id:"backend", label:"Data & Backup"}
@@ -935,7 +937,7 @@ const NAV_GROUPS = [
   {label:"Run the business", tabs:["finance","accounting","invoices","time","bills","estimates","recurring","payroll","crm","pipeline","catalog","tasks","marketing","vendors","inventory","locations","vehicle","documents"]},
   {label:"Intelligence", tabs:["bots","supervisor","automations"]},
   {label:"Connect", tabs:["connectors"]},
-  {label:"Records", tabs:["reports","taxprep","craguide","audit","backend"]}
+  {label:"Records", tabs:["reports","taxprep","taxforms","craguide","audit","backend"]}
 ];
 let activeTab = "dashboard";
 
@@ -5805,7 +5807,7 @@ function renderTaxPrep(panel){
   panel.innerHTML = `
     <h2 class="title">Tax Prep${botTag("finance")}</h2>
     <div class="warn-box"><strong>What this is:</strong> a real summary of your logged numbers, organized for a professional. It does not calculate tax owed, determine what's deductible, or file anything — tax rules vary by jurisdiction and change often. Have a qualified accountant or tax preparer review this.</div>
-    <p class="sub" style="margin:-6px 0 16px;">Questions about due dates, rates, payroll or what you can claim? The <button type="button" class="btn ghost small" id="toCraGuide">CRA Tax Guide</button> has the CRA's own answers and turns your due dates into tasks.</p>
+    <p class="sub" style="margin:-6px 0 16px;">Questions about due dates, rates, payroll or what you can claim? The <button type="button" class="btn ghost small" id="toCraGuide">CRA Tax Guide</button> has the CRA's own answers and turns your due dates into tasks. When it's time to do your return, the <button type="button" class="btn ghost small" id="toTaxForms">Tax Form Filler</button> sorts your year into the T2125 and GST/HST return lines.</p>
     <div id="gstWorksheet" style="margin-bottom:28px;"></div>
     <h3 style="font-size:.9rem;margin-bottom:10px;">Income tax year summary</h3>
     <div class="field" style="max-width:160px;margin-bottom:16px;"><label>Tax year</label><input id="tax_year" type="number" value="${year}"></div>
@@ -5829,6 +5831,7 @@ function renderTaxPrep(panel){
   `;
   renderGstWorksheet(document.getElementById("gstWorksheet"));
   document.getElementById("toCraGuide").onclick = ()=>goTab("craguide");
+  document.getElementById("toTaxForms").onclick = ()=>goTab("taxforms");
   const checklistWrap = document.getElementById("taxChecklistWrap");
   state.taxChecklist.forEach(item=>{
     const row = document.createElement("label");
@@ -5850,6 +5853,792 @@ function renderTaxPrep(panel){
     const csv = toCSV(["Category","Total"], cats.map(c=>[c, expenseByCat[c].toFixed(2)]));
     downloadText(`tax-summary-${year}.csv`, csv);
     logAudit("Tax Prep", `Exported ${year} category summary CSV`);
+    saveState();
+  };
+}
+
+/* ========================= TAX FORM FILLER =========================
+   Sorts one fiscal year of Foreman's records into the lines of the CRA's
+   form T2125 (Statement of Business or Professional Activities) and the
+   GST/HST return, as a worksheet the owner types into tax software or hands
+   to an accountant. Every line number, label and rule comes from the canada.ca
+   pages in TF_SRC, checked on TF_CHECKED. It never files, sends or submits
+   anything. Lines Foreman has no records for are listed for the owner or the
+   accountant to fill in, never guessed.
+
+   Rules followed (each from its source page):
+   - Business income is reported on the accrual method: income in the period
+     it's earned, expenses in the period they're incurred, paid or not (T4002
+     ch. 1). So invoices count on their issue date and supplier bills on their
+     bill date; drafts don't count.
+   - Gross sales (3A) include the GST/HST collected; 3B takes it back out
+     (T4002 ch. 2). Under the Quick Method, 3D is the GST/HST collected on
+     eligible sales, 3E is the amount on line 103 of the GST/HST return, 3F is
+     3D minus 3E, and 3G (3C plus 3F) goes on line 8000; the 1% credit goes
+     on line 8230.
+   - Expenses are reduced by the input tax credits claimed (T4002 ch. 3).
+     Under the Quick Method no ITCs are claimed on operating expenses, so they
+     count with their GST/HST; an unregistered business can't claim ITCs, so
+     its expenses count in full too.
+   - Meals and entertainment: 50% of the cost (line 8523) and 50% of the
+     GST/HST as an ITC (RC4022, "claim 50% during each period").
+   - Capital purchases aren't expenses; they go through CCA (line 9936),
+     which is left to the accountant.
+   - Motor vehicle costs times business km over total km (line 9281).
+   - Business-use-of-home (line 9945) can't create or increase a loss; the
+     rest carries forward.
+*/
+const TF_CHECKED = "2026-12-14";
+const TF_SRC = {
+  t2125:{t:"Form T2125, Statement of Business or Professional Activities", u:"https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t2125.html"},
+  general:{t:"Guide T4002, Chapter 1: General information (accrual method)", u:"https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-3.html"},
+  income:{t:"Guide T4002, Chapter 2: Income (parts 3A to 3D, lines 8000 to 8519)", u:"https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-4.html"},
+  expenses:{t:"Guide T4002, Chapter 3: Expenses (lines 8521 to 9369)", u:"https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-5.html"},
+  expLines:{t:"Expenses section of form T2125", u:"https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/sole-proprietorships-partnerships/report-business-income-expenses/completing-form-t2125/expenses-section-form-t2125.html"},
+  meals:{t:"Line 8523: Meals and entertainment (allowable part only)", u:"https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/sole-proprietorships-partnerships/report-business-income-expenses/completing-form-t2125/line-8523-meals-entertainment-allowable-part-only.html"},
+  vehicle:{t:"Motor vehicle expenses", u:"https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/sole-proprietorships-partnerships/business-expenses/motor-vehicle-expenses.html"},
+  home:{t:"Business-use-of-home expenses", u:"https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/sole-proprietorships-partnerships/report-business-income-expenses/completing-form-t2125/business-use-home-expenses.html"},
+  gstReturn:{t:"Instructions for preparing a GST/HST return", u:"https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/calculate-prepare-report/instructions-preparing-return.html"},
+  quick:{t:"Quick Method of Accounting for GST/HST (RC4058)", u:"https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4058/quick-method-accounting-gst-hst.html"},
+  rc4022:{t:"General Information for GST/HST Registrants (RC4022): meals and ITCs", u:"https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4022/general-information-gst-hst-registrants.html"}
+};
+// Part 4 expense lines, in the form's order, with the words Foreman uses to
+// guess which line a category belongs on. A guess is only a starting point:
+// the owner picks the line for each category, and that choice is kept.
+const TF_EXPENSE_LINES = [
+  {line:"8521", label:"Advertising"},
+  {line:"8523", label:"Meals and entertainment (allowable part only)"},
+  {line:"8590", label:"Bad debts"},
+  {line:"8690", label:"Insurance"},
+  {line:"8710", label:"Interest and bank charges"},
+  {line:"8760", label:"Business taxes, licences, and memberships"},
+  {line:"8810", label:"Office expenses"},
+  {line:"8811", label:"Office stationery and supplies"},
+  {line:"8860", label:"Professional fees (includes legal and accounting fees)"},
+  {line:"8871", label:"Management and administration fees"},
+  {line:"8910", label:"Rent"},
+  {line:"8960", label:"Repairs and maintenance"},
+  {line:"9060", label:"Salaries, wages, and benefits (including employer's contributions)"},
+  {line:"9180", label:"Property taxes"},
+  {line:"9200", label:"Travel expenses"},
+  {line:"9220", label:"Utilities"},
+  {line:"9224", label:"Fuel costs (except for motor vehicles)"},
+  {line:"9275", label:"Delivery, freight and express"},
+  {line:"9270", label:"Other expenses"}
+];
+// Where an expense category can go, besides a Part 4 line.
+const TF_EXPENSE_SPECIAL = [
+  {code:"vehicle", label:"9281 Motor vehicle expenses (business share, from the Vehicle Log)"},
+  {code:"cogs", label:"8320 Purchases for resale (cost of goods sold)"},
+  {code:"8340", label:"8340 Direct wage costs (cost of goods sold)"},
+  {code:"8360", label:"8360 Subcontracts (cost of goods sold)"},
+  {code:"home", label:"9945 Home cost (business-use-of-home)"},
+  {code:"capital", label:"Capital purchase (CCA, for your accountant)"},
+  {code:"personal", label:"Not a business expense (left out)"}
+];
+const TF_INCOME_CODES = [
+  {code:"sales", label:"3A Sales, commissions or fees"},
+  {code:"8230", label:"8230 Other income"},
+  {code:"personal", label:"Not business income (left out)"}
+];
+// Checked in this order, so "Property tax" isn't read as interest, "Equipment
+// repair" isn't read as a capital purchase, and so on.
+const TF_GUESS = [
+  ["personal", /personal|owner'?s? draw|drawings|owner pay|transfer to owner/i],
+  ["home", /home office|home (insurance|utilit|heat|electric|internet)|mortgage interest/i],
+  ["9180", /property tax/i],
+  ["8960", /repair|maintenance|cleaning|janitor/i],
+  ["8910", /\brent|leas(e|ing)/i],
+  ["capital", /equipment|machine|computer|laptop|furniture|appliance|capital/i],
+  ["cogs", /cost of goods|\bcogs\b|inventory|stock for|resale|materials|ingredients|beans|raw |wholesale purchase/i],
+  ["8360", /subcontract|contractor|freelanc/i],
+  ["8590", /bad debt|write.?off|uncollect/i],
+  ["8523", /meal|entertain|restaurant|lunch|dinner/i],
+  ["9224", /heating fuel|heating oil|propane|furnace oil|fuel oil/i],
+  ["8871", /management fee|admin(istration)? fee/i],
+  ["8860", /account(ant|ing)|bookkeep|legal|lawyer|notary|professional fee|consult/i],
+  ["8760", /licen[cs]e|permit|membership|dues|association|business tax|registration/i],
+  ["8690", /insurance/i],
+  ["8710", /interest|bank|service charge|merchant|processing|card fee|stripe|square|paypal|loan/i],
+  ["9275", /deliver|freight|shipping|courier|purolator|canada post|fedex/i],
+  ["9200", /travel|hotel|motel|airfare|flight|lodging|accommodation/i],
+  ["9220", /utilit|phone|telephone|cell|mobile|internet|electric|hydro|water|heat|cable/i],
+  ["8521", /advertis|marketing|promot|\bads?\b|flyer|signage|social media|sponsor/i],
+  ["9060", /payroll|wage|salar|staff|employee|benefit|\bcpp\b|\bei\b/i],
+  ["8811", /stationery|supplies|packaging|labels/i],
+  ["8810", /office|software|subscription|postage|printing|web ?site|hosting|domain/i]
+];
+const TF_INCOME_GUESS = [
+  ["personal", /owner|loan|contribution|capital injection|transfer from|personal/i],
+  ["8230", /grant|subsid|rebate|prize|recovered|interest/i]
+];
+// Quick Method remittance rates (RC4058, rates in effect from April 1, 2025).
+// Rows: the GST/HST rate on the sale. Columns 1 to 4: where the business's
+// permanent establishment is (5% GST, 13%, 14% or 15% HST province).
+const TF_QUICK_RATES = {
+  resale:  {5:[1.8,0,0,0],          13:[8.8,4.4,3.9,3.3],   14:[9.6,5.3,4.7,4.2],  15:[10.4,6.1,5.6,5.0]},
+  services:{5:[3.6,1.8,1.6,1.4],    13:[10.5,8.8,8.6,8.4],  14:[11.3,9.6,9.4,9.2], 15:[12.0,10.4,10.2,10.0]}
+};
+// The GST credit a goods-for-resale business in an HST province gets on its
+// 5% GST sales (RC4058 shows "0% (and 2.8% credit)" and so on).
+const TF_QUICK_GST_CREDIT = [0, 2.8, 3.4, 4.0];
+const TF_PROVINCES = [
+  ["AB","Alberta"],["BC","British Columbia"],["MB","Manitoba"],["NB","New Brunswick"],["NL","Newfoundland and Labrador"],
+  ["NT","Northwest Territories"],["NS","Nova Scotia"],["NU","Nunavut"],["ON","Ontario"],["PE","Prince Edward Island"],
+  ["QC","Quebec"],["SK","Saskatchewan"],["YT","Yukon"]
+];
+function tfProvinceGuess(){
+  const loc = " "+String(state.business.location||"")+" ";
+  for(const [code, name] of TF_PROVINCES){
+    if(new RegExp(`[ ,(]${code}[ ,).]`).test(loc) || loc.toLowerCase().includes(name.toLowerCase())) return code;
+  }
+  return "";
+}
+// RC4058's column for a permanent establishment in this province on this date.
+function tfQuickColumn(prov, date){
+  if(["AB","BC","MB","NT","NU","SK","YT"].includes(prov)) return 0;
+  if(prov==="ON") return 1;
+  if(prov==="NS") return date>="2025-04-01" ? 2 : 3;
+  if(["NB","NL","PE"].includes(prov)) return 3;
+  return null; // Quebec: Revenu Québec runs the GST there
+}
+function tfHomeRate(prov, date){
+  const c = tfQuickColumn(prov, date);
+  return c===null ? null : [5,13,14,15][c];
+}
+function ensureTaxForms(){
+  const d = {map:{}, method:"", quickKind:"services", province:"", home:{}, inventory:{}};
+  if(!state.taxForms || typeof state.taxForms!=="object" || Array.isArray(state.taxForms)) state.taxForms = d;
+  Object.keys(d).forEach(k=>{ if(!(k in state.taxForms) || state.taxForms[k]===null) state.taxForms[k] = d[k]; });
+  ["map","home","inventory"].forEach(k=>{ if(typeof state.taxForms[k]!=="object" || Array.isArray(state.taxForms[k])) state.taxForms[k] = {}; });
+  return state.taxForms;
+}
+// How GST/HST is handled: "regular", "quick" (Quick Method) or "none" (not
+// registered). Until the owner picks, a GST/HST number means regular.
+function tfMethod(){
+  const m = ensureTaxForms().method;
+  if(["regular","quick","none"].includes(m)) return m;
+  const p = state.taxProfile;
+  return state.business.taxNumber || (p && p.gst && p.gst!=="none") ? "regular" : "none";
+}
+// The fiscal period that ends in `year` (December 31 unless the tax profile
+// in the CRA Tax Guide says the year ends in another month).
+function tfPeriod(year){
+  const ye = Math.min(12, Math.max(1, parseInt(state.taxProfile && state.taxProfile.yearEndMonth)||12));
+  const end = new Date(year, ye, 0);
+  const start = new Date(year-1, ye, 1);
+  return {year, start:todayStr(start), end:todayStr(end), calendar: ye===12};
+}
+function tfVehicleCats(){
+  const v = state.vehicle;
+  if(!v.expenseCategories.length && !v.catsChosen){
+    return [...new Set(state.finance.transactions.filter(t=>t.type==="expense").map(t=>t.category))].filter(c=>VEHICLE_CAT_RE.test(c||""));
+  }
+  return v.expenseCategories;
+}
+function tfGuess(cat, income){
+  const list = income ? TF_INCOME_GUESS : TF_GUESS;
+  for(const [code, re] of list) if(re.test(cat||"")) return code;
+  return income ? "sales" : "9270";
+}
+// The line a category is sorted to, and whether that's the owner's choice or
+// Foreman's guess.
+function tfCode(cat, income){
+  if(!income && tfVehicleCats().includes(cat)) return {code:"vehicle", chosen: !!state.vehicle.catsChosen};
+  const m = ensureTaxForms().map[(income?"i:":"e:")+cat];
+  if(m) return {code:m, chosen:true};
+  return {code:tfGuess(cat, income), chosen:false};
+}
+function tfRateOf(net, tax){
+  if(!(tax>0) || !(net>0)) return 0;
+  const r = tax/net*100;
+  let best = null;
+  [5,13,14,15].forEach(c=>{ if(Math.abs(r-c)<=0.75 && (best===null || Math.abs(r-c)<Math.abs(r-best))) best = c; });
+  return best; // null: has tax, but not at a GST/HST rate Foreman knows
+}
+// Every sale and other income in the period, the way the CRA counts it.
+function tfIncomeItems(start, end){
+  const inR = (d)=>!!d && d>=start && d<=end;
+  const out = [];
+  state.invoices.forEach(inv=>{
+    if(/^(draft|void|cancel)/i.test(inv.status||"") || !inR(invoiceIssued(inv))) return;
+    const taxable = invoiceTaxableSubtotal(inv), sub = invoiceSubtotal(inv);
+    const lines = invoiceTaxLines(inv);
+    const gst = lines.filter(t=>/^(gst|hst)/i.test(String(t.label||"").trim()));
+    const gstTax = round2(gst.reduce((s,t)=>s+t.amount,0)), otherTax = round2(lines.reduce((s,t)=>s+t.amount,0) - gstTax);
+    const rate = gst.reduce((s,t)=>s+t.rate,0);
+    out.push({kind:"invoice", id:inv.id, date:invoiceIssued(inv), ref:"Invoice "+invoiceNo(inv), who:inv.customer||"", category:"Invoices",
+      net:taxable, gstTax, otherTax, rate: gstTax>0 ? ([5,13,14,15].includes(rate) ? rate : null) : 0, code:"sales"});
+    if(round2(sub-taxable)>0) out.push({kind:"invoice-interest", id:inv.id+"-i", date:invoiceIssued(inv), ref:"Invoice "+invoiceNo(inv)+" (late payment interest)", who:inv.customer||"", category:"Late payment interest",
+      net:round2(sub-taxable), gstTax:0, otherTax:0, rate:0, code:"8230"});
+  });
+  state.finance.transactions.forEach(t=>{
+    if(t.type!=="income" || t.invoiceId || !inR(t.date)) return;
+    const cat = t.category || "Uncategorized";
+    const net = txNet(t), tax = txTax(t);
+    out.push({kind:"income", id:t.id, date:t.date, ref:cat, who:t.notes||"", category:cat, net, gstTax:tax, otherTax:0, rate:tfRateOf(net, tax), code:tfCode(cat, true).code});
+  });
+  return out;
+}
+// Every business expense in the period. A bill counts on its bill date,
+// paid or not (the accrual method); its payment in Finance isn't counted
+// a second time.
+function tfExpenseItems(start, end){
+  const inR = (d)=>!!d && d>=start && d<=end;
+  const bills = new Map((state.bills||[]).map(b=>[b.id,b]));
+  const txIds = new Set(state.finance.transactions.map(t=>t.id));
+  const out = [];
+  state.finance.transactions.forEach(t=>{
+    if(t.type!=="expense") return;
+    const b = t.billId ? bills.get(t.billId) : null;
+    const date = b && (b.billDate||b.dueDate) ? (b.billDate||b.dueDate) : t.date;
+    if(!inR(date)) return;
+    out.push({id:t.id, date, category:t.category||"Uncategorized", amount:round2(Number(t.amount)||0), tax:txTax(t), notes:t.notes||"", billId:b?b.id:"", unpaid:false});
+  });
+  (state.bills||[]).forEach(b=>{
+    if(b.status==="Paid" && b.txId && txIds.has(b.txId)) return;
+    if(b.status==="Paid") return; // paid, and its expense was deleted in Finance: the owner took it out
+    const date = b.billDate || b.dueDate;
+    if(!inR(date)) return;
+    const amount = round2(Number(b.amount)||0);
+    out.push({id:b.id, date, category:b.category||"Supplies", amount, tax:Math.min(Number(b.tax)||0, amount), notes:`Unpaid bill from ${b.vendor||"supplier"}${b.number?` #${b.number}`:""}`, billId:b.id, unpaid:true});
+  });
+  return out;
+}
+const tfSum = (list, f)=>round2(list.reduce((s,x)=>s+(Number(f(x))||0),0));
+function tfNum(v){ const n = parseFloat(String(v==null?"":v).replace(/[$,\s]/g,"")); return isFinite(n) ? n : 0; }
+
+// The GST/HST return for any period: the regular method, the Quick Method,
+// or nothing when the business isn't registered.
+function tfGstReturn(start, end, opts={}){
+  const method = opts.method || tfMethod();
+  const tf = ensureTaxForms();
+  const prov = tf.province || tfProvinceGuess();
+  const kind = tf.quickKind==="resale" ? "resale" : "services";
+  const income = tfIncomeItems(start, end).filter(i=>i.code!=="personal");
+  const expenses = tfExpenseItems(start, end).map(e=>Object.assign(e, {code:tfCode(e.category, false).code})).filter(e=>e.code!=="personal");
+  const r = {start, end, method, prov, kind, lines:[], notes:[], fill:[], unknownRate:[]};
+  if(method==="none") return r;
+  const collected = tfSum(income, i=>i.gstTax);
+  if(method==="regular"){
+    const sales = tfSum(income, i=>i.net);
+    const shares = tfShares(tfFiscalYearOf(end));
+    const itc = round2(expenses.reduce((s,e)=>s + tfItc(e, shares), 0));
+    if(expenses.some(e=>e.tax>0 && ((e.code==="vehicle" && shares.vehicle===null) || (e.code==="home" && shares.home===null))))
+      r.notes.push("GST/HST on vehicle or home costs isn't claimed until Foreman knows the business-use share (odometer readings or home areas).");
+    const net = round2(collected - itc);
+    r.sales = sales; r.collected = collected; r.itc = itc; r.net = net;
+    r.lines = [
+      {line:"101", label:"Total sales and other revenues", value:sales, note:"Before GST/HST. Includes zero-rated and exempt sales."},
+      {line:"103", label:"GST/HST collected or collectible", value:collected, note:"On paid and unpaid invoices."},
+      {line:"104", label:"Adjustments to be added to the net tax", value:null},
+      {line:"105", label:"Total GST/HST and adjustments for the period", value:collected, note:"Line 103 plus line 104."},
+      {line:"106", label:"GST/HST paid or payable (ITCs)", value:itc, note: [expenses.some(e=>e.code==="8523"&&e.tax) ? "Meals and entertainment at 50%." : "", expenses.some(e=>(e.code==="vehicle"||e.code==="home")&&e.tax) ? "Vehicle and home costs at their business-use share." : ""].filter(Boolean).join(" ")},
+      {line:"107", label:"Adjustments to be deducted when determining the net tax", value:null},
+      {line:"108", label:"Total ITCs and adjustments", value:itc, note:"Line 106 plus line 107."},
+      {line:"109", label:"Net tax", value:net, note: net<0 ? "A refund." : ""}
+    ];
+  } else {
+    // Quick Method: GST/HST-included sales times the remittance rate.
+    let eligible = 0, remit = 0, credit5 = 0;
+    income.forEach(i=>{
+      if(!(i.gstTax>0)) return; // zero-rated, exempt or untaxed sales aren't eligible supplies
+      const gross = round2(i.net + i.gstTax);
+      let rate = i.rate;
+      if(rate===null){ r.unknownRate.push(i); rate = tfHomeRate(prov, i.date); }
+      const col = tfQuickColumn(prov, i.date);
+      if(col===null || !rate) return;
+      eligible += gross;
+      remit += gross * TF_QUICK_RATES[kind][rate][col] / 100;
+      if(kind==="resale" && rate===5) credit5 += gross * TF_QUICK_GST_CREDIT[col] / 100;
+    });
+    eligible = round2(eligible); remit = round2(remit); credit5 = round2(credit5);
+    // 1% credit on the first $30,000 of eligible supplies in the fiscal year.
+    const fy = tfPeriod(tfFiscalYearOf(end));
+    let before = 0;
+    if(!opts._inner && start > fy.start){ before = tfGstReturn(fy.start, todayStr(addDaysTo(start, -1)), {method:"quick", _inner:true}).eligible; }
+    const credit1 = round2((Math.min(30000, before+eligible) - Math.min(30000, before)) * 0.01);
+    const capitalItc = tfSum(expenses.filter(e=>e.code==="capital"), e=>e.tax);
+    const net = round2(remit - capitalItc - credit1);
+    Object.assign(r, {eligible, remit, credit1, credit5, collected, itc:capitalItc, net});
+    r.lines = [
+      {line:"101", label:"Total sales and other revenues", value:eligible, note:"Quick Method: sales on which you charged GST/HST, with the GST/HST included."},
+      {line:"103", label:"GST/HST collected or collectible", value:remit, note:`Quick Method: line 101 times the remittance rate (${kind==="resale"?"goods for resale":"services"}).`},
+      {line:"104", label:"Adjustments to be added to the net tax", value:null},
+      {line:"105", label:"Total GST/HST and adjustments for the period", value:remit, note:"Line 103 plus line 104."},
+      {line:"106", label:"GST/HST paid or payable (ITCs)", value:capitalItc, note:"Quick Method: only on capital purchases."},
+      {line:"107", label:"Adjustments to be deducted when determining the net tax", value:credit1, note:"The 1% credit on the first $30,000 of eligible sales in the fiscal year."},
+      {line:"108", label:"Total ITCs and adjustments", value:round2(capitalItc+credit1), note:"Line 106 plus line 107."},
+      {line:"109", label:"Net tax", value:net, note: net<0 ? "A refund." : ""}
+    ];
+    if(credit5) r.fill.push(`RC4058 gives goods-for-resale businesses in an HST province a ${TF_QUICK_GST_CREDIT[tfQuickColumn(prov, end)]}% credit on their 5% GST sales. Foreman works it out as ${money(credit5)} but doesn't put it on a line; ask your accountant where it goes.`);
+  }
+  r.fill.push("Lines 110 (instalments you paid) and 111 (rebates), and any adjustments on lines 104 and 107 that only you or your accountant know about.");
+  return r;
+}
+// The input tax credit an expense gives under the regular method: half for
+// meals and entertainment, the business-use share for a vehicle or the home
+// (none until that share is known), all of it for everything else.
+function tfItc(e, shares){
+  if(!(e.tax>0)) return 0;
+  if(e.code==="8523") return round2(e.tax*0.5);
+  if(e.code==="vehicle") return shares.vehicle===null ? 0 : round2(e.tax*shares.vehicle);
+  if(e.code==="home") return shares.home===null ? 0 : round2(e.tax*shares.home);
+  return e.tax;
+}
+function tfShares(year){
+  const h = ensureTaxForms().home[year] || {};
+  const a = tfNum(h.bizArea), t = tfNum(h.totalArea);
+  return {vehicle: vehicleYear(year).share, home: a>0 && t>0 ? Math.min(1, a/t) : null};
+}
+function tfFiscalYearOf(date){ let y = Number(String(date).slice(0,4)); if(date > tfPeriod(y).end) y++; return y; }
+function addDaysTo(dateStr, n){ const d = parseDay(dateStr); d.setDate(d.getDate()+n); return d; }
+
+// Everything on the worksheet for one fiscal year.
+function taxFormsModel(year){
+  const tf = ensureTaxForms();
+  const P = tfPeriod(year);
+  const method = tfMethod();
+  const regular = method==="regular";
+  // What an expense costs the business: net of the ITC under the regular
+  // method; with its GST/HST under the Quick Method or when not registered.
+  // (A vehicle's or the home's claim is its business share of the cost
+  // before GST/HST, which is the same as the share of the full cost minus
+  // the share of the GST/HST claimed back.)
+  const cost = (e)=> regular ? round2(e.amount - (e.code==="8523" ? e.tax*0.5 : e.tax)) : e.amount;
+  const income = tfIncomeItems(P.start, P.end);
+  const expenses = tfExpenseItems(P.start, P.end).map(e=>Object.assign(e, {code:tfCode(e.category, false).code}));
+  expenses.forEach(e=>{ e.cost = cost(e); });
+  const gst = tfGstReturn(P.start, P.end, {method});
+  const notes = [], fill = [];
+
+  // ---- Part 3: income ----
+  const biz = income.filter(i=>i.code==="sales");
+  const other = income.filter(i=>i.code==="8230");
+  const a3A = tfSum(biz, i=>i.net + i.gstTax + i.otherTax);
+  const a3B = tfSum(biz, i=>i.gstTax + i.otherTax);
+  const a3C = round2(a3A - a3B);
+  let a3D = null, a3E = null, a3F = 0;
+  if(method==="quick"){
+    a3D = tfSum(biz.filter(i=>i.gstTax>0), i=>i.gstTax);
+    a3E = gst.remit;
+    a3F = round2(a3D - a3E);
+  }
+  const l8000 = round2(a3C + a3F);
+  const l8230 = round2(tfSum(other, i=>i.net + i.gstTax) + (method==="quick" ? gst.credit1 : 0));
+  const l8299 = round2(l8000 + l8230);
+
+  // ---- Part 3D: cost of goods sold ----
+  const inv = tf.inventory[year] || {};
+  const prevInv = tf.inventory[year-1] || {};
+  const open = inv.open!==undefined && inv.open!=="" ? tfNum(inv.open) : (prevInv.close!==undefined && prevInv.close!=="" ? tfNum(prevInv.close) : 0);
+  const close = tfNum(inv.close);
+  const l8320 = tfSum(expenses.filter(e=>e.code==="cogs"), e=>e.cost);
+  const l8340 = tfSum(expenses.filter(e=>e.code==="8340"), e=>e.cost);
+  const l8360 = tfSum(expenses.filter(e=>e.code==="8360"), e=>e.cost);
+  const hasCogs = !!(l8320 || l8340 || l8360 || open || close);
+  const cogs = round2(open + l8320 + l8340 + l8360 - close);
+  const l8519 = round2(l8299 - (hasCogs ? cogs : 0));
+
+  // ---- Part 4: expenses ----
+  const byLine = {};
+  expenses.forEach(e=>{
+    if(!/^\d{4}$/.test(e.code) || ["8340","8360"].includes(e.code)) return;
+    const amt = e.code==="8523" ? e.cost*0.5 : e.cost;
+    byLine[e.code] = round2((byLine[e.code]||0) + amt);
+  });
+  // Chart A: vehicle costs times the business-use share from the Vehicle Log.
+  const vy = vehicleYear(year);
+  const vItems = expenses.filter(e=>e.code==="vehicle");
+  const vCosts = tfSum(vItems, e=>e.cost);
+  const vTrips = state.vehicle.trips.filter(t=>t.date>=P.start && t.date<=P.end);
+  const vehicle = {costs:vCosts, share:vy.share, businessKm:vy.businessKm, totalKm:vy.totalKm, items:vItems, trips:vTrips.length,
+    claim: vy.share===null ? null : round2(vCosts*vy.share)};
+  if(vCosts && vy.share===null) fill.push(`Line 9281: Foreman has ${money(vCosts)} of vehicle costs but no odometer readings for ${year}. Add both readings in the Vehicle Log and the business share fills in.`);
+  if(!P.calendar && (vCosts || vTrips.length)) notes.push("The Vehicle Log works by calendar year, so the business-use share is for the calendar year your fiscal year ends in.");
+  const expRows = TF_EXPENSE_LINES.filter(l=>byLine[l.line]).map(l=>({line:l.line, label:l.label, value:byLine[l.line]}));
+  if(vehicle.claim) expRows.push({line:"9281", label:"Motor vehicle expenses (not including CCA)", value:vehicle.claim});
+  expRows.sort((a,b)=>{ const o = (x)=>x==="9270" ? 99999 : Number(x); return o(a.line)-o(b.line); });
+  const l9368 = tfSum(expRows, r=>r.value);
+  const l9369 = round2(l8519 - l9368);
+
+  // ---- Part 7 and line 9945: business-use-of-home ----
+  const h = tf.home[year] || {};
+  const homeCats = tfSum(expenses.filter(e=>e.code==="home"), e=>e.cost);
+  const homeTyped = ["heat","electricity","insurance","maintenance","mortgageInterest","propertyTaxes","rent","other"].reduce((s,k)=>s+tfNum(h[k]),0);
+  const area = tfNum(h.bizArea), total = tfNum(h.totalArea);
+  const homeShare = area>0 && total>0 ? Math.min(1, area/total) : null;
+  const homeCosts = round2(homeTyped + homeCats);
+  const carryIn = tfNum(h.carryIn);
+  const homeAvail = homeShare===null ? 0 : round2(homeCosts*homeShare + carryIn);
+  const l9945 = round2(Math.max(0, Math.min(homeAvail, l9369)));
+  const homeCarry = round2(homeAvail - l9945);
+  if(homeCosts && homeShare===null) fill.push("Line 9945: enter your workspace area and your home's total area under Business-use-of-home so Foreman can work out the business part.");
+  const l9946 = round2(l9369 - l9945);
+
+  // ---- What Foreman leaves for the owner or the accountant ----
+  const capital = expenses.filter(e=>e.code==="capital");
+  if(capital.length) fill.push(`Line 9936, capital cost allowance (CCA): ${capital.length} capital purchase${capital.length===1?"":"s"} totalling ${money(tfSum(capital, e=>e.amount))} aren't counted as expenses. Your accountant works out the CCA by class.`);
+  else fill.push("Line 9936, capital cost allowance (CCA), if you bought equipment, a vehicle, a computer or other property that lasts.");
+  fill.push("Line 8290, reserves deducted last year, if you or your accountant claimed one.");
+  fill.push("Lines 9974 and 9943, only if you're a partner in a partnership.");
+  if(vItems.length || vehicle.claim) fill.push("Limits on passenger vehicle interest and leasing (Charts B and C of the T2125), and CCA on the vehicle.");
+  if(l8340 || l8360 || hasCogs) fill.push("Line 8450 and anything else in Part 3D that Foreman doesn't track. Check your opening and closing inventory with a count.");
+  const unpaid = expenses.filter(e=>e.unpaid);
+  if(unpaid.length) notes.push(`${unpaid.length} supplier bill${unpaid.length===1?" is":"s are"} dated in this year but not paid yet (${money(tfSum(unpaid, e=>e.cost))}). The CRA's accrual method counts expenses when you incur them, so they're included.`);
+  const guessed = [...new Set(expenses.filter(e=>!tfCode(e.category,false).chosen).map(e=>e.category))];
+  const guessedInc = [...new Set(income.filter(i=>i.kind==="income" && !tfCode(i.category,true).chosen).map(i=>i.category))];
+  if(guessed.length + guessedInc.length) notes.push(`Foreman guessed the line for ${guessed.length + guessedInc.length} categor${guessed.length+guessedInc.length===1?"y":"ies"}. Check each one under "Sort your categories".`);
+  const big = expenses.filter(e=>!["capital","personal","cogs","vehicle","home","8690","8910","9060","8340","8360"].includes(e.code) && e.amount>=1000);
+  if(big.length) notes.push(`${big.length} single expense${big.length===1?" is":"s are"} $1,000 or more. If any is equipment or something else that lasts, sort it as a capital purchase.`);
+  if(method==="none" && (income.some(i=>i.gstTax>0) || expenses.some(e=>e.tax>0))) notes.push("You've recorded GST/HST but the worksheet is set to not registered. If you're registered, pick the regular method or the Quick Method above.");
+  if(method==="quick" && gst.unknownRate.length) notes.push(`${gst.unknownRate.length} sale${gst.unknownRate.length===1?" has":"s have"} tax that isn't 5%, 13%, 14% or 15% of the amount, so Foreman used your province's rate for ${gst.unknownRate.length===1?"it":"them"}.`);
+  if(method==="quick" && !gst.prov) notes.push("Pick your province above: the Quick Method rate depends on where your business is.");
+  if(method==="quick" && gst.prov==="QC") notes.push("In Quebec, Revenu Québec runs the GST, so Foreman doesn't fill in the Quick Method lines.");
+  if(!P.calendar) notes.push(`Your fiscal year runs ${P.start} to ${P.end}, from the tax profile in the CRA Tax Guide.`);
+
+  const t2125 = [
+    {part:"Part 3A: Business income"},
+    {line:"3A", label:"Gross sales, commissions, or fees (including GST/HST collected or collectible)", value:a3A},
+    {line:"3B", label:"GST/HST and provincial sales tax included in amount 3A", value:a3B},
+    {line:"3C", label:"Subtotal (amount 3A minus amount 3B)", value:a3C}
+  ];
+  if(method==="quick") t2125.push(
+    {line:"3D", label:"GST/HST collected or collectible on eligible sales (Quick Method)", value:a3D},
+    {line:"3E", label:"Quick Method remittance (line 103 of your GST/HST return)", value:a3E},
+    {line:"3F", label:"Subtotal (amount 3D minus amount 3E)", value:a3F},
+    {line:"3G", label:"Adjusted gross sales (amount 3C plus amount 3F)", value:l8000});
+  t2125.push(
+    {part:"Part 3C: Gross business income"},
+    {line:"8000", label:"Adjusted gross sales or adjusted professional fees", value:l8000},
+    {line:"8290", label:"Reserves deducted last year", value:null},
+    {line:"8230", label:"Other income", value:l8230, note: method==="quick" && gst.credit1 ? `Includes the Quick Method 1% credit, ${money(gst.credit1)}.` : ""},
+    {line:"8299", label:"Gross business or professional income", value:l8299});
+  if(hasCogs) t2125.push(
+    {part:"Part 3D: Cost of goods sold and gross profit"},
+    {line:"8300", label:"Opening inventory", value:open},
+    {line:"8320", label:"Purchases during the year (net of returns, allowances, and discounts)", value:l8320},
+    {line:"8340", label:"Direct wage costs", value:l8340},
+    {line:"8360", label:"Subcontracts", value:l8360},
+    {line:"8500", label:"Closing inventory", value:close},
+    {line:"", label:"Cost of goods sold", value:cogs},
+    {line:"8519", label:"Gross profit (gross business income minus cost of goods sold)", value:l8519});
+  t2125.push({part:"Part 4: Net income (loss) before adjustments"});
+  expRows.forEach(r=>t2125.push(r));
+  t2125.push(
+    {line:"9936", label:"Capital cost allowance (CCA)", value:null},
+    {line:"9368", label:"Total expenses (before CCA)", value:l9368},
+    {line:"9369", label:"Net income (loss) before adjustments (before CCA)", value:l9369},
+    {part:"Part 5: Your net income (loss)"},
+    {line:"9945", label:"Business-use-of-home expenses", value: homeCosts||carryIn ? l9945 : null, note: homeCarry>0 ? `${money(homeCarry)} can't be claimed this year because it would create or increase a loss. It carries forward to next year.` : ""},
+    {line:"9946", label:"Your net income (loss) (before CCA)", value:l9946});
+  return {year, period:P, method, income, expenses, gst, t2125, notes, fill, vehicle, capital,
+    totals:{a3A, a3B, a3C, a3D, a3E, a3F, l8000, l8230, l8299, open, close, l8320, l8340, l8360, cogs, l8519, byLine, l9368, l9369, homeShare, homeCosts, homeAvail, l9945, homeCarry, l9946}};
+}
+
+// Categories in the period, with their totals and where they're sorted.
+function tfCategories(m){
+  const exp = {}, inc = {};
+  m.expenses.forEach(e=>{ exp[e.category] = round2((exp[e.category]||0) + e.cost); });
+  m.income.filter(i=>i.kind==="income").forEach(i=>{ inc[i.category] = round2((inc[i.category]||0) + i.net); });
+  return {
+    expense: Object.keys(exp).sort((a,b)=>exp[b]-exp[a]).map(c=>Object.assign({cat:c, total:exp[c]}, tfCode(c,false))),
+    income: Object.keys(inc).sort((a,b)=>inc[b]-inc[a]).map(c=>Object.assign({cat:c, total:inc[c]}, tfCode(c,true)))
+  };
+}
+function tfCodeLabel(code, income){
+  if(income) return (TF_INCOME_CODES.find(x=>x.code===code)||{}).label || code;
+  const l = TF_EXPENSE_LINES.find(x=>x.line===code);
+  return l ? `${l.line} ${l.label}` : ((TF_EXPENSE_SPECIAL.find(x=>x.code===code)||{}).label || code);
+}
+function tfCsv(m){
+  const rows = [];
+  const v = (x)=> x===null || x===undefined ? "" : Number(x).toFixed(2);
+  rows.push(["Worksheet only, not a filed return", "", `Foreman OS, fiscal period ${m.period.start} to ${m.period.end}`, "", ""]);
+  m.t2125.filter(r=>!r.part).forEach(r=>rows.push(["T2125", r.line, r.label, r.value===null ? "" : v(r.value), r.value===null ? "You or your accountant fill this in" : (r.note||"")]));
+  m.gst.lines.forEach(l=>rows.push(["GST/HST return", l.line, l.label, l.value===null ? "" : v(l.value), l.value===null ? "You or your accountant fill this in" : (l.note||"")]));
+  rows.push([]);
+  rows.push(["Detail","Date","Item","Amount","Sorted to"]);
+  m.income.forEach(i=>rows.push(["Income", i.date, `${i.ref}${i.who?" ("+i.who+")":""}`, v(i.net), tfCodeLabel(i.code, true)]));
+  m.expenses.forEach(e=>rows.push(["Expense", e.date, `${e.category}${e.notes?" ("+e.notes+")":""}`, v(e.cost), tfCodeLabel(e.code, false)]));
+  return toCSV(["Form","Line","Description","Amount","Note"], rows);
+}
+function tfFileBase(m){
+  const biz = String(state.business.name||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9 -]+/g,"").trim().replace(/\s+/g,"-").slice(0,40);
+  return `Tax-worksheet-${m.year}${biz ? "-"+biz : ""}`;
+}
+// A plain PDF of the worksheet, made on the device like the invoice PDFs.
+function taxFormsPdf(m){
+  const W = 612, H = 792, M = 50, BOTTOM = H-60;
+  const INK = [28,30,33], DIM = [90,96,104], LINE = [214,218,223], BAR = hexToRgb((state.brand && state.brand.color) || DOC_DEFAULT_COLOR) || [31,110,92];
+  const col = (c)=>c.map(x=>(x/255).toFixed(3)).join(" ");
+  const B = pdfBytes;
+  const pages = []; let ops = null; let y = 0;
+  const text = (x, top, s, o={})=>{
+    if(!s) return;
+    const font = o.font||"F1", size = o.size||10;
+    let px = x; const w = pdfWidth(s, font, size);
+    if(o.align==="right") px = x-w;
+    ops.push(`BT /${font} ${size} Tf ${col(o.color||INK)} rg ${px.toFixed(2)} ${(H-top).toFixed(2)} Td ${pdfStr(s)} Tj ET`);
+  };
+  const rect = (x, top, w, h, c)=>ops.push(`${col(c)} rg ${x.toFixed(2)} ${(H-top-h).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f`);
+  const hline = (top)=>ops.push(`${col(LINE)} RG 0.5 w ${M} ${(H-top).toFixed(2)} m ${W-M} ${(H-top).toFixed(2)} l S`);
+  const newPage = ()=>{ ops = []; pages.push(ops); rect(0, 0, W, 7, BAR); y = 44; };
+  const room = (h)=>{ if(y + h > BOTTOM) newPage(); };
+  const para = (s, o={})=>{ pdfWrap(s, o.font||"F1", o.size||9.5, W-2*M-(o.indent||0)).forEach(l=>{ room(13); text(M+(o.indent||0), y, l, {size:o.size||9.5, color:o.color||DIM, font:o.font}); y += 13; }); };
+  const heading = (s)=>{ room(34); y += 12; text(M, y, B(s), {font:"F2", size:12}); y += 8; hline(y); y += 14; };
+  const row = (line, label, value, note)=>{
+    const ll = pdfWrap(label, "F1", 9.5, 330);
+    const nl = note ? pdfWrap(note, "F1", 8, 330) : [];
+    room(ll.length*12 + nl.length*10 + 4);
+    text(M, y, B(line||""), {font:"F2", size:9.5});
+    text(W-M, y, B(value===null ? "Fill in" : money(value)), {size:9.5, align:"right", font: value===null ? "F1" : "F2", color: value===null ? DIM : INK});
+    ll.forEach((l,i)=>{ text(M+46, y + i*12, l, {size:9.5}); });
+    y += ll.length*12;
+    nl.forEach(l=>{ text(M+46, y, l, {size:8, color:DIM}); y += 10; });
+    y += 4;
+  };
+  const b = state.business;
+  newPage();
+  text(M, y, B(b.name || "Your business"), {font:"F2", size:16}); y += 18;
+  text(M, y, B(`Tax worksheet for the fiscal period ${m.period.start} to ${m.period.end}`), {size:10.5}); y += 14;
+  if(b.taxNumber){ text(M, y, B(`GST/HST number: ${b.taxNumber}`), {size:9.5, color:DIM}); y += 13; }
+  text(M, y, B(`GST/HST: ${m.method==="regular" ? "regular method" : m.method==="quick" ? `Quick Method (${m.gst.kind==="resale" ? "goods for resale" : "services"}${m.gst.prov ? ", "+m.gst.prov : ""})` : "not registered"}. Made by Foreman OS on ${todayStr()}.`), {size:9.5, color:DIM}); y += 16;
+  rect(M, y, W-2*M, 34, [255,244,214]);
+  y += 13; text(M+8, y, B("Worksheet only, not a filed return."), {font:"F2", size:9.5});
+  y += 12; text(M+8, y, B("Foreman never files or sends anything. Check every line with your accountant or tax software."), {size:9}); y += 20;
+  heading("Form T2125, Statement of Business or Professional Activities");
+  m.t2125.forEach(r=>{ if(r.part){ room(26); y += 6; text(M, y, B(r.part), {font:"F2", size:10, color:DIM}); y += 14; } else row(r.line, r.label, r.value, r.note); });
+  if(m.method!=="none"){
+    heading(`GST/HST return, ${m.gst.start} to ${m.gst.end}`);
+    m.gst.lines.forEach(l=>row(l.line, l.label, l.value, l.note));
+  }
+  if(m.vehicle.costs){
+    heading("Chart A: motor vehicle expenses");
+    row("", "Vehicle costs in the year", m.vehicle.costs);
+    row("", m.vehicle.share===null ? "Business use: add odometer readings in the Vehicle Log" : `Business use: ${m.vehicle.businessKm.toLocaleString("en-CA")} km of ${m.vehicle.totalKm.toLocaleString("en-CA")} km (${Math.round(m.vehicle.share*1000)/10}%)`, m.vehicle.claim);
+  }
+  if(m.capital.length){
+    heading("Capital purchases for CCA (not counted as expenses)");
+    m.capital.forEach(e=>row("", `${e.date}: ${e.category}${e.notes?", "+e.notes:""}`, e.amount, e.tax ? `GST/HST paid: ${money(e.tax)}` : ""));
+  }
+  heading("You or your accountant fill in");
+  m.fill.concat(m.gst.fill||[]).forEach(s=>para("- "+s));
+  const allNotes = m.notes.concat(m.gst.notes||[]);
+  if(allNotes.length){ heading("Check these"); allNotes.forEach(s=>para("- "+s)); }
+  heading("Where the lines and rules come from");
+  para(`Checked on canada.ca on ${TF_CHECKED}:`);
+  Object.values(TF_SRC).forEach(s=>{ para(s.t, {color:INK}); para(s.u, {size:8}); });
+  pages.forEach((p, n)=>{
+    ops = p;
+    hline(H-42);
+    text(M, H-28, B(`${b.name ? b.name+"  |  " : ""}Tax worksheet ${m.year}  |  Not a filed return`), {size:8, color:DIM});
+    text(W-M, H-28, B(`Page ${n+1} of ${pages.length}`), {size:8, color:DIM, align:"right"});
+  });
+  const objs = [];
+  const add = (s)=>{ objs.push(s); return objs.length; };
+  const catalog = add(null), pagesObj = add(null);
+  const f1 = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+  const f2 = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+  const info = add(`<< /Title ${pdfStr(B(`Tax worksheet ${m.year}${b.name ? " for "+b.name : ""}`))} /Creator (Foreman OS) /Producer (Foreman OS) >>`);
+  const kids = [];
+  pages.forEach(p=>{
+    const content = p.join("\n");
+    const cObj = add(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+    kids.push(add(`<< /Type /Page /Parent ${pagesObj} 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${cObj} 0 R >>`));
+  });
+  objs[catalog-1] = `<< /Type /Catalog /Pages ${pagesObj} 0 R >>`;
+  objs[pagesObj-1] = `<< /Type /Pages /Kids [${kids.map(k=>`${k} 0 R`).join(" ")}] /Count ${kids.length} >>`;
+  let out = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n";
+  const offs = [];
+  objs.forEach((o, i)=>{ offs.push(out.length); out += `${i+1} 0 obj\n${o}\nendobj\n`; });
+  const xref = out.length;
+  out += `xref\n0 ${objs.length+1}\n0000000000 65535 f \n` + offs.map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("");
+  out += `trailer\n<< /Size ${objs.length+1} /Root ${catalog} 0 R /Info ${info} 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  const bytes = new Uint8Array(out.length);
+  for(let i=0;i<out.length;i++) bytes[i] = out.charCodeAt(i) & 255;
+  return bytes;
+}
+
+function tfYearsWithData(){
+  const ys = new Set([new Date().getFullYear()]);
+  const yOf = (d)=>{ const n = Number(String(d||"").slice(0,4)); if(n>1990) ys.add(n); };
+  state.finance.transactions.forEach(t=>yOf(t.date));
+  state.invoices.forEach(i=>yOf(invoiceIssued(i)));
+  (state.bills||[]).forEach(b=>yOf(b.billDate||b.dueDate));
+  return [...ys].sort((a,b)=>b-a).slice(0,6);
+}
+function renderTaxForms(panel){
+  const tf = ensureTaxForms();
+  const now = new Date();
+  if(!window._tfYear){
+    // Early in the year, last year's return is the one being done.
+    const last = now.getFullYear()-1;
+    const lp = tfPeriod(last);
+    window._tfYear = now.getMonth()<5 && (tfIncomeItems(lp.start, lp.end).length || tfExpenseItems(lp.start, lp.end).length) ? last : now.getFullYear();
+  }
+  const year = window._tfYear;
+  const m = taxFormsModel(year);
+  const P = m.period;
+  // GST/HST period: the whole fiscal year, or one of its quarters.
+  const qs = [0,1,2,3].map(q=>{ const s = parseDay(P.start); const st = new Date(s.getFullYear(), s.getMonth()+q*3, 1); const en = new Date(s.getFullYear(), s.getMonth()+q*3+3, 0); return {id:"q"+(q+1), label:`Quarter ${q+1}`, start:todayStr(st), end:todayStr(en)}; });
+  const gp = window._tfGst && window._tfGst.year===year ? window._tfGst : {year, id:"y", start:P.start, end:P.end};
+  const gst = gp.id==="y" ? m.gst : tfGstReturn(gp.start, gp.end);
+  const cats = tfCategories(m);
+  const method = m.method;
+  const T = m.totals;
+  const h = tf.home[year] || {};
+  const inv = tf.inventory[year] || {};
+  const amt = (v)=> v===null || v===undefined ? `<span class="tf-fill">You or your accountant fill this in</span>` : money(v);
+  const lineRows = (rows)=>rows.map(r=> r.part ? `<tr class="tf-part"><td colspan="3">${escapeHtml(r.part)}</td></tr>`
+    : `<tr data-tfline="${r.line}"><td style="font-weight:700;white-space:nowrap;">${escapeHtml(r.line)}</td><td>${escapeHtml(r.label)}${r.note?`<div class="sub" style="margin:2px 0 0;font-size:.76rem;">${escapeHtml(r.note)}</div>`:""}</td><td class="tf-amt" data-tfval="${r.line}">${amt(r.value)}</td></tr>`).join("");
+  const sel = (id, opts, cur, label)=>`<select id="${id}" aria-label="${escapeHtml(label)}">${opts.map(([v,l])=>`<option value="${escapeHtml(v)}" ${v===cur?"selected":""}>${escapeHtml(l)}</option>`).join("")}</select>`;
+  const expOpts = TF_EXPENSE_LINES.map(l=>[l.line, `${l.line} ${l.label}`]).concat(TF_EXPENSE_SPECIAL.map(s=>[s.code, s.label]));
+  const incOpts = TF_INCOME_CODES.map(s=>[s.code, s.label]);
+  const catRow = (c, income)=>`<tr>
+      <td>${escapeHtml(c.cat)}${c.chosen?"":` <span class="tf-guess">Guess</span>`}</td>
+      <td style="text-align:right;white-space:nowrap;">${money(c.total)}</td>
+      <td>${sel("", income ? incOpts : expOpts, c.code, "Line for "+c.cat).replace('<select id=""', `<select data-tfcat="${escapeHtml(c.cat)}" data-tfinc="${income?1:0}"`)}</td></tr>`;
+  const homeField = (k, label)=>`<div class="field"><label for="tfh_${k}">${label}</label><input id="tfh_${k}" data-tfhome="${k}" inputmode="decimal" value="${escapeHtml(h[k]??"")}" placeholder="0"></div>`;
+  const src = (k)=>`<a href="${TF_SRC[k].u}" target="_blank" rel="noopener">${escapeHtml(TF_SRC[k].t)}</a>`;
+  panel.innerHTML = `
+    <style>
+      .tf-part td{background:var(--panel-2, rgba(0,0,0,.04));font-weight:700;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--text-dim);}
+      .tf-fill{color:var(--text-dim);font-style:italic;font-size:.82rem;}
+      .tf-guess{display:inline-block;font-size:.68rem;padding:1px 6px;border-radius:9px;background:rgba(200,140,20,.16);color:var(--text);margin-left:4px;vertical-align:1px;}
+      .tf-amt{text-align:right;white-space:nowrap;}
+      .tf-amt .tf-fill{display:inline-block;text-align:right;line-height:1.3;}
+      #tfCats select{width:100%;min-width:0;}
+      @media (max-width:640px){
+        #tfT2125, #tfGst, #tfCats, #tfCapital{display:table;table-layout:auto;}
+        #tfT2125 td, #tfGst td, #tfCats td, #tfCapital td, #tfT2125 th, #tfGst th, #tfCats th, #tfCapital th{padding-left:6px;padding-right:6px;}
+        #tfT2125 td:first-child, #tfGst td:first-child{width:40px;}
+        #tfCats td:nth-child(3){width:46%;}
+        .tf-part td{font-size:.72rem;}
+        .tf-amt .tf-fill{white-space:normal;max-width:9em;}
+      }
+    </style>
+    <div class="toprow">
+      <div><h2 class="title" style="margin-bottom:2px;">Tax Form Filler</h2>
+      <p class="sub" style="margin:0;">Your year sorted into the lines of the CRA's form T2125 and the GST/HST return, ready to type into tax software or hand to your accountant.</p></div>
+      <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn primary small" id="tfPdf">Download PDF</button>
+        <button class="btn ghost small" id="tfCsv">Export CSV</button>
+      </div>
+    </div>
+    <div class="warn-box" id="tfNotice"><strong>Worksheet, not a filed return.</strong> Foreman never files, sends or submits anything to the CRA. Every line number and rule here is from canada.ca (checked ${TF_CHECKED}), but you or your accountant check each figure before it goes on a return.</div>
+    <div class="chip-row no-print" role="group" aria-label="Tax year" style="display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;">
+      ${tfYearsWithData().map(yr=>`<button type="button" class="btn ${yr===year?"primary":"ghost"} small" data-tfyear="${yr}">${yr}</button>`).join("")}
+    </div>
+    <div class="row no-print" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:6px;">
+      <div class="field"><label for="tf_method">GST/HST</label>${sel("tf_method", [["regular","Registered, regular method"],["quick","Registered, Quick Method"],["none","Not registered"]], method, "GST/HST method")}</div>
+      ${method==="quick" ? `<div class="field"><label for="tf_kind">Quick Method type</label>${sel("tf_kind", [["services","I provide services"],["resale","I buy goods to resell"]], tf.quickKind, "Quick Method type")}</div>
+      <div class="field"><label for="tf_prov">Business is in</label>${sel("tf_prov", [["","Pick a province"]].concat(TF_PROVINCES), gst.prov, "Province")}</div>` : ""}
+    </div>
+    <p class="sub" style="margin:0 0 14px;">Fiscal period ${P.start} to ${P.end}. Invoices count on the day you issued them and supplier bills on their bill date, paid or not, because the CRA's accrual method counts income when you earn it and expenses when you incur them.</p>
+    <div class="grid cols-3" style="margin-bottom:16px;">
+      <div class="card"><div class="k">Gross business income (8299)</div><div class="v pos" id="tf8299">${money(T.l8299)}</div></div>
+      <div class="card"><div class="k">Net income before CCA (9946)</div><div class="v ${T.l9946>=0?"pos":"neg"}" id="tf9946">${money(T.l9946)}</div></div>
+      <div class="card"><div class="k">${method==="none" ? "GST/HST" : (m.gst.net>=0 ? "GST/HST net tax (109)" : "GST/HST refund (109)")}</div><div class="v" id="tf109">${method==="none" ? "Not registered" : money(Math.abs(m.gst.net))}</div></div>
+    </div>
+    ${m.notes.concat(gst.notes||[]).length ? `<div class="warn-box" id="tfNotes">${m.notes.concat(gst.notes||[]).map(n=>`<div style="margin:2px 0;">${escapeHtml(n)}</div>`).join("")}</div>` : ""}
+
+    <h3 style="font-size:.95rem;margin:18px 0 8px;">Form T2125, Statement of Business or Professional Activities</h3>
+    <table id="tfT2125"><thead><tr><th style="width:56px;">Line</th><th>Description</th><th style="text-align:right;">Amount</th></tr></thead>
+      <tbody>${lineRows(m.t2125)}</tbody></table>
+    <p class="sub" style="font-size:.78rem;">Professionals (accountants, lawyers, doctors and the like) report fees in amounts 3H to 3N instead of 3A to 3G; line 8000 is the same. Net income is before CCA, which your accountant works out.</p>
+
+    <h3 style="font-size:.95rem;margin:22px 0 8px;">GST/HST return</h3>
+    ${method==="none" ? `<p class="sub" id="tfGstNone">You've set the worksheet to not registered, so there's no GST/HST return. Businesses with $30,000 or less in taxable sales over four quarters usually don't have to register; the CRA Tax Guide has the details.</p>` : `
+    <div class="chip-row no-print" role="group" aria-label="GST/HST period" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+      <button type="button" class="btn ${gp.id==="y"?"primary":"ghost"} small" data-tfgst="y">Whole year</button>
+      ${qs.map(q=>`<button type="button" class="btn ${gp.id===q.id?"primary":"ghost"} small" data-tfgst="${q.id}">${q.label}</button>`).join("")}
+    </div>
+    <p class="sub" style="margin:0 0 8px;">Reporting period ${gst.start} to ${gst.end}. ${method==="quick" ? "Quick Method: you remit a set share of your GST/HST-included sales and claim credits only on capital purchases." : "Regular method: GST/HST you charged, minus the GST/HST you paid on business costs."}</p>
+    <table id="tfGst"><thead><tr><th style="width:56px;">Line</th><th>Description</th><th style="text-align:right;">Amount</th></tr></thead>
+      <tbody>${lineRows(gst.lines)}</tbody></table>
+    <p class="sub" style="font-size:.78rem;">The CRA's online return rounds line 101 to whole dollars and works out lines 105, 108 and 109 for you.</p>`}
+
+    <h3 style="font-size:.95rem;margin:22px 0 4px;">Sort your categories</h3>
+    <p class="sub" style="margin:0 0 8px;">Pick the T2125 line for each of your categories. Foreman remembers your choice for every year. Amounts are for ${year}${method==="regular" ? ", without the GST/HST you claim back" : ", with GST/HST included because it isn't claimed back"}.</p>
+    <table id="tfCats"><thead><tr><th>Category</th><th style="text-align:right;">${year}</th><th>Goes on</th></tr></thead>
+      <tbody>
+        ${cats.income.length ? `<tr class="tf-part"><td colspan="3">Income entered in Finance</td></tr>${cats.income.map(c=>catRow(c,true)).join("")}` : ""}
+        ${cats.expense.length ? `<tr class="tf-part"><td colspan="3">Expenses</td></tr>${cats.expense.map(c=>catRow(c,false)).join("")}` : `<tr><td colspan="3"><div class="empty">No expenses in ${year} yet.</div></td></tr>`}
+      </tbody></table>
+    <p class="sub" style="font-size:.78rem;">Invoices always count as sales. Meals and entertainment count at 50%, the allowable part. Capital purchases aren't expenses: they're listed for your accountant's CCA claim.</p>
+
+    <h3 style="font-size:.95rem;margin:22px 0 4px;">Motor vehicle (Chart A, line 9281)</h3>
+    <p class="sub" id="tfVehicle" style="margin:0 0 8px;">${m.vehicle.costs ? (m.vehicle.share===null ? `${money(m.vehicle.costs)} of vehicle costs. Add your odometer readings in the Vehicle Log to work out the business share.` : `${money(m.vehicle.costs)} of vehicle costs × ${Math.round(m.vehicle.share*1000)/10}% business use (${m.vehicle.businessKm.toLocaleString("en-CA")} of ${m.vehicle.totalKm.toLocaleString("en-CA")} km) = ${money(m.vehicle.claim)} on line 9281.`) : "No vehicle costs this year. Sort fuel, insurance and repairs for your vehicle to 9281 above, and log trips in the Vehicle Log."} <button type="button" class="btn ghost small no-print" id="tfToVehicle">Open Vehicle Log</button></p>
+
+    <h3 style="font-size:.95rem;margin:22px 0 4px;">Business-use-of-home (Part 7, line 9945)</h3>
+    <p class="sub" style="margin:0 0 8px;">Only if your home is your main place of business, or you use the space only for the business and meet clients there regularly. Enter the year's home costs; Foreman claims the business share.</p>
+    <div class="row no-print" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">
+      ${homeField("bizArea","Workspace area (sq ft)")}${homeField("totalArea","Whole home (sq ft)")}
+      ${homeField("heat","Heat")}${homeField("electricity","Electricity")}${homeField("insurance","Home insurance")}${homeField("maintenance","Maintenance")}
+      ${homeField("mortgageInterest","Mortgage interest")}${homeField("propertyTaxes","Property taxes")}${homeField("rent","Rent")}${homeField("other","Other home costs")}
+      ${homeField("carryIn","Carried forward from last year")}
+    </div>
+    <p class="sub" id="tfHome" style="margin:4px 0 0;">${T.homeShare===null ? "Add both areas to work out the business share." : `${Math.round(T.homeShare*1000)/10}% business share of ${money(T.homeCosts)}${T.homeCarry>0 ? `. ${money(T.homeCarry)} carries forward, because the claim can't create or increase a loss.` : "."}`}</p>
+
+    ${T.l8320 || T.open || T.close || T.l8340 || T.l8360 ? `
+    <h3 style="font-size:.95rem;margin:22px 0 4px;">Inventory (Part 3D)</h3>
+    <p class="sub" style="margin:0 0 8px;">Your opening inventory has to match last year's closing inventory. Count what's on hand at year-end, valued the same way each year.</p>
+    <div class="row no-print" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;max-width:420px;">
+      <div class="field"><label for="tf_open">Opening inventory</label><input id="tf_open" inputmode="decimal" value="${escapeHtml(inv.open ?? (T.open||""))}" placeholder="0"></div>
+      <div class="field"><label for="tf_close">Closing inventory</label><input id="tf_close" inputmode="decimal" value="${escapeHtml(inv.close ?? "")}" placeholder="0"></div>
+    </div>` : ""}
+
+    ${m.capital.length ? `
+    <h3 style="font-size:.95rem;margin:22px 0 4px;">Capital purchases for CCA</h3>
+    <table id="tfCapital"><thead><tr><th>Date</th><th>What</th><th style="text-align:right;">Cost</th><th style="text-align:right;">GST/HST</th></tr></thead>
+      <tbody>${m.capital.map(e=>`<tr><td>${e.date}</td><td>${escapeHtml(e.category)}${e.notes?`<div class="sub" style="margin:0;font-size:.76rem;">${escapeHtml(e.notes)}</div>`:""}</td><td style="text-align:right;">${money(e.amount)}</td><td style="text-align:right;">${money(e.tax)}</td></tr>`).join("")}</tbody></table>` : ""}
+
+    <h3 style="font-size:.95rem;margin:22px 0 6px;">You or your accountant fill in</h3>
+    <ul id="tfFill" style="margin:0 0 12px 18px;padding:0;font-size:.86rem;line-height:1.5;">${m.fill.concat(gst.fill||[]).map(s=>`<li>${escapeHtml(s)}</li>`).join("")}</ul>
+
+    <h3 style="font-size:.95rem;margin:22px 0 6px;">Where these lines come from</h3>
+    <ul style="margin:0 0 12px 18px;padding:0;font-size:.82rem;line-height:1.6;">${Object.keys(TF_SRC).map(k=>`<li>${src(k)}</li>`).join("")}</ul>
+  `;
+  const rerender = ()=>{ saveState(); renderTaxForms(panel); };
+  panel.querySelectorAll("[data-tfyear]").forEach(b=>b.onclick = ()=>{ window._tfYear = Number(b.dataset.tfyear); window._tfGst = null; renderTaxForms(panel); });
+  panel.querySelectorAll("[data-tfgst]").forEach(b=>b.onclick = ()=>{
+    const id = b.dataset.tfgst;
+    window._tfGst = id==="y" ? null : Object.assign({year}, qs.find(q=>q.id===id));
+    renderTaxForms(panel);
+  });
+  document.getElementById("tf_method").onchange = (e)=>{ tf.method = e.target.value; logAudit("Tax Forms", `GST/HST set to ${e.target.selectedOptions[0].textContent}`); rerender(); };
+  const kindSel = document.getElementById("tf_kind"); if(kindSel) kindSel.onchange = (e)=>{ tf.quickKind = e.target.value; rerender(); };
+  const provSel = document.getElementById("tf_prov"); if(provSel) provSel.onchange = (e)=>{ tf.province = e.target.value; rerender(); };
+  panel.querySelectorAll("[data-tfcat]").forEach(s=>s.onchange = ()=>{
+    const cat = s.dataset.tfcat, income = s.dataset.tfinc==="1", code = s.value;
+    if(!income){
+      const v = state.vehicle;
+      const cur = tfVehicleCats();
+      v.expenseCategories = code==="vehicle" ? [...new Set([...cur, cat])] : cur.filter(c=>c!==cat);
+      v.catsChosen = true;
+      if(code==="vehicle") delete tf.map["e:"+cat]; else tf.map["e:"+cat] = code;
+    } else tf.map["i:"+cat] = code;
+    logAudit("Tax Forms", `Sorted "${cat}" to ${tfCodeLabel(code, income)}`);
+    rerender();
+  });
+  panel.querySelectorAll("[data-tfhome]").forEach(inp=>inp.onchange = ()=>{
+    tf.home[year] = Object.assign({}, tf.home[year]||{}, {[inp.dataset.tfhome]: inp.value.trim()});
+    rerender();
+  });
+  ["open","close"].forEach(k=>{ const el = document.getElementById("tf_"+k); if(el) el.onchange = ()=>{ tf.inventory[year] = Object.assign({}, tf.inventory[year]||{}, {[k]: el.value.trim()}); rerender(); }; });
+  document.getElementById("tfToVehicle").onclick = ()=>{ window._vehicleYear = year; goTab("vehicle"); };
+  const exportModel = ()=>{ const mm = taxFormsModel(year); if(gp.id!=="y") mm.gst = tfGstReturn(gp.start, gp.end); return mm; };
+  document.getElementById("tfCsv").onclick = ()=>{
+    const mm = exportModel();
+    downloadText(tfFileBase(mm)+".csv", tfCsv(mm));
+    logAudit("Tax Forms", `Exported the ${year} tax worksheet CSV`);
+    saveState();
+  };
+  document.getElementById("tfPdf").onclick = ()=>{
+    const mm = exportModel();
+    downloadFile(new File([taxFormsPdf(mm)], tfFileBase(mm)+".pdf", {type:"application/pdf"}));
+    logAudit("Tax Forms", `Downloaded the ${year} tax worksheet PDF`);
     saveState();
   };
 }
@@ -8912,6 +9701,7 @@ function render(){
   else if(activeTab==="accounting") renderAccounting(panel);
   else if(activeTab==="reports") renderReports(panel);
   else if(activeTab==="taxprep") renderTaxPrep(panel);
+  else if(activeTab==="taxforms") renderTaxForms(panel);
   else if(activeTab==="craguide") renderCraGuide(panel);
   else if(activeTab==="audit") renderAuditLog(panel);
   else if(activeTab==="backend") renderBackendSync(panel);

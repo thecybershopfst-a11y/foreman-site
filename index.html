@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cH4vVjK4wVYPmKbxCwkzmBoV27o8bQsVcZsSsXDHdGc=' 'sha256-SxVlk9bcF+VzcIQZS+Ri4vhjFi5dMgON1S9PJuN6dpo=' 'sha256-ZcJrr1HeEj8wovYXejmMg8WnfCzhPrEDZObnCXW0cg8=' 'sha256-bwcj+wcOG9T6u51MAlIAgTLYPtAPXBoICvpZIvq1EZU='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-70LOUxBQgUSADVVkymcJrYxUvCpcye2sBDrx/TseIHw=' 'sha256-gtsvr38PfnBTLPmKXULyP8R4eyrkNmGi8O7WT06muSw=' 'sha256-ZcJrr1HeEj8wovYXejmMg8WnfCzhPrEDZObnCXW0cg8=' 'sha256-bwcj+wcOG9T6u51MAlIAgTLYPtAPXBoICvpZIvq1EZU='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Foreman OS: Small Business Software Made in Canada, Pay Once</title>
 <meta name="description" content="Invoicing, bookkeeping, GST/HST, customers, payroll and time tracking in one app. Built in Nova Scotia. $199 CAD once, no subscription. Try the free demo.">
@@ -36,7 +36,7 @@
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Any (runs in a web browser)",
   "url": "https://foreman-os.ca/",
-  "description": "A single-file, self-contained business operating system for small businesses: finance, invoicing, CRM/sales pipeline, inventory, and recurring revenue, with named AI department bots and a Supervisor bot.",
+  "description": "A single-file, self-contained business operating system for small businesses: finance, invoicing, CRM/sales pipeline, inventory, recurring revenue and a T2125 and GST/HST return worksheet, with named AI department bots and a Supervisor bot.",
   "offers": {
     "@type": "Offer",
     "price": "199.00",
@@ -104,7 +104,15 @@
       "name": "Does it handle GST/HST and Canadian invoicing?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. Choose your sales tax once in Business Setup (Foreman suggests your province's GST/HST rate from your address, for example 14% HST in Nova Scotia) and every new invoice starts with it as its own line, with your GST/HST registration number printed on the invoice. You can change or add tax lines on any invoice. There's also a year-end tax summary CSV. Foreman OS doesn't file taxes anywhere — it's bookkeeping and invoicing, not a tax service."
+        "text": "Yes. Choose your sales tax once in Business Setup (Foreman suggests your province's GST/HST rate from your address, for example 14% HST in Nova Scotia) and every new invoice starts with it as its own line, with your GST/HST registration number printed on the invoice. You can change or add tax lines on any invoice. At tax time, the Tax Form Filler puts your year on the lines of your T2125 and GST/HST return. Foreman OS doesn't file taxes anywhere — it's bookkeeping and invoicing, not a tax service."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can Foreman fill in my tax return?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It fills in a worksheet for it. The Tax Form Filler sorts a year of your invoices, expenses and supplier bills into the lines of the CRA's form T2125 and your GST/HST return (regular method or Quick Method), using the line numbers and rules on canada.ca, then gives you a PDF and a CSV to type into tax software or hand to your accountant. Lines it can't know from your books, such as capital cost allowance, are left for you or your accountant to fill in. It never files or sends anything to the CRA."
       }
     },
     {
@@ -269,6 +277,7 @@
   /* tour */
   .tour{display:grid; gap:96px;}
   .tour-row{display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:56px; align-items:center;}
+  .tour-row:nth-child(even){grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);}
   .tour-row:nth-child(even) .tour-copy{order:2;}
   .tour-copy h3{font-size:1.65rem; line-height:1.2; margin-bottom:14px;}
   .tour-copy p{color:var(--text-dim); font-size:1.02rem; margin-bottom:16px;}
@@ -281,7 +290,7 @@
   .tour .frame-bar span{color:var(--text-dim);}
   @media (max-width:900px){
     .tour{gap:64px;}
-    .tour-row{grid-template-columns:1fr; gap:26px;}
+    .tour-row, .tour-row:nth-child(even){grid-template-columns:1fr; gap:26px;}
     .tour-row:nth-child(even) .tour-copy{order:0;}
   }
 
@@ -663,19 +672,20 @@
       <div class="tour-row">
         <div class="tour-copy reveal">
           <div class="kicker">Tax time</div>
-          <h3>Ready for your accountant.</h3>
-          <p>A year-end tax summary CSV, plus a CSV export for every module and a one-click full backup of everything. Nothing is locked in. The CRA Tax Guide answers common business tax questions from the CRA's own pages and turns your filing and payment dates into tasks.</p>
+          <h3>Your tax forms, filled in from your books.</h3>
+          <p>The Tax Form Filler sorts your year into the lines of the CRA's form T2125 and your GST/HST return, using the line numbers and rules on canada.ca. Download it as a PDF or CSV to type into tax software or hand to your accountant.</p>
           <ul class="ticks">
-            <li>GST/HST rate suggested from your province</li>
-            <li>CRA Tax Guide: due dates, rates, payroll and claims, each linked to canada.ca</li>
-            <li>Your GST/HST, income tax and payroll due dates become tasks ahead of time</li>
-            <li>Year-end tax summary in one click</li>
-            <li>Bookkeeping and invoicing, not a tax-filing service</li>
+            <li>T2125 income and expense lines from your invoices, expenses and bills</li>
+            <li>Meals at 50%, vehicle costs at your business-use share, home office within the CRA's limit</li>
+            <li>GST/HST return lines 101 to 109, regular method or Quick Method</li>
+            <li>Lines it can't know, like capital cost allowance, left for you or your accountant</li>
+            <li>CRA Tax Guide: due dates, rates and payroll, each linked to canada.ca</li>
+            <li>A worksheet for your return: Foreman never files or sends anything</li>
           </ul>
         </div>
         <div class="frame reveal">
-          <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>Tax Prep</span></div>
-          <img src="screens/app-taxprep.webp" srcset="screens/app-taxprep-720.webp 720w, screens/app-taxprep.webp 1440w" sizes="(max-width: 860px) 100vw, 640px" width="1440" height="900" loading="lazy" alt="The Tax Prep page: a GST/HST worksheet for the quarter showing tax collected, input tax credits and net tax owing.">
+          <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>Tax Form Filler</span></div>
+          <img src="screens/app-taxforms.webp" srcset="screens/app-taxforms-720.webp 720w, screens/app-taxforms.webp 1440w" sizes="(max-width: 860px) 100vw, 640px" width="1440" height="900" loading="lazy" alt="The Tax Form Filler: the sample company's year on the lines of form T2125, with gross business income, net income and GST/HST net tax, marked as a worksheet, not a filed return.">
         </div>
       </div>
     </div>
@@ -836,7 +846,11 @@
       </details>
       <details>
         <summary>Does it handle GST/HST and Canadian invoicing?</summary>
-        <p>Yes. Choose your sales tax once in Business Setup (Foreman suggests your province's GST/HST rate from your address, for example 14% HST in Nova Scotia) and every new invoice starts with it as its own line, with your GST/HST registration number printed on the invoice. You can change or add tax lines on any invoice. There's also a year-end tax summary CSV. Foreman OS doesn't file taxes anywhere — it's bookkeeping and invoicing, not a tax service.</p>
+        <p>Yes. Choose your sales tax once in Business Setup (Foreman suggests your province's GST/HST rate from your address, for example 14% HST in Nova Scotia) and every new invoice starts with it as its own line, with your GST/HST registration number printed on the invoice. You can change or add tax lines on any invoice. At tax time, the Tax Form Filler puts your year on the lines of your T2125 and GST/HST return. Foreman OS doesn't file taxes anywhere — it's bookkeeping and invoicing, not a tax service.</p>
+      </details>
+      <details>
+        <summary>Can Foreman fill in my tax return?</summary>
+        <p>It fills in a worksheet for it. The Tax Form Filler sorts a year of your invoices, expenses and supplier bills into the lines of the CRA's form T2125 and your GST/HST return (regular method or Quick Method), using the line numbers and rules on canada.ca, then gives you a PDF and a CSV to type into tax software or hand to your accountant. Lines it can't know from your books, such as capital cost allowance, are left for you or your accountant to fill in. It never files or sends anything to the CRA.</p>
       </details>
       <details>
         <summary>Can I get my data out — for my accountant, or if I switch tools?</summary>
