@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2mcdVPOXDxWO5N7aDlx66myqnIgv26b7TX3OzYUPYk4=' 'sha256-W3DHHXvwfIBz1iLfG/N0V0QB1G+FMmc3ro7oz3GPH7k=' 'sha256-tB1oK/emzssb4NCeCmweWxJ9ZS1KqV+tQNPmkqHePBU=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src blob: https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src data: blob:; connect-src https: data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2mcdVPOXDxWO5N7aDlx66myqnIgv26b7TX3OzYUPYk4=' 'sha256-UnuwEyaJmWjNFlb05a3CZnn7C0Fj8K9SWUbUnUUs35o=' 'sha256-tB1oK/emzssb4NCeCmweWxJ9ZS1KqV+tQNPmkqHePBU=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src blob: https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src data: blob:; connect-src https: data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -1536,7 +1536,7 @@ function buildDemoData(){
     invoices:[
       {id:"d-inv1", customer:"Harbourview Inn", issueDate:relDate(-34), dueDate:relDate(-4), status:"Paid", created:new Date().toISOString(), items:[{id:"d-i1",desc:"Wholesale case (12 × 340g)",amount:150},{id:"d-i2",desc:"Wholesale case (12 × 340g)",amount:150}]},
       {id:"d-inv2", customer:"Lunenburg Yacht Club", issueDate:relDate(-33), dueDate:relDate(-3), status:"Sent", created:new Date().toISOString(), items:[{id:"d-i3",desc:"Wholesale case (12 × 340g)",amount:150},{id:"d-i4",desc:"Office coffee service — weekly",amount:60},{id:"d-i5",desc:"Delivery",amount:15}]},
-      {id:"d-inv3", customer:"South Shore Community Office", issueDate:relDate(-20), dueDate:relDate(10), status:"Draft", created:new Date().toISOString(), items:[{id:"d-i6",desc:"Espresso machine cleaning and descaling",qty:1,amount:85},{id:"d-i7",desc:"Barista training for office staff (hours)",qty:2,amount:60}], taxes:[{id:"d-it1",label:"HST",rate:14}]}
+      {id:"d-inv3", customer:"South Shore Community Office", issueDate:relDate(-20), dueDate:relDate(10), status:"Draft", created:new Date().toISOString(), items:[{id:"d-i6",desc:"Espresso machine cleaning and descaling",qty:1,amount:85},{id:"d-i7",desc:"Barista training for office staff (hours)",qty:2,unit:30,amount:60}], taxes:[{id:"d-it1",label:"HST",rate:14}]}
     ],
     estimates:[
       {id:"d-est1", number:1001, customer:"South Shore Community Office", issueDate:relDate(-3), validUntil:relDate(27), status:"Sent", created:new Date().toISOString(),
