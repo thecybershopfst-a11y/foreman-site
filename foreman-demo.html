@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2mcdVPOXDxWO5N7aDlx66myqnIgv26b7TX3OzYUPYk4=' 'sha256-UnuwEyaJmWjNFlb05a3CZnn7C0Fj8K9SWUbUnUUs35o=' 'sha256-tB1oK/emzssb4NCeCmweWxJ9ZS1KqV+tQNPmkqHePBU=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src blob: https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src data: blob:; connect-src https: data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2mcdVPOXDxWO5N7aDlx66myqnIgv26b7TX3OzYUPYk4=' 'sha256-DyHf3eSBVLvQQcBzRSUweNv3em9nLV5EmxIKYA5++zM=' 'sha256-tB1oK/emzssb4NCeCmweWxJ9ZS1KqV+tQNPmkqHePBU=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src blob: https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src data: blob:; connect-src https: data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -902,6 +902,7 @@ function downloadText(filename, text, mime){
 /* ========================= TABS ========================= */
 const TABS = [
   {id:"dashboard", label:"Dashboard"},
+  {id:"morning", label:"Morning Page"},
   {id:"setup", label:"Business Setup"},
   {id:"finance", label:"Finance"},
   {id:"accounting", label:"Accounting"},
@@ -933,7 +934,7 @@ const TABS = [
   {id:"backend", label:"Data & Backup"}
 ];
 const NAV_GROUPS = [
-  {label:"Overview", tabs:["dashboard","setup"]},
+  {label:"Overview", tabs:["dashboard","morning","setup"]},
   {label:"Run the business", tabs:["finance","accounting","invoices","time","bills","estimates","recurring","payroll","crm","pipeline","catalog","tasks","marketing","vendors","inventory","locations","vehicle","documents"]},
   {label:"Intelligence", tabs:["bots","supervisor","automations"]},
   {label:"Connect", tabs:["connectors"]},
@@ -1375,6 +1376,64 @@ function renderNeedsYou(items){
     <ul>${shown.map((x,i)=>`<li><button type="button" data-needs="${i}"><span class="nt">${escapeHtml(x.title)}</span><span class="ns">${escapeHtml(x.sub)}</span></button></li>`).join("")}</ul>
     ${items.length>shown.length?`<p class="more">and ${items.length-shown.length} more</p>`:""}
   </div>`;
+}
+/* ---- Morning Page ----
+   One page to read first thing: the week's headline numbers, what the bots
+   and the owner did since yesterday (from the Audit Log), what is waiting on
+   the owner's yes, and each department's written workflow, generated from
+   the same definitions the app runs on. It only reads; it changes nothing. */
+function salesWorkflows(){ return [
+  {name:"Follow-Up bot", steps:[`Find open deals that have sat in one stage ${SALES_STALL_DAYS}+ days`, "Draft a follow-up email that fits the stage, with the deal's real value", "Open it in your email app for you to send, or add a task for 3 days out", "Leave that deal alone for a week once it's handled"]},
+  {name:"Proposals bot", steps:["Find Qualified, Quote and Negotiation deals with a value and no open estimate", "On your click, draft an estimate for the deal value, good for 30 days", "Link the estimate to the deal and open it for you to check and send"]},
+  {name:"Prospecting bot", steps:["Find leads with no deal yet, and past paying customers with nothing invoiced in 90+ days", "On your click, open a Lead-stage deal, valued at their usual order for past customers"]},
+  {name:"Lead Scoring bot", steps:["Score every customer 0 to 100 from status, contact details, money paid, overdue invoices, open deals and due follow-ups", "Show the reasons beside each score, highest first"]},
+  {name:"Sales Manager", steps:["Add up open deals and the expected amount, by stage odds", "Put the biggest follow-ups, estimates and new deals into today's plan"]}
+]; }
+function morningData(){
+  const now = Date.now(), day = 86400000, wk = todayStr(new Date(now-7*day));
+  const tx = state.finance.transactions;
+  const cashIn = round2(tx.filter(t=>t.type==="income" && t.date>=wk).reduce((s,t)=>s+txNet(t),0));
+  const sent = state.invoices.filter(i=>i.status!=="Draft" && (i.issueDate||"")>=wk).length;
+  const won = state.pipeline.filter(d=>d.stage==="Won" && (d.stageChangedAt||"")>=wk).length;
+  const done = (state.auditLog||[]).filter(e=>e.ts && now-new Date(e.ts).getTime() < day);
+  const needs = computeNeedsYou();
+  const sales = salesDeptPlan();
+  const offers = currentBotOffers();
+  return {cashIn, sent, won, done, needs, sales, offers};
+}
+function renderMorning(panel){
+  const m = morningData();
+  const d = new Date();
+  const when = d.toLocaleDateString(undefined,{weekday:"long", month:"long", day:"numeric"});
+  const card = (k,v,id)=>`<div class="card"><div class="k">${k}</div><div class="v" id="${id}">${v}</div></div>`;
+  const salesWaiting = m.sales.followUps.length + m.sales.proposals.length + m.sales.prospects.length;
+  const waits = m.needs.map((x,i)=>`<li><button type="button" class="btn ghost small" data-mneeds="${i}" style="text-align:left;">${escapeHtml(x.title)} <span class="sub">${escapeHtml(x.sub)}</span></button></li>`);
+  if(salesWaiting) waits.push(`<li><button type="button" class="btn ghost small" data-mgo="pipeline">Sales Department: ${m.sales.followUps.length} follow-up${m.sales.followUps.length===1?"":"s"}, ${m.sales.proposals.length} estimate${m.sales.proposals.length===1?"":"s"}, ${m.sales.prospects.length} new deal${m.sales.prospects.length===1?"":"s"} to approve</button></li>`);
+  m.offers.forEach(o=>waits.push(`<li><button type="button" class="btn ghost small" data-mgo="${o.dept==="sales"?"pipeline":o.dept==="customers"?"crm":o.dept==="operations"?"tasks":o.dept}">${escapeHtml(botLabel(o.dept))}: ${escapeHtml(o.text)}</button></li>`));
+  const flows = DEPARTMENTS.map(dep=>{
+    const autos = AUTOMATIONS.filter(a=>a.dept===dep.id);
+    const extra = dep.id==="sales" ? salesWorkflows().map(w=>`<li><strong>${w.name}</strong><ol>${w.steps.map(s=>`<li>${escapeHtml(s)}</li>`).join("")}</ol></li>`).join("") : "";
+    return `<details class="card" style="padding:10px 14px;"><summary><strong>${escapeHtml(botLabel(dep.id))}</strong> · ${escapeHtml(dep.label)}</summary>
+      <p class="sub" style="margin:6px 0;">${escapeHtml(dep.desc)}</p>
+      <ul style="margin:0;padding-left:20px;">${autos.map(a=>`<li><strong>${escapeHtml(a.name)}</strong> (${state.automations[a.id]===false?"off":"on"}): ${escapeHtml(a.desc)}</li>`).join("")}${extra}</ul></details>`;
+  }).join("");
+  panel.innerHTML = `
+    <div class="toprow"><div><h2 class="title" style="margin-bottom:2px;">Morning Page</h2><p class="sub" style="margin:0;">${escapeHtml(when)}. What got done, and what's waiting on you. Nothing here happens without your click.</p></div></div>
+    <div class="cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px;">
+      ${card("Money in, last 7 days (before tax)", money(m.cashIn), "mCash")}
+      ${card("Invoices sent, last 7 days", m.sent, "mSent")}
+      ${card("Deals won, last 7 days", m.won, "mWon")}
+      ${card("Things done since yesterday", m.done.length, "mDone")}
+    </div>
+    <h3 style="font-size:.95rem;">Waiting on your yes <span class="count">${waits.length}</span></h3>
+    ${waits.length ? `<ul id="mWaiting" style="list-style:none;padding:0;display:grid;gap:6px;">${waits.join("")}</ul>` : `<div class="empty" id="mWaiting">Nothing is waiting on you.</div>`}
+    <h3 style="font-size:.95rem;margin-top:16px;">Done since yesterday</h3>
+    ${m.done.length ? `<table id="mDoneList"><tbody>${m.done.slice(0,15).map(e=>`<tr><td style="white-space:nowrap;color:var(--text-dim);">${escapeHtml(new Date(e.ts).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}))}</td><td>${escapeHtml(e.action)}</td><td>${escapeHtml(e.detail)}</td></tr>`).join("")}</tbody></table>${m.done.length>15?`<p class="sub">and ${m.done.length-15} more in the Audit Log</p>`:""}` : `<div class="empty" id="mDoneList">Nothing recorded since yesterday.</div>`}
+    <h3 style="font-size:.95rem;margin-top:16px;">Written workflows</h3>
+    <p class="sub">Every job each department does, in the order it does it.</p>
+    <div id="mFlows" style="display:grid;gap:8px;">${flows}</div>`;
+  panel.querySelectorAll("[data-mneeds]").forEach(b=>{ b.onclick = ()=>{ const x = m.needs[+b.dataset.mneeds]; if(x && x.go) x.go(); }; });
+  panel.querySelectorAll("[data-mgo]").forEach(b=>{ b.onclick = ()=>goTab(b.dataset.mgo); });
 }
 function renderDashboard(panel){
   const f = computeFinance();
@@ -4040,6 +4099,7 @@ function renderPipeline(panel){
     ${instructionsBanner("sales")}
     ${renderAutomationQueueBanner("sales")}
     ${botOffersHtml("sales")}
+    ${salesDeptHtml()}
     <form class="inline-form" id="dealForm">
       <div class="row" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
         <div class="field"><label>Customer / deal name</label><input id="d_name" required list="dealCustList">
@@ -4141,6 +4201,180 @@ function renderPipeline(panel){
     b.onclick = ()=>{ activeInvoiceId = b.dataset.openinvoice; editingItemId = null; activeTab = "invoices"; render(); };
   });
   wireAutomationQueueButtons(panel, "sales", ()=>renderPipeline(panel));
+  wireSalesDept(panel, ()=>renderPipeline(panel));
+}
+
+/* ========================= SALES DEPARTMENT =========================
+   A Sales Manager over four sales bots: Lead Scoring, Prospecting, Follow-Up
+   and Proposals. Every number is computed in code from the owner's own
+   customers, deals and invoices: no outside AI service and no network. The
+   bots only propose. Nothing is created, changed or sent until the owner
+   clicks, and emails open as drafts in the owner's own email app. */
+const STAGE_ODDS = {Lead:0.1, Contacted:0.2, Qualified:0.35, Quote:0.5, Negotiation:0.7, Won:1};
+const SALES_STALL_DAYS = 7;
+function salesLc(s){ return String(s||"").trim().toLowerCase(); }
+function salesDaysSince(s){ if(!s) return null; const d = parseDay(s); if(isNaN(d)) return null; return Math.round((startOfToday()-d)/86400000); }
+// Deals are named after the customer ("Harbourview Inn — wholesale account"),
+// so the longest customer name the deal name starts with is its customer.
+let SALES_IDX = null;
+function salesIndex(){
+  const byName = new Map(); state.customers.forEach(c=>{ const k = salesLc(c.name); if(k && !byName.has(k)) byName.set(k, c); });
+  const inv = new Map(); state.invoices.forEach(i=>{ const k = salesLc(i.customer); if(!inv.has(k)) inv.set(k, []); inv.get(k).push(i); });
+  const dealCust = new Map(), custDeals = new Map();
+  state.pipeline.forEach(d=>{
+    const n = salesLc(d.name); let c = byName.get(n) || null;
+    if(!c) for(let i=n.length-1;i>0;i--){ if(!/[a-z0-9]/.test(n.charAt(i)) && /[a-z0-9]/.test(n.charAt(i-1))){ const hit = byName.get(n.slice(0,i).trim()); if(hit){ c = hit; break; } } }
+    dealCust.set(d, c);
+    if(c && d.stage!=="Won" && d.stage!=="Lost"){ if(!custDeals.has(c)) custDeals.set(c, []); custDeals.get(c).push(d); }
+  });
+  return {byName, inv, dealCust, custDeals};
+}
+function salesIdx(){ return SALES_IDX || salesIndex(); }
+// Deals are named after the customer ("Harbourview Inn — wholesale account"),
+// so the longest customer name the deal name starts with is its customer.
+function salesDealCustomer(d){ const x = salesIdx(); return x.dealCust.has(d) ? x.dealCust.get(d) : salesIndex().dealCust.get(d) || null; }
+function salesOpenDeals(){ return state.pipeline.filter(d=>d.stage!=="Won" && d.stage!=="Lost"); }
+function salesCustomerInvoices(c){ return salesIdx().inv.get(salesLc(c.name)) || []; }
+function salesPaid(i){ return i.status==="Paid" ? Math.max(invoicePaidAmount(i), invoiceTotal(i)) : invoicePaidAmount(i); }
+function salesOverdue(i){ return i.status!=="Draft" && i.status!=="Paid" && i.dueDate && i.dueDate < todayStr() && invoiceBalance(i) > 0; }
+function salesScore(c){
+  let s = 0; const why = [];
+  const st = c.status || "Customer";
+  if(st==="Repeat Customer"){ s+=25; why.push("repeat customer"); }
+  else if(st==="Customer"){ s+=15; why.push("customer"); }
+  else if(st==="Lead"){ s+=10; why.push("new lead"); }
+  else if(st==="Inactive"){ why.push("inactive"); }
+  if(c.email) s+=10; else why.push("no email on file");
+  if(c.phone) s+=5;
+  const invs = salesCustomerInvoices(c);
+  const paid = round2(invs.reduce((t,i)=>t+salesPaid(i),0));
+  if(paid>0){ s += Math.min(20, Math.floor(paid/100)*2); why.push(money(paid)+" paid to date"); }
+  const late = invs.filter(salesOverdue).length;
+  if(late){ s -= 15; why.push(late+" overdue invoice"+(late===1?"":"s")); }
+  const deals = salesIdx().custDeals.get(c) || [];
+  if(deals.length){
+    const top = deals.reduce((a,b)=>(STAGE_ODDS[b.stage]||0)>(STAGE_ODDS[a.stage]||0)?b:a);
+    s += Math.round((STAGE_ODDS[top.stage]||0)*30); why.push("open deal at "+top.stage);
+  }
+  if(c.followUp && c.followUp<=todayStr()){ s+=5; why.push("follow-up due"); }
+  s = Math.max(0, Math.min(100, s));
+  return {score:s, band: s>=60 ? "Hot" : s>=35 ? "Warm" : "Cold", why};
+}
+function salesFirstName(c){
+  if(!c) return "there";
+  const n = String(c.name||"").trim(), co = salesLc(c.company);
+  const person = co ? co!==salesLc(n) : /^[A-Z][a-z'-]+ [A-Z][a-z'-]+$/.test(n);
+  return person ? n.split(/\s+/)[0] : "there";
+}
+function salesFollowUpMailto(d, c){
+  const b = state.business, hi = `Hi ${salesFirstName(c)},`;
+  let ask;
+  if(d.stage==="Quote" || d.stage==="Negotiation") ask = `I'm following up on our quote for ${d.name}${Number(d.value)>0?` (${money(d.value)})`:""}. I'm happy to answer any questions or adjust anything. Would you like to go ahead?`;
+  else if(d.stage==="Qualified") ask = `Thanks again for your interest in ${d.name}. I can put a written quote together for you. Would you like me to send one?`;
+  else ask = `I wanted to check in about ${d.name}. Is there a good time this week for a quick chat about what you need?`;
+  const subject = `Following up${b.name?` from ${b.name}`:""}`;
+  const body = `${hi}\n\n${ask}\n\nThanks,\n${signOff()}`;
+  const to = String((c && c.email)||"").replace(/[^\w.+@-]/g,"");
+  return `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+// What each bot proposes right now, from the current records.
+function salesDeptPlan(){
+  SALES_IDX = salesIndex();
+  try { return salesDeptPlanInner(); } finally { SALES_IDX = null; }
+}
+function salesDeptPlanInner(){
+  const t = todayStr(), open = salesOpenDeals();
+  const followUps = open.map(d=>({d, c:salesDealCustomer(d), age:salesDaysSince(d.stageChangedAt)}))
+    .filter(x=>x.age!==null && x.age>=SALES_STALL_DAYS && !(x.d.salesNudgedOn && salesDaysSince(x.d.salesNudgedOn) < SALES_STALL_DAYS))
+    .sort((a,b)=>Number(b.d.value||0)-Number(a.d.value||0));
+  const openEstCust = new Set((state.estimates||[]).filter(e=>e.status==="Draft"||e.status==="Sent").map(e=>salesLc(e.customer)));
+  const proposals = open.filter(d=>["Qualified","Quote","Negotiation"].includes(d.stage) && Number(d.value)>0 && !(d.estimateId && (state.estimates||[]).some(e=>e.id===d.estimateId))
+      && !(salesDealCustomer(d) && openEstCust.has(salesLc(salesDealCustomer(d).name))))
+    .sort((a,b)=>Number(b.value||0)-Number(a.value||0));
+  const withDeal = new Set(open.map(salesDealCustomer).filter(Boolean));
+  const prospects = [];
+  state.customers.forEach(c=>{
+    if(withDeal.has(c)) return;
+    const invs = salesCustomerInvoices(c);
+    const paidInvs = invs.filter(i=>salesPaid(i)>0);
+    const last = invs.map(i=>i.issueDate||"").sort().pop() || "";
+    const since = salesDaysSince(last);
+    if(c.status==="Lead") prospects.push({c, kind:"lead", why:"Lead with no deal in the pipeline yet", value:0});
+    else if(paidInvs.length && (since===null || since>=90)){
+      const avg = round2(paidInvs.reduce((s,i)=>s+salesPaid(i),0)/paidInvs.length);
+      prospects.push({c, kind:"winback", why:`Paid before, nothing invoiced in ${since===null?"a while":since+" days"}`, value:avg});
+    }
+  });
+  const scored = state.customers.map(c=>({c, ...salesScore(c)})).sort((a,b)=>b.score-a.score);
+  const forecast = round2(open.reduce((s,d)=>s+Number(d.value||0)*(STAGE_ODDS[d.stage]||0),0));
+  const openValue = round2(open.reduce((s,d)=>s+Number(d.value||0),0));
+  return {followUps, proposals, prospects, scored, forecast, openValue, openCount:open.length, today:t};
+}
+function salesDeptHtml(){
+  const p = salesDeptPlan();
+  const mgr = botName("sales") ? `${escapeHtml(botName("sales"))}, your Sales Manager` : "Your Sales Manager";
+  const steps = [];
+  p.followUps.slice(0,2).forEach(x=>steps.push(`Follow up on ${escapeHtml(x.d.name)} (${x.age} days at ${escapeHtml(x.d.stage)})`));
+  p.proposals.slice(0,2).forEach(d=>steps.push(`Send an estimate for ${escapeHtml(d.name)} (${money(d.value)})`));
+  p.prospects.slice(0,1).forEach(x=>steps.push(`Open a deal with ${escapeHtml(x.c.name)}`));
+  const row = (left, right)=>`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line);"><div style="flex:1 1 300px;">${left}</div><span style="display:flex;gap:6px;flex-wrap:wrap;">${right}</span></div>`;
+  const box = (id, title, sub, body)=>`<div class="card" id="${id}" style="padding:12px 14px;"><h4 style="margin:0 0 2px;font-size:.88rem;">${title}</h4><p class="sub" style="margin:0 0 6px;font-size:.76rem;">${sub}</p>${body}</div>`;
+  const none = (t)=>`<div style="color:var(--text-dim);font-size:.8rem;padding:6px 0;">${t}</div>`;
+  const band = (b)=>`<span class="status-tag ${b==="Hot"?"customer":b==="Warm"?"lead":"inactive"}">${b}</span>`;
+  return `<section class="no-print" id="salesDept" aria-label="Sales department" style="border:1px solid var(--line);border-left:3px solid var(--teal);border-radius:8px;padding:14px;margin:0 0 18px;background:var(--panel);">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;">
+      <h3 style="margin:0;font-size:1rem;">Sales Department</h3>
+      <span class="sub" style="font-size:.76rem;">Worked out from your own records. Nothing is created or sent until you click.</span>
+    </div>
+    <div class="card" id="salesMgr" style="margin:10px 0;padding:12px 14px;">
+      <h4 style="margin:0 0 6px;font-size:.88rem;">${mgr}</h4>
+      <p style="margin:0 0 6px;">${p.openCount} open deal${p.openCount===1?"":"s"} worth ${money(p.openValue)}. Expected from them, by stage odds: <strong id="salesForecast">${money(p.forecast)}</strong>.</p>
+      ${steps.length ? `<p style="margin:0 0 4px;font-weight:600;">Today's plan</p><ol style="margin:0;padding-left:20px;" id="salesSteps">${steps.map(s=>`<li>${s}</li>`).join("")}</ol>` : none("Nothing needs a push today.")}
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;">
+      ${box("salesFollow","Follow-Up bot",`Deals sitting ${SALES_STALL_DAYS}+ days in one stage`, p.followUps.length ? p.followUps.map(x=>row(
+        `<strong>${escapeHtml(x.d.name)}</strong><br><span class="sub" style="font-size:.76rem;">${escapeHtml(x.d.stage)} for ${x.age} days · ${money(x.d.value)}${x.c&&!x.c.email?" · no email on file":""}</span>`,
+        `<a class="btn primary small" data-salesmail="${x.d.id}" href="${escapeHtml(salesFollowUpMailto(x.d, x.c))}">Draft email</a><button type="button" class="btn ghost small" data-salesremind="${x.d.id}">Task in 3 days</button>`)).join("") : none("No stalled deals."))}
+      ${box("salesProposals","Proposals bot","Qualified, Quote or Negotiation deals with no estimate yet", p.proposals.length ? p.proposals.map(d=>row(
+        `<strong>${escapeHtml(d.name)}</strong><br><span class="sub" style="font-size:.76rem;">${escapeHtml(d.stage)} · ${money(d.value)}</span>`,
+        `<button type="button" class="btn primary small" data-salesestimate="${d.id}">Create estimate</button>`)).join("") : none("Every deal at that stage has an estimate."))}
+      ${box("salesProspects","Prospecting bot","Leads with no deal, and past customers gone quiet 90+ days", p.prospects.length ? p.prospects.map(x=>row(
+        `<strong>${escapeHtml(x.c.name)}</strong><br><span class="sub" style="font-size:.76rem;">${escapeHtml(x.why)}${x.value?` · usual order ${money(x.value)}`:""}</span>`,
+        `<button type="button" class="btn primary small" data-salesprospect="${x.c.id}">Add deal</button>`)).join("") : none("No one waiting for a deal."))}
+      ${box("salesScores","Lead Scoring bot","0 to 100 from status, contact details, payments, overdue invoices and open deals", p.scored.length ? p.scored.slice(0,8).map(x=>row(
+        `<strong>${escapeHtml(x.c.name)}</strong> ${band(x.band)}<br><span class="sub" style="font-size:.76rem;">${escapeHtml(x.why.join(", "))}</span>`,
+        `<span class="badge" data-salesscore="${x.c.id}">${x.score}</span>`)).join("") : none("Add customers to see scores."))}
+    </div>
+  </section>`;
+}
+function wireSalesDept(panel, redraw){
+  const deal = id=>state.pipeline.find(d=>d.id===id);
+  panel.querySelectorAll("[data-salesmail]").forEach(a=>{
+    a.addEventListener("click", ()=>{ const d = deal(a.dataset.salesmail); if(!d) return;
+      d.salesNudgedOn = todayStr(); logAudit("Sales", `Follow-Up bot drafted an email about ${d.name}`); saveState(); setTimeout(redraw, 0); });
+  });
+  panel.querySelectorAll("[data-salesremind]").forEach(b=>{
+    b.onclick = ()=>{ const d = deal(b.dataset.salesremind); if(!d) return;
+      const sourceId = "salesfollow_"+d.id+"_"+todayStr();
+      if(!state.tasks.some(t=>t.sourceId===sourceId)) state.tasks.push({id:uid(), title:`Follow up: ${d.name}`, priority:"Medium", due:addDays(3), status:"Open", assignedDept:"sales", sourceId});
+      d.salesNudgedOn = todayStr(); logAudit("Sales", `Follow-Up bot added a task to follow up on ${d.name}`); saveState(); redraw(); };
+  });
+  panel.querySelectorAll("[data-salesestimate]").forEach(b=>{
+    b.onclick = ()=>{ const d = deal(b.dataset.salesestimate); if(!d) return;
+      const c = salesDealCustomer(d);
+      const e = createEstimate({customer: c ? c.name : d.name, validUntil: addDays(30), status:"Draft",
+        items:[{id:uid(), desc:d.name, qty:1, unit:Number(d.value), amount:round2(d.value)}]});
+      d.estimateId = e.id;
+      logAudit("Sales", `Proposals bot drafted estimate ${estimateNo(e)} for ${d.name} (${money(invoiceTotal(e))})`);
+      saveState(); activeEstimateId = e.id; goTab("estimates"); };
+  });
+  panel.querySelectorAll("[data-salesprospect]").forEach(b=>{
+    b.onclick = ()=>{ const c = state.customers.find(x=>x.id===b.dataset.salesprospect); if(!c) return;
+      const pr = salesDeptPlan().prospects.find(x=>x.c===c);
+      const name = pr && pr.kind==="winback" ? `${c.name} — repeat order` : c.name;
+      state.pipeline.push({id:uid(), name, value: pr ? pr.value : 0, stage:"Lead", stageChangedAt:todayStr()});
+      logAudit("Sales", `Prospecting bot opened a deal: ${name}`); saveState(); runAutomations(); redraw(); };
+  });
 }
 
 /* ========================= CATALOG ========================= */
@@ -9676,6 +9910,7 @@ function render(){
   updateHeader();
   const panel = document.getElementById("panel");
   if(activeTab==="dashboard") renderDashboard(panel);
+  else if(activeTab==="morning") renderMorning(panel);
   else if(activeTab==="setup") renderSetup(panel);
   else if(activeTab==="finance") renderFinance(panel);
   else if(activeTab==="invoices") renderInvoices(panel);
