@@ -56,6 +56,8 @@ h2{font-family:var(--mono); font-weight:500; font-size:.72rem; letter-spacing:.1
 .steps li:before{content:counter(s); position:absolute; left:0; top:0; width:28px; height:28px; border-radius:50%; border:1px solid var(--gold); color:var(--amber-deep); font-family:var(--mono); font-size:.8rem; display:flex; align-items:center; justify-content:center;}
 .steps strong{color:var(--ink);}
 code{font-family:var(--mono); font-size:.86em; background:var(--amber-dim); padding:1px 5px; border-radius:3px;}
+.manual{font-size:.94rem; margin-bottom:10px;}
+.manual a{color:var(--amber-deep); font-weight:600;}
 .emailnote{background:var(--amber-dim); border-radius:3px; padding:14px 16px; font-size:.86rem; color:var(--ink); margin-top:8px;}
 .note{margin-top:20px; padding-top:16px; border-top:1px solid var(--line); font-size:.8rem; color:var(--text-dim);}
 footer{text-align:center; font-size:.8rem; color:var(--text-dim); padding:0 20px 32px;}
@@ -79,6 +81,10 @@ footer{text-align:center; font-size:.8rem; color:var(--text-dim); padding:0 20px
     <li><strong>Keep that same file and browser</strong> going forward — your business data lives inside your browser's local storage on this one device, tied to this file.</li>
     <li><strong>Let the daily backup happen</strong> — once a day, on your first save, Foreman writes a real <code>.json</code> backup to your Downloads folder automatically. Keep those backups; they're what let you restore everything if your browser data is ever cleared or you move to a new device.</li>
   </ol>
+
+  <h2>The user manual</h2>
+  <p class="manual">A step-by-step guide with pictures: getting started, every section, backups and moving to a new device, tax worksheets and common questions. It's also in Foreman under <strong>Help &amp; Manual</strong>.</p>
+  <p class="manual"><a id="manual" href="https://foreman-downloads.netlify.app/manuals/foreman-os-user-manual.pdf" target="_blank" rel="noopener">Download the user manual (PDF)</a></p>
 
   <div class="emailnote">Bookmark this page before you close it: this exact link lets you download your copy again later. Lost the file, or something not working? Just email <strong>roger@foreman-os.ca</strong> and I'll send you a fresh copy personally.</div>
   <div class="note">The file is checked against your Stripe payment before it's sent, so this page only works from the link Stripe opened after you paid.</div>

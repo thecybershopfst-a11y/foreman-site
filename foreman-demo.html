@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2mcdVPOXDxWO5N7aDlx66myqnIgv26b7TX3OzYUPYk4=' 'sha256-0HmTQDRWN18dLHUGHNIbBiW6UO3TRvgmbircW0hYBK4=' 'sha256-tB1oK/emzssb4NCeCmweWxJ9ZS1KqV+tQNPmkqHePBU=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src blob: https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src data: blob:; connect-src https: data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2mcdVPOXDxWO5N7aDlx66myqnIgv26b7TX3OzYUPYk4=' 'sha256-Q3DCCtf6flKTVUr1pk8d4hxo0UkI+brrlGc00GyJHEE=' 'sha256-tB1oK/emzssb4NCeCmweWxJ9ZS1KqV+tQNPmkqHePBU=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src blob: https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src data: blob:; connect-src https: data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -967,6 +967,7 @@ const TABS = [
   {id:"dashboard", label:"Dashboard"},
   {id:"morning", label:"Morning Page"},
   {id:"setup", label:"Business Setup"},
+  {id:"help", label:"Help & Manual"},
   {id:"finance", label:"Finance"},
   {id:"accounting", label:"Accounting"},
   {id:"invoices", label:"Invoices"},
@@ -1000,7 +1001,7 @@ const TABS = [
   {id:"addons", label:"Add-ons"}
 ];
 const NAV_GROUPS = [
-  {label:"Overview", tabs:["dashboard","morning","setup"]},
+  {label:"Overview", tabs:["dashboard","morning","setup","help"]},
   {label:"Run the business", tabs:["finance","accounting","invoices","pos","time","bills","estimates","recurring","payroll","payrollpro","crm","pipeline","catalog","tasks","marketing","vendors","inventory","locations","vehicle","documents"]},
   {label:"Intelligence", tabs:["bots","supervisor","automations"]},
   {label:"Connect", tabs:["connectors"]},
@@ -8933,6 +8934,46 @@ function renderSupervisor(panel){
     };
   });
 }
+/* ========================= HELP & MANUAL =========================
+   The user manual is a PDF kept on the download service, next to the app
+   file (built by manuals/build.mjs from manuals/foreman-os/). The quick
+   answers below are in the app itself, so they work with no internet. */
+const MANUAL_URL = "https://foreman-downloads.netlify.app/manuals/foreman-os-user-manual.pdf";
+const SUPPORT_EMAIL = "roger@foreman-os.ca";
+function renderHelp(panel){
+  const qa = [
+    ["Where is my data kept?", "Only in this browser on this device. Foreman has no server and no account, so nothing you enter is sent anywhere. Another computer, phone or browser won't see it until you move it there (see below)."],
+    ["How do I back up?", "Foreman saves a backup file to your Downloads folder once a day by itself, on the first save after 24 hours. You can also make one any time: Data & Backup, then Export all data (.json). Keep these files somewhere safe, like a USB stick or cloud drive."],
+    ["How do I move to a new computer or phone?", "On the old device: Data & Backup, Export all data (.json). Move that file to the new device. Open Foreman there, go to Data & Backup, press Import data (.json), pick the file and press Replace my data."],
+    ["What if I clear my browser's data?", "That also deletes Foreman's data on this device. Import your latest backup file in Data & Backup to get everything back."],
+    ["It says \u201cNot saved: Foreman was changed in another tab\u201d.", "Foreman is open twice. Close the other tab or window, then press Reload now. This stops one tab from writing over the other."],
+    ["Does Foreman file my taxes or send email?", "No. The tax sections are worksheets and guides for you or your accountant; nothing is filed with the CRA. Emails open in your own email app, and nothing goes out until you press Send there."]
+  ];
+  panel.innerHTML = `
+    <div class="toprow">
+      <div><h2 class="title" style="margin-bottom:2px;">Help &amp; Manual</h2><p class="sub" style="margin:0;">How to use every part of Foreman, in plain words.</p></div>
+    </div>
+    <div class="card" style="margin-bottom:18px;">
+      <h3 style="font-size:1rem;margin:0 0 6px;">The Foreman OS user manual</h3>
+      <p class="sub" style="margin:0 0 12px;">A step-by-step guide with pictures: getting started, every section, backups and moving to a new device, tax worksheets and common questions. Save it to your device or print it to keep it handy.</p>
+      <a href="${MANUAL_URL}" target="_blank" rel="noopener" class="btn primary" id="helpManualLink" style="display:inline-block;text-decoration:none;">Download the user manual (PDF)</a>
+      <p class="sub" style="margin:10px 0 0;font-size:.8rem;">The manual opens from Foreman's download site, so it needs an internet connection the first time. Once saved, it works offline.</p>
+      <p class="sub" style="margin:10px 0 0;">Using the Point of Sale + Payroll Pro add-on? <a href="${ADDON_MANUAL_URL}" target="_blank" rel="noopener" id="helpAddonManualLink">Download the add-on manual (PDF)</a></p>
+    </div>
+    <h3 style="font-size:.95rem;margin:0 0 10px;">Quick answers</h3>
+    <div id="helpAnswers">
+      ${qa.map(([q,a])=>`<details class="card" style="padding:10px 14px;margin-bottom:8px;"><summary><strong>${escapeHtml(q)}</strong></summary><p class="sub" style="margin:8px 0 0;">${escapeHtml(a)}</p></details>`).join("")}
+    </div>
+    <div class="card" style="margin-top:18px;">
+      <h3 style="font-size:1rem;margin:0 0 6px;">Still stuck?</h3>
+      <p class="sub" style="margin:0 0 10px;">Email <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a> and say which section you were in and what you expected to happen. Please don't send your backup file unless you're asked to: it holds your business records.</p>
+      <button type="button" class="btn ghost small" id="helpShortcuts">Keyboard shortcuts</button>
+    </div>
+  `;
+  const sc = document.getElementById("helpShortcuts");
+  if(sc) sc.onclick = ()=>openShortcuts(sc);
+}
+
 function renderAuditLog(panel){
   const log = state.auditLog;
   panel.innerHTML = `
@@ -11640,6 +11681,7 @@ function render(){
   else if(activeTab==="taxforms") renderTaxForms(panel);
   else if(activeTab==="craguide") renderCraGuide(panel);
   else if(activeTab==="audit") renderAuditLog(panel);
+  else if(activeTab==="help") renderHelp(panel);
   else if(activeTab==="backend") renderBackendSync(panel);
   else if(activeTab==="pos") renderPos(panel);
   else if(activeTab==="payrollpro") renderPayrollPro(panel);
