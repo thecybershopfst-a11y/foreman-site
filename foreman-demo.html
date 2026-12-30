@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2mcdVPOXDxWO5N7aDlx66myqnIgv26b7TX3OzYUPYk4=' 'sha256-Q3DCCtf6flKTVUr1pk8d4hxo0UkI+brrlGc00GyJHEE=' 'sha256-tB1oK/emzssb4NCeCmweWxJ9ZS1KqV+tQNPmkqHePBU=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src blob: https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src data: blob:; connect-src https: data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2mcdVPOXDxWO5N7aDlx66myqnIgv26b7TX3OzYUPYk4=' 'sha256-ZPFNufHCThM+kw/ndpSg2oelZ1LzWILCP3tv9Zk4bNY=' 'sha256-tB1oK/emzssb4NCeCmweWxJ9ZS1KqV+tQNPmkqHePBU=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src blob: https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src data: blob:; connect-src https: data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -10080,12 +10080,21 @@ async function checkAddonCode(raw, now){
   if(payload.x && (!/^\d{4}-\d{2}-\d{2}$/.test(String(payload.x)) || String(payload.x) < todayStr(now || new Date()))) return bad("expired", `This code ended on ${String(payload.x).slice(0,10)}. Email roger@foreman-os.ca for a new one.`);
   return {ok:true, payload};
 }
+// Foreman-OS Premium: the download carries the buyer's own signed code in a
+// meta tag, so Point of Sale and Payroll Pro are unlocked with nothing to type.
+// It is checked like any code (an edited one is refused).
+function premiumCodeInFile(){
+  const m = document.querySelector('meta[name="foreman-premium"]');
+  return m ? cleanAddonCode(m.getAttribute("content") || "") : "";
+}
 async function refreshAddonStatus(){
-  const a = state.addons || {};
+  let a = state.addons || {};
+  let fromFile = false;
+  if(!a.code && premiumCodeInFile()){ a = {code:premiumCodeInFile()}; fromFile = true; }
   if(!a.code){ addonStatus = {checked:true, unlocked:false, name:"", order:"", issued:"", expires:"", error:""}; return addonStatus; }
   const r = await checkAddonCode(a.code);
   addonStatus = r.ok
-    ? {checked:true, unlocked:true, name:String(r.payload.n||""), order:String(r.payload.o||""), issued:String(r.payload.t||""), expires:String(r.payload.x||""), error:""}
+    ? {checked:true, unlocked:true, premium: fromFile || /^premium-/.test(String(r.payload.o||"")), name:String(r.payload.n||""), order:String(r.payload.o||""), issued:String(r.payload.t||""), expires:String(r.payload.x||""), error:""}
     : {checked:true, unlocked:false, name:"", order:"", issued:"", expires:"", error:r.message};
   return addonStatus;
 }
@@ -10120,10 +10129,10 @@ function renderAddons(panel){
     <h2 class="title">Add-ons</h2>
     <p class="sub">Extra modules that work inside Foreman, unlocked with a code.</p>
     <div class="card" style="max-width:720px;">
-      <div class="toprow" style="margin-bottom:6px;"><h3 style="font-size:1rem;margin:0;">${ADDON_NAME}</h3><span class="doc-flag ${addonUnlocked()?"ok":"warn"}" id="addonState">${window.__FOREMAN_DEMO_MODE__ ? "Open in this demo" : s.unlocked ? "Unlocked" : "Locked"}</span></div>
-      <p class="sub" style="margin:0 0 10px;">${ADDON_PRICE}, paid once. Point of Sale (a touch-screen till with receipts, tips and the end-of-day cash count) and Payroll Pro (T4, T4 Summary and ROE worksheets, vacation pay by province and territory, and the remittance tracker).</p>
-      ${s.unlocked ? `<div class="warn-box" style="color:#163F35;background:var(--teal-dim);border-color:var(--teal);" id="addonOk">Unlocked${s.name ? ` for <strong>${escapeHtml(s.name)}</strong>` : ""}${s.order ? `, order ${escapeHtml(s.order)}` : ""}.${exp} Point of Sale and Payroll Pro are in the menu.</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn primary small" id="addonOpenPos">Open Point of Sale</button><button type="button" class="btn ghost small" id="addonOpenPay">Open Payroll Pro</button><button type="button" class="btn ghost small" id="addonRemove">Remove code</button></div>`
+      <div class="toprow" style="margin-bottom:6px;"><h3 style="font-size:1rem;margin:0;">${ADDON_NAME}</h3><span class="doc-flag ${addonUnlocked()?"ok":"warn"}" id="addonState">${window.__FOREMAN_DEMO_MODE__ ? "Open in this demo" : s.premium ? "Included with Premium" : s.unlocked ? "Unlocked" : "Locked"}</span></div>
+      <p class="sub" style="margin:0 0 10px;">${s.premium ? "Part of your Foreman-OS Premium copy." : ADDON_PRICE + ", paid once."} Point of Sale (a touch-screen till with receipts, tips and the end-of-day cash count) and Payroll Pro (T4, T4 Summary and ROE worksheets, vacation pay by province and territory, and the remittance tracker).</p>
+      ${s.unlocked ? `<div class="warn-box" style="color:#163F35;background:var(--teal-dim);border-color:var(--teal);" id="addonOk">${s.premium ? "Included with Foreman-OS Premium" : "Unlocked"}${s.name ? ` for <strong>${escapeHtml(s.name)}</strong>` : ""}${s.order && !s.premium ? `, order ${escapeHtml(s.order)}` : ""}.${exp} Point of Sale and Payroll Pro are in the menu.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn primary small" id="addonOpenPos">Open Point of Sale</button><button type="button" class="btn ghost small" id="addonOpenPay">Open Payroll Pro</button>${s.premium && !(state.addons && state.addons.code) ? "" : `<button type="button" class="btn ghost small" id="addonRemove">Remove code</button>`}</div>`
       : window.__FOREMAN_DEMO_MODE__ ? `<p class="sub" id="addonDemoNote">This demo shows the add-on with sample data so you can try it. In your own copy it unlocks with the code you get after buying.</p>` : `
         <form id="addonForm" class="inline-form" style="margin:0;">
           <div class="field"><label for="addonCode">Unlock code</label><textarea id="addonCode" rows="3" autocomplete="off" spellcheck="false" placeholder="FOREMAN-..." style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;"></textarea></div>

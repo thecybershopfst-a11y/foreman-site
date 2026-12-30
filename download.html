@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IBqArZSt0HcGtSV65uhSbW8BLvdv+SWbgod+78B8QIY='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sFihFdT/zv5rFKZ9qEu/hH4PmG3B4WiY8N32AcmrqVI='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -85,6 +85,11 @@ footer{text-align:center; font-size:.8rem; color:var(--text-dim); padding:0 20px
   <h2>The user manual</h2>
   <p class="manual">A step-by-step guide with pictures: getting started, every section, backups and moving to a new device, tax worksheets and common questions. It's also in Foreman under <strong>Help &amp; Manual</strong>.</p>
   <p class="manual"><a id="manual" href="https://foreman-downloads.netlify.app/manuals/foreman-os-user-manual.pdf" target="_blank" rel="noopener">Download the user manual (PDF)</a></p>
+  <div id="premium" hidden>
+    <h2>Foreman-OS Premium</h2>
+    <p class="manual">Point of Sale and Payroll Pro are already unlocked in your download: there is no code to type. They're in the menu under Run the business.</p>
+    <p class="manual"><a id="addonManual" href="https://foreman-downloads.netlify.app/manuals/foreman-pos-payroll-manual.pdf" target="_blank" rel="noopener">Download the Point of Sale + Payroll Pro manual (PDF)</a></p>
+  </div>
 
   <div class="emailnote">Bookmark this page before you close it: this exact link lets you download your copy again later. Lost the file, or something not working? Just email <strong>roger@foreman-os.ca</strong> and I'll send you a fresh copy personally.</div>
   <div class="note">The file is checked against your Stripe payment before it's sent, so this page only works from the link Stripe opened after you paid.</div>
@@ -98,6 +103,7 @@ const DELIVERY_URL = 'https://foreman-downloads.netlify.app';
 const btn = document.getElementById('dl');
 const status = document.getElementById('status');
 const sessionId = new URLSearchParams(location.search).get('session_id') || '';
+if (new URLSearchParams(location.search).get('premium') === '1') document.getElementById('premium').hidden = false;
 
 if (!/^cs_(live|test)_[A-Za-z0-9]{10,200}$/.test(sessionId)) {
   btn.style.display = 'none';
