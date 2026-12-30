@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sFihFdT/zv5rFKZ9qEu/hH4PmG3B4WiY8N32AcmrqVI='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iN3YzQohxZVn78EwB3RlMf4l9yqqqq67lKe/RyWNDMg='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -103,7 +103,11 @@ const DELIVERY_URL = 'https://foreman-downloads.netlify.app';
 const btn = document.getElementById('dl');
 const status = document.getElementById('status');
 const sessionId = new URLSearchParams(location.search).get('session_id') || '';
-if (new URLSearchParams(location.search).get('premium') === '1') document.getElementById('premium').hidden = false;
+if (new URLSearchParams(location.search).get('premium') === '1') {
+  document.getElementById('premium').hidden = false;
+  document.querySelector('#lead strong').textContent = 'foreman-os-premium.html';
+  btn.textContent = 'Download foreman-os-premium.html';
+}
 
 if (!/^cs_(live|test)_[A-Za-z0-9]{10,200}$/.test(sessionId)) {
   btn.style.display = 'none';
