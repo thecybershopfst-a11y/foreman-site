@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-70LOUxBQgUSADVVkymcJrYxUvCpcye2sBDrx/TseIHw=' 'sha256-gtsvr38PfnBTLPmKXULyP8R4eyrkNmGi8O7WT06muSw=' 'sha256-ZcJrr1HeEj8wovYXejmMg8WnfCzhPrEDZObnCXW0cg8=' 'sha256-bwcj+wcOG9T6u51MAlIAgTLYPtAPXBoICvpZIvq1EZU='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-70LOUxBQgUSADVVkymcJrYxUvCpcye2sBDrx/TseIHw=' 'sha256-Sw/kDvCgKV08GDprrykc0vNyBZ7p6SHSXJoM2ag+XyY=' 'sha256-ZcJrr1HeEj8wovYXejmMg8WnfCzhPrEDZObnCXW0cg8=' 'sha256-bwcj+wcOG9T6u51MAlIAgTLYPtAPXBoICvpZIvq1EZU='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Foreman OS: Small Business Software Made in Canada, Pay Once</title>
 <meta name="description" content="Invoicing, bookkeeping, GST/HST, customers, payroll and time tracking in one app. Built in Nova Scotia. $199 CAD once, no subscription. Try the free demo.">
@@ -113,6 +113,22 @@
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "It fills in a worksheet for it. The Tax Form Filler sorts a year of your invoices, expenses and supplier bills into the lines of the CRA's form T2125 and your GST/HST return (regular method or Quick Method), using the line numbers and rules on canada.ca, then gives you a PDF and a CSV to type into tax software or hand to your accountant. Lines it can't know from your books, such as capital cost allowance, are left for you or your accountant to fill in. It never files or sends anything to the CRA."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What's in the Point of Sale + Payroll Pro add-on?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Two modules for $99 CAD, once. Point of Sale is a touch-screen till with receipts, tips, refunds, 5¢ cash rounding and an end-of-day cash count; each sale takes stock out of your inventory and goes to Finance and the GST/HST worksheet. Payroll Pro works out CPP, CPP2 and EI on each pay run and fills in T4 slips, the T4 Summary, Record of Employment worksheets, vacation pay for every province and territory, and your remittance due dates. Every rate comes from canada.ca and the provinces' own sites. You add an unlock code in Foreman's Add-ons page, and the code works offline."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does Payroll Pro file my T4s or ROEs?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. It fills in worksheets with the numbers, as PDFs, and you (or your bookkeeper) file them with the CRA and on Service Canada's ROE Web. Income tax on each pay comes from the CRA's free Payroll Deductions Online Calculator, because the tax tables depend on each employee's TD1. For Quebec employees, QPP, QPIP and Quebec tax are entered from Revenu Québec's own tools."
       }
     },
     {
@@ -388,6 +404,10 @@
   @media (max-width:760px){ .foot-grid{grid-template-columns:1fr 1fr;} .foot-brand{grid-column:1 / -1;} }
 
   /* also built in */
+  .addon-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; margin:0 auto 26px; max-width:1040px;}
+  .addon-grid ul{margin:10px 0 0; padding-left:18px; color:var(--text-dim); font-size:.92rem; line-height:1.55;}
+  .addon-buy{max-width:540px;}
+  @media (max-width:860px){ .addon-grid{grid-template-columns:minmax(0,1fr);} }
   .new-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px;}
   .new-card{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; display:flex; flex-direction:column; transition:transform .2s, box-shadow .2s;}
   .new-card:hover{transform:translateY(-3px); box-shadow:var(--shadow-md);}
@@ -530,6 +550,7 @@
         <a href="#features">Product</a>
         <a href="#demo">Demo</a>
         <a href="#pricing">Pricing</a>
+        <a href="#addons">Add-ons</a>
         <a href="#faq">FAQ</a>
         <a href="#contact">Contact</a>
       </div>
@@ -810,6 +831,47 @@
   </div>
 </section>
 
+<section id="addons" aria-labelledby="addons-title">
+  <div class="container">
+    <div class="section-head center reveal">
+      <div class="kicker">Add-on</div>
+      <h2 id="addons-title">Point of Sale + Payroll Pro</h2>
+      <p class="section-lead">A till for the counter and the payroll paperwork, built into Foreman. Add a code in Foreman's Add-ons page and both appear in the menu, with nothing else to install.</p>
+    </div>
+    <div class="addon-grid">
+      <article class="new-card reveal">
+        <img src="screens/app-pos.webp" srcset="screens/app-pos-720.webp 720w, screens/app-pos.webp 1440w" sizes="(max-width: 860px) 100vw, 520px" width="1440" height="900" loading="lazy" alt="The Point of Sale till: big product buttons, a sale with HST 14%, a 15% tip, cash rounded to 5 cents and the change worked out.">
+        <div><h3>Point of Sale</h3><p>A touch-screen till for counters and cafés.</p>
+          <ul>
+            <li>Big buttons for a tablet or phone, with receipts you print or save as PDF</li>
+            <li>GST/HST, plus PST, RST or QST in BC, Saskatchewan, Manitoba and Quebec</li>
+            <li>Tips, refunds and voids, and cash rounded to the nearest 5¢</li>
+            <li>End-of-day cash count that tells you if the drawer is over or short</li>
+            <li>Every sale feeds your inventory, Finance and the GST/HST worksheet</li>
+          </ul></div>
+      </article>
+      <article class="new-card reveal">
+        <img src="screens/app-payroll.webp" srcset="screens/app-payroll-720.webp 720w, screens/app-payroll.webp 1440w" sizes="(max-width: 860px) 100vw, 520px" width="1440" height="900" loading="lazy" alt="Payroll Pro's T4 worksheet for a sample employee, with boxes 14, 16, 18, 22, 24 and 26 filled in from the year's pay runs.">
+        <div><h3>Payroll Pro</h3><p>The paperwork that comes with having staff.</p>
+          <ul>
+            <li>CPP, CPP2 and EI worked out on every pay run, with 2025 to 2027 rates from canada.ca</li>
+            <li>T4 slips and the T4 Summary, filled in from your pay runs</li>
+            <li>Record of Employment worksheets, block by block</li>
+            <li>Minimum vacation pay for every province and territory</li>
+            <li>Remittance due dates for your remitter type, and what's still owed</li>
+          </ul></div>
+      </article>
+    </div>
+    <div class="pricing-card addon-buy reveal" id="addon-buy">
+      <div class="kicker">Add-on for Foreman OS</div>
+      <div class="price">$99<small> CAD one-time</small></div>
+      <div class="price-note">Works inside your copy of Foreman, offline. Your data stays in your browser.</div>
+      <a href="https://buy.stripe.com/fZueVd0TL9t4a3u1hC2Ry03" class="btn btn-primary btn-block" id="addonBuy">Add Point of Sale + Payroll Pro — $99 CAD <span class="arr" aria-hidden="true">→</span></a>
+      <p class="fine">Needs Foreman OS. Right after you pay, you get your unlock code on screen. Payroll Pro makes worksheets: it never files or sends anything to the CRA or Service Canada. Sold to buyers in Canada only, with no sales tax added. <a href="foreman-demo.html">Try both in the live demo</a>.</p>
+    </div>
+  </div>
+</section>
+
 <section id="faq" class="on-panel">
   <div class="container faq-layout">
     <div class="faq-side">
@@ -853,6 +915,14 @@
         <p>It fills in a worksheet for it. The Tax Form Filler sorts a year of your invoices, expenses and supplier bills into the lines of the CRA's form T2125 and your GST/HST return (regular method or Quick Method), using the line numbers and rules on canada.ca, then gives you a PDF and a CSV to type into tax software or hand to your accountant. Lines it can't know from your books, such as capital cost allowance, are left for you or your accountant to fill in. It never files or sends anything to the CRA.</p>
       </details>
       <details>
+        <summary>What's in the Point of Sale + Payroll Pro add-on?</summary>
+        <p>Two modules for $99 CAD, once. Point of Sale is a touch-screen till with receipts, tips, refunds, 5¢ cash rounding and an end-of-day cash count; each sale takes stock out of your inventory and goes to Finance and the GST/HST worksheet. Payroll Pro works out CPP, CPP2 and EI on each pay run and fills in T4 slips, the T4 Summary, Record of Employment worksheets, vacation pay for every province and territory, and your remittance due dates. Every rate comes from canada.ca and the provinces' own sites. You add an unlock code in Foreman's Add-ons page, and the code works offline.</p>
+      </details>
+      <details>
+        <summary>Does Payroll Pro file my T4s or ROEs?</summary>
+        <p>No. It fills in worksheets with the numbers, as PDFs, and you (or your bookkeeper) file them with the CRA and on Service Canada's ROE Web. Income tax on each pay comes from the CRA's free Payroll Deductions Online Calculator, because the tax tables depend on each employee's TD1. For Quebec employees, QPP, QPIP and Quebec tax are entered from Revenu Québec's own tools.</p>
+      </details>
+      <details>
         <summary>Can I get my data out — for my accountant, or if I switch tools?</summary>
         <p>Yes. Every module — finance, invoices, customers, pipeline, catalog, inventory, vendors, recurring revenue, tasks, employees and pay runs, locations and documents — has its own CSV export built in, plus a one-click full JSON backup of everything. There's even a ready-made tax summary CSV at year-end. Nothing is locked in.</p>
       </details>
@@ -889,6 +959,7 @@
         <a href="#features">Features</a>
         <a href="foreman-demo.html">Live demo</a>
         <a href="#pricing">Pricing</a>
+        <a href="#addons">Add-ons</a>
         <a href="#faq">FAQ</a>
       </nav>
       <nav class="foot-col" aria-label="Contact">

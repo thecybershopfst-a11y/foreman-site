@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2mcdVPOXDxWO5N7aDlx66myqnIgv26b7TX3OzYUPYk4=' 'sha256-DyHf3eSBVLvQQcBzRSUweNv3em9nLV5EmxIKYA5++zM=' 'sha256-tB1oK/emzssb4NCeCmweWxJ9ZS1KqV+tQNPmkqHePBU=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src blob: https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src data: blob:; connect-src https: data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2mcdVPOXDxWO5N7aDlx66myqnIgv26b7TX3OzYUPYk4=' 'sha256-0HmTQDRWN18dLHUGHNIbBiW6UO3TRvgmbircW0hYBK4=' 'sha256-tB1oK/emzssb4NCeCmweWxJ9ZS1KqV+tQNPmkqHePBU=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src blob: https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src data: blob:; connect-src https: data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -362,6 +362,63 @@
     body.printing-invoice #invDetail{margin-top:0 !important;}
     body.printing-invoice .mainarea > *:not(#panel){display:none !important;}
   }
+  /* ADDON-CSS-START */
+  /* ===== Add-on: Point of Sale + Payroll Pro ===== */
+  .addon-list{margin:8px 0 0;padding-left:20px;line-height:1.55;font-size:.9rem;}
+  .addon-list li{margin-bottom:6px;}
+  .pos-wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:16px;align-items:start;}
+  .pos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;}
+  .pos-tile{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-height:96px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+  .pos-tile:hover{border-color:var(--teal);}
+  .pos-tile:active{transform:scale(.98);background:var(--teal-dim);}
+  .pos-tile:focus-visible{outline:2px solid var(--teal);outline-offset:2px;}
+  .pos-tile .pt-name{font-weight:600;font-size:.95rem;line-height:1.25;}
+  .pos-tile .pt-price{font-family:var(--serif);font-weight:700;font-size:1.1rem;color:var(--teal);}
+  .pos-tile .pt-stock{font-size:.72rem;color:var(--text-dim);}
+  .pos-tile-custom{border-style:dashed;}
+  .pos-cart{position:sticky;top:12px;}
+  .pos-lines{list-style:none;margin:6px 0;padding:0;}
+  .pos-lines li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);}
+  .pos-lines .pl-name{font-weight:600;font-size:.9rem;}
+  .pos-lines .pl-each{display:block;font-weight:400;font-size:.75rem;color:var(--text-dim);}
+  .pos-lines .pl-qty{display:flex;align-items:center;gap:6px;}
+  .pos-lines .pl-qty .btn{min-width:40px;min-height:40px;}
+  .pos-lines .pl-amt{min-width:72px;text-align:right;font-variant-numeric:tabular-nums;}
+  .pos-tot > div{display:flex;justify-content:space-between;align-items:center;padding:3px 0;font-variant-numeric:tabular-nums;gap:8px;}
+  .pos-tot > div.d{color:var(--text-dim);font-size:.85rem;}
+  .pos-tot .pos-grand{font-family:var(--serif);font-weight:700;font-size:1.45rem;border-top:2px solid var(--ink);margin-top:6px;padding-top:8px;}
+  .pos-tot > div.pos-tips{flex-wrap:wrap;}
+  .pos-tipbtns{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;}
+  .pos-cart .btn.ghost, .pos-quickcash .btn.ghost{border:1px solid var(--line);background:var(--panel);color:var(--ink);box-sizing:border-box;}
+  .pos-cart .btn.ghost:hover{border-color:var(--teal);}
+  .pos-tipbtns .btn{min-height:40px;min-width:48px;display:inline-flex;align-items:center;justify-content:center;}
+  .pos-methods{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;}
+  .pos-pay{min-height:52px;font-size:1rem;}
+  .pos-big{min-height:56px;font-size:1.05rem;flex:1;}
+  .pos-quickcash{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
+  .pos-quickcash .btn{min-height:44px;min-width:56px;}
+  .pos-count{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;}
+  .pos-voided td{opacity:.6;}
+  .pos-receipt{max-width:340px;margin:0 auto;padding:14px 16px;background:#fff;color:#12161C;border:1px dashed #B9C0C6;border-radius:6px;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
+  .pos-receipt hr{border:none;border-top:1px dashed #B9C0C6;margin:6px 0;}
+  .pos-receipt .pr-line{display:flex;justify-content:space-between;gap:10px;}
+  .pos-receipt .pr-line.b{font-weight:700;}
+  .pos-receipt .pr-line.c{justify-content:center;text-align:center;}
+  .pos-receipt .pr-line.d{color:#5B6670;font-size:12px;}
+  .pp-t4 td{vertical-align:top;}
+  .pp-15c{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;font-variant-numeric:tabular-nums;font-size:.85rem;}
+  .pp-15c > span{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--panel);}
+  .pp-emp{border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:12px;}
+  @media screen and (max-width:900px){ .pos-wrap{grid-template-columns:minmax(0,1fr);} .pos-cart{position:static;} }
+  @media screen and (max-width:620px){ .pos-tot > div.pos-tips{display:block;} .pos-tipbtns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:6px;} .pos-count{grid-template-columns:repeat(2,minmax(0,1fr));} .pos-grid{grid-template-columns:repeat(2,minmax(0,1fr));} }
+  @media print{
+    body.printing-receipt .appshell, body.printing-receipt .mobile-nav, body.printing-receipt .fab, body.printing-receipt .app-notice{display:none !important;}
+    body.printing-receipt .sheet-backdrop.open{display:block !important;position:static;background:none;}
+    body.printing-receipt .sheet{position:static;box-shadow:none;max-height:none;padding:0;border-radius:0;}
+    body.printing-receipt .pos-receipt{border:none;max-width:80mm;margin:0;}
+  }
+  /* ADDON-CSS-END */
+
 </style>
 </head>
 <body>
@@ -502,7 +559,10 @@ function defaultState(){
     invoiceCounter:1000,
     estimateCounter:1000,
     accounting:{accounts:[], journal:[], map:{}, lockDate:"", closes:[]},
-    taxForms:{map:{}, method:"", quickKind:"services", province:"", home:{}, inventory:{}}
+    taxForms:{map:{}, method:"", quickKind:"services", province:"", home:{}, inventory:{}},
+    addons:{code:"", added:""},
+    pos:posDefaults(),
+    payrollPro:ppDefaults()
   };
 }
 function logAudit(action, detail){
@@ -550,6 +610,9 @@ function normalizeState(){
   ensureInvoiceNumbers();
   linkLegacyInvoicePayments();
   ensureTaxProfile();
+  if(!state.addons || typeof state.addons!=="object" || typeof state.addons.code!=="string") state.addons = {code:"", added:""};
+  ensurePos();
+  ensurePayrollPro();
   cleanStoredValues();
 }
 /* Safety net for everything saved or imported. Dates, statuses and counts
@@ -907,11 +970,13 @@ const TABS = [
   {id:"finance", label:"Finance"},
   {id:"accounting", label:"Accounting"},
   {id:"invoices", label:"Invoices"},
+  {id:"pos", label:"Point of Sale", short:"Till"},
   {id:"time", label:"Time Tracking"},
   {id:"bills", label:"Bills to Pay"},
   {id:"estimates", label:"Estimates"},
   {id:"recurring", label:"Recurring Revenue"},
   {id:"payroll", label:"Employees & Payroll"},
+  {id:"payrollpro", label:"Payroll Pro"},
   {id:"crm", label:"Customers"},
   {id:"pipeline", label:"Sales Pipeline"},
   {id:"catalog", label:"Catalog"},
@@ -931,14 +996,15 @@ const TABS = [
   {id:"taxforms", label:"Tax Form Filler"},
   {id:"craguide", label:"CRA Tax Guide"},
   {id:"audit", label:"Audit Log"},
-  {id:"backend", label:"Data & Backup"}
+  {id:"backend", label:"Data & Backup"},
+  {id:"addons", label:"Add-ons"}
 ];
 const NAV_GROUPS = [
   {label:"Overview", tabs:["dashboard","morning","setup"]},
-  {label:"Run the business", tabs:["finance","accounting","invoices","time","bills","estimates","recurring","payroll","crm","pipeline","catalog","tasks","marketing","vendors","inventory","locations","vehicle","documents"]},
+  {label:"Run the business", tabs:["finance","accounting","invoices","pos","time","bills","estimates","recurring","payroll","payrollpro","crm","pipeline","catalog","tasks","marketing","vendors","inventory","locations","vehicle","documents"]},
   {label:"Intelligence", tabs:["bots","supervisor","automations"]},
   {label:"Connect", tabs:["connectors"]},
-  {label:"Records", tabs:["reports","taxprep","taxforms","craguide","audit","backend"]}
+  {label:"Records", tabs:["reports","taxprep","taxforms","craguide","audit","backend","addons"]}
 ];
 let activeTab = "dashboard";
 
@@ -988,7 +1054,7 @@ function renderMobileNav(){
   if(!nav) return;
   const inPrimary = MOBILE_PRIMARY.some(t=>t.id===activeTab);
   nav.innerHTML = MOBILE_PRIMARY.map(t=>`<button type="button" data-mnav="${t.id}" ${t.id===activeTab?'aria-current="page"':""}><span class="ico" aria-hidden="true">${t.ico}</span>${t.label}</button>`).join("")
-    + `<button type="button" data-mnav="__more" aria-haspopup="dialog" ${inPrimary?"":'aria-current="page"'}><span class="ico" aria-hidden="true">☰</span>${inPrimary?"More":escapeHtml((TABS.find(t=>t.id===activeTab)||{}).label||"More").split(" ")[0]}</button>`;
+    + `<button type="button" data-mnav="__more" aria-haspopup="dialog" ${inPrimary?"":'aria-current="page"'}><span class="ico" aria-hidden="true">☰</span>${inPrimary?"More":escapeHtml((()=>{ const t = TABS.find(x=>x.id===activeTab)||{}; return t.short || String(t.label||"More").split(" ")[0]; })())}</button>`;
   nav.querySelectorAll("[data-mnav]").forEach(b=>{
     b.onclick = ()=>{ if(b.dataset.mnav==="__more") openMenuSheet(b); else goTab(b.dataset.mnav); };
   });
@@ -1157,7 +1223,9 @@ function updateHeader(){
 // tax field is the GST/HST inside that amount: collected on income, paid on
 // expenses. That tax belongs to the CRA, not the business, so revenue,
 // expenses and profit everywhere use the amount net of it.
-function txTax(t){ const x = Number(t && t.tax); const a = Number(t && t.amount)||0; return isFinite(x) && x>0 ? Math.min(x, a) : 0; }
+// A refund line (negative amount) carries negative tax, which comes off what
+// is owed; tax never has the opposite sign to its amount or exceeds it.
+function txTax(t){ const x = Number(t && t.tax); const a = Number(t && t.amount)||0; if(!isFinite(x)) return 0; if(a < 0) return x < 0 ? Math.max(x, a) : 0; return x>0 ? Math.min(x, a) : 0; }
 function txNet(t){ return round2((Number(t && t.amount)||0) - txTax(t)); }
 function computeFinance(){
   const tx = state.finance.transactions;
@@ -5295,6 +5363,8 @@ function renderPayroll(panel){
       const r = state.payRuns.find(x=>x.id===b.dataset.delrun);
       if(r) rememberUndo(`Removed pay run: ${r.employeeName}`);
       state.payRuns = state.payRuns.filter(x=>x.id!==b.dataset.delrun);
+      // A Payroll Pro run also put its pay and employer share in Finance.
+      if(r && r.pro) state.finance.transactions = state.finance.transactions.filter(t=>t.payRunId!==r.id);
       if(r) logAudit("Payroll", `Removed pay run: ${r.employeeName}`);
       saveState(); renderPayroll(panel);
     };
@@ -9002,6 +9072,7 @@ function renderBackendSync(panel){
         }
         state = Object.assign(defaultState(), incoming);
         normalizeState();
+        await refreshAddonStatus();
         const restored = await restoreReceipts(parsed.receipts);
         logAudit("Data Import", "Imported full business data from " + file.name + (restored ? ` with ${restored} receipt${restored===1?"":"s"}` : ""));
         const ok = await saveState();
@@ -9266,6 +9337,12 @@ function buildJournal(){
     if(inv){
       lines = [acctLine(cash, amount, 0), acctLine(ar, 0, amount)];
       source = "Payment"; memo = `Payment on invoice ${invoiceNo(inv)} from ${inv.customer||"(no customer)"}`;
+    } else if(t.type==="income" && amount < 0){
+      // a refund line: money back out, income and tax collected reduced
+      lines = [acctLine(acctForCategory("income", t.category), -net, 0)];
+      if(tax) lines.push(acctLine(taxp, -tax, 0));
+      lines.push(acctLine(cash, 0, -amount));
+      source = "Refund"; memo = [t.category, t.notes].filter(Boolean).join(" — ");
     } else if(t.type==="income"){
       lines = [acctLine(cash, amount, 0), acctLine(acctForCategory("income", t.category), 0, net)];
       if(tax) lines.push(acctLine(taxp, 0, tax));
@@ -9902,6 +9979,1630 @@ function wireUndoKeys(){
   });
 }
 
+/* ADDON-JS-START */
+/* ========================= ADD-ON: POINT OF SALE + PAYROLL PRO =========================
+   One paid add-on ($99 CAD) with two modules. Both are in every copy of
+   Foreman and stay locked until an unlock code is added on the Add-ons page.
+   An unlock code is a small signed note ("this add-on, for this buyer"). The
+   signature is checked right here in the browser against the public key
+   below, so it works offline and a made-up or edited code is refused. The
+   key that signs codes never leaves the download service: it isn't in this
+   file or in the repo, so nobody can make new codes from this file.
+   The code is checked again every time Foreman opens; nothing saved in the
+   browser can switch the add-on on by itself. */
+const ADDON_ID = "pos-payroll";
+const ADDON_NAME = "Point of Sale + Payroll Pro";
+const ADDON_PRICE = "$99 CAD";
+const ADDON_BUY_URL = "https://foreman-os.ca/#addons";
+const ADDON_MANUAL_URL = "https://foreman-downloads.netlify.app/manuals/foreman-pos-payroll-manual.pdf";
+// Public keys only. kid names the key that signed a code. The live key is
+// added when the add-on goes on sale (see delivery/README-addon.md); until
+// then no code can unlock this copy.
+const ADDON_KEYS = [
+  {kid:"live-2026-12-30", jwk:{kty:"EC",crv:"P-256",x:"I27Xh0E78A8rYmNS32khmmlHdscLw9YLUZkquU6qZRo",y:"IG1n-vJos8Yn79q7gc43N-xVmnOGQRfQ-1hlRXvfg2k"}}
+];
+const ADDON_CODE_PREFIX = "FOREMAN-";
+let addonStatus = {checked:false, unlocked:false, name:"", order:"", issued:"", expires:"", error:""};
+function addonUnlocked(){ return !!window.__FOREMAN_DEMO_MODE__ || addonStatus.unlocked; }
+function b64urlToBytes(s){
+  s = String(s).replace(/-/g,"+").replace(/_/g,"/");
+  while(s.length % 4) s += "=";
+  const bin = atob(s); const out = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+// Spaces, line breaks and "smart" dashes picked up when a code is pasted from
+// an email are taken out before checking.
+function cleanAddonCode(raw){ return String(raw||"").replace(/[\s\u200B-\u200D\uFEFF]+/g, "").replace(/[\u2010-\u2015]/g, "-"); }
+// Returns {ok:true, payload} or {ok:false, reason, message}.
+async function checkAddonCode(raw, now){
+  const code = cleanAddonCode(raw);
+  const bad = (reason, message)=>({ok:false, reason, message});
+  if(!code) return bad("empty", "Paste your unlock code first.");
+  if(!code.startsWith(ADDON_CODE_PREFIX)) return bad("format", "That isn't a Foreman unlock code. Codes start with FOREMAN-.");
+  const parts = code.slice(ADDON_CODE_PREFIX.length).split(".");
+  if(parts.length !== 2 || !/^[A-Za-z0-9_-]{20,2000}$/.test(parts[0]) || !/^[A-Za-z0-9_-]{80,90}$/.test(parts[1])) return bad("format", "That code looks cut off or changed. Copy the whole code again, from FOREMAN- to the end.");
+  let payload;
+  try{ payload = JSON.parse(new TextDecoder().decode(b64urlToBytes(parts[0]))); }catch(e){ return bad("format", "That code looks cut off or changed. Copy the whole code again."); }
+  if(!payload || typeof payload !== "object") return bad("format", "That code looks cut off or changed.");
+  const key = ADDON_KEYS.find(k=>k.kid===payload.k);
+  if(!key) return bad("key", "This code wasn't made for this copy of Foreman. Download the latest copy, or email roger@foreman-os.ca.");
+  if(!(window.crypto && crypto.subtle)) return bad("browser", "This browser can't check unlock codes. Open Foreman in a current version of Chrome, Edge, Safari or Firefox.");
+  let ok = false;
+  try{
+    const pub = await crypto.subtle.importKey("jwk", key.jwk, {name:"ECDSA", namedCurve:"P-256"}, false, ["verify"]);
+    ok = await crypto.subtle.verify({name:"ECDSA", hash:"SHA-256"}, pub, b64urlToBytes(parts[1]), new TextEncoder().encode(parts[0]));
+  }catch(e){ ok = false; }
+  if(!ok) return bad("signature", "This code doesn't check out. It may have been changed or typed wrong. Copy it again exactly as you received it.");
+  if(payload.v !== 1 || payload.a !== ADDON_ID) return bad("product", "This code is for something else, not the Point of Sale + Payroll Pro add-on.");
+  // An end date is the last day the code works, by this device's calendar.
+  if(payload.x && (!/^\d{4}-\d{2}-\d{2}$/.test(String(payload.x)) || String(payload.x) < todayStr(now || new Date()))) return bad("expired", `This code ended on ${String(payload.x).slice(0,10)}. Email roger@foreman-os.ca for a new one.`);
+  return {ok:true, payload};
+}
+async function refreshAddonStatus(){
+  const a = state.addons || {};
+  if(!a.code){ addonStatus = {checked:true, unlocked:false, name:"", order:"", issued:"", expires:"", error:""}; return addonStatus; }
+  const r = await checkAddonCode(a.code);
+  addonStatus = r.ok
+    ? {checked:true, unlocked:true, name:String(r.payload.n||""), order:String(r.payload.o||""), issued:String(r.payload.t||""), expires:String(r.payload.x||""), error:""}
+    : {checked:true, unlocked:false, name:"", order:"", issued:"", expires:"", error:r.message};
+  return addonStatus;
+}
+function addonTabLabel(id){
+  const t = TABS.find(x=>x.id===id);
+  return t ? t.label : id;
+}
+// What a locked module shows: what it does, the price, and where the code goes.
+function renderAddonLocked(panel, which){
+  const pos = which==="pos";
+  panel.innerHTML = `
+    <h2 class="title">${pos ? "Point of Sale" : "Payroll Pro"}</h2>
+    <p class="sub">${pos ? "A touch-screen till for counters and cafés: sales, receipts, tips and the end-of-day cash count, all feeding your inventory and GST/HST." : "T4 and T4 Summary worksheets, ROE worksheets, vacation pay by province and territory, and a remittance tracker."}</p>
+    <div class="card addon-lock" style="max-width:640px;">
+      <div class="k">Part of the ${ADDON_NAME} add-on · ${ADDON_PRICE}, one time</div>
+      <ul class="addon-list">
+        <li>Point of Sale: big buttons for touch screens, receipts you can print or save as PDF, tips, refunds, cash rounding to 5¢, and an end-of-day cash count.</li>
+        <li>Payroll Pro: CPP, CPP2 and EI worked out on each pay run, T4 slips and the T4 Summary, ROE worksheets, vacation pay for every province and territory, and remittance due dates.</li>
+        <li>Works inside Foreman, offline, with nothing else to install. Your data stays in your browser.</li>
+      </ul>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+        <button type="button" class="btn primary" id="addonGoUnlock">I have a code</button>
+        <a class="btn ghost" href="${ADDON_BUY_URL}" target="_blank" rel="noopener">Get the add-on</a>
+      </div>
+    </div>`;
+  document.getElementById("addonGoUnlock").onclick = ()=>{ activeTab = "addons"; render(); const f = document.getElementById("addonCode"); if(f) f.focus(); };
+}
+function renderAddons(panel){
+  const s = addonStatus;
+  const exp = s.expires ? ` It works until ${escapeHtml(s.expires.slice(0,10))}.` : "";
+  panel.innerHTML = `
+    <h2 class="title">Add-ons</h2>
+    <p class="sub">Extra modules that work inside Foreman, unlocked with a code.</p>
+    <div class="card" style="max-width:720px;">
+      <div class="toprow" style="margin-bottom:6px;"><h3 style="font-size:1rem;margin:0;">${ADDON_NAME}</h3><span class="doc-flag ${addonUnlocked()?"ok":"warn"}" id="addonState">${window.__FOREMAN_DEMO_MODE__ ? "Open in this demo" : s.unlocked ? "Unlocked" : "Locked"}</span></div>
+      <p class="sub" style="margin:0 0 10px;">${ADDON_PRICE}, paid once. Point of Sale (a touch-screen till with receipts, tips and the end-of-day cash count) and Payroll Pro (T4, T4 Summary and ROE worksheets, vacation pay by province and territory, and the remittance tracker).</p>
+      ${s.unlocked ? `<div class="warn-box" style="color:#163F35;background:var(--teal-dim);border-color:var(--teal);" id="addonOk">Unlocked${s.name ? ` for <strong>${escapeHtml(s.name)}</strong>` : ""}${s.order ? `, order ${escapeHtml(s.order)}` : ""}.${exp} Point of Sale and Payroll Pro are in the menu.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn primary small" id="addonOpenPos">Open Point of Sale</button><button type="button" class="btn ghost small" id="addonOpenPay">Open Payroll Pro</button><button type="button" class="btn ghost small" id="addonRemove">Remove code</button></div>`
+      : window.__FOREMAN_DEMO_MODE__ ? `<p class="sub" id="addonDemoNote">This demo shows the add-on with sample data so you can try it. In your own copy it unlocks with the code you get after buying.</p>` : `
+        <form id="addonForm" class="inline-form" style="margin:0;">
+          <div class="field"><label for="addonCode">Unlock code</label><textarea id="addonCode" rows="3" autocomplete="off" spellcheck="false" placeholder="FOREMAN-..." style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;"></textarea></div>
+          <div id="addonMsg" role="status" class="sub" style="min-height:1.2em;color:var(--error);">${s.error ? escapeHtml(s.error) : ""}</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn primary" type="submit" id="addonUnlock">Unlock</button><a class="btn ghost" href="${ADDON_BUY_URL}" target="_blank" rel="noopener">Get the add-on</a></div>
+        </form>
+        <p class="sub" style="margin-top:10px;font-size:.82rem;">Your code is on the page you see right after paying, and you can open that page again from the link in your Stripe receipt. Lost it? Email <a href="mailto:roger@foreman-os.ca">roger@foreman-os.ca</a>.</p>`}
+      <p class="sub" style="margin:12px 0 0;font-size:.82rem;"><a href="${ADDON_MANUAL_URL}" target="_blank" rel="noopener" id="addonManual">Download the add-on manual (PDF)</a></p>
+    </div>`;
+  const form = document.getElementById("addonForm");
+  if(form) form.onsubmit = async (e)=>{
+    e.preventDefault();
+    const msg = document.getElementById("addonMsg");
+    const raw = document.getElementById("addonCode").value;
+    msg.style.color = "var(--text-dim)"; msg.textContent = "Checking…";
+    const r = await checkAddonCode(raw);
+    if(!r.ok){ msg.style.color = "var(--error)"; msg.textContent = r.message; return; }
+    state.addons = {code:cleanAddonCode(raw), added:new Date().toISOString()};
+    await refreshAddonStatus();
+    logAudit("Add-ons", `Unlocked ${ADDON_NAME}${addonStatus.name ? " for "+addonStatus.name : ""}`);
+    saveState(); render();
+  };
+  const go = (id, tab)=>{ const b = document.getElementById(id); if(b) b.onclick = ()=>goTab(tab); };
+  go("addonOpenPos", "pos"); go("addonOpenPay", "payrollpro");
+  const rm = document.getElementById("addonRemove");
+  if(rm) rm.onclick = async ()=>{
+    if(!confirm("Remove the unlock code from this browser? Your sales and payroll records stay. You can add the code again any time.")) return;
+    state.addons = {code:"", added:""};
+    await refreshAddonStatus();
+    logAudit("Add-ons", `Removed the ${ADDON_NAME} unlock code`);
+    saveState(); render();
+  };
+}
+
+/* ---- Small PDF writer for receipts and worksheets (same approach as the
+   tax worksheet: Helvetica, plain text, no outside library). ---- */
+function addonPdf({title, width=612, height=792, margin=50, build, footer}){
+  const W = width, H = height, M = margin, BOTTOM = H-50;
+  const INK = [28,30,33], DIM = [90,96,104], LINE = [214,218,223];
+  const col = (c)=>c.map(x=>(x/255).toFixed(3)).join(" ");
+  const pages = []; let ops = null; let y = 0;
+  const api = {W, M, get y(){ return y; }, set y(v){ y = v; }};
+  api.text = (x, top, s, o={})=>{
+    if(s===undefined || s===null || s==="") return;
+    const font = o.font||"F1", size = o.size||10, bytes = pdfBytes(s);
+    let px = x; const w = pdfWidth(bytes, font, size);
+    if(o.align==="right") px = x-w; else if(o.align==="center") px = x-w/2;
+    ops.push(`BT /${font} ${size} Tf ${col(o.color||INK)} rg ${px.toFixed(2)} ${(H-top).toFixed(2)} Td ${pdfStr(bytes)} Tj ET`);
+  };
+  api.rect = (x, top, w, h, c)=>ops.push(`${col(c)} rg ${x.toFixed(2)} ${(H-top-h).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f`);
+  api.hline = (top)=>ops.push(`${col(LINE)} RG 0.5 w ${M} ${(H-top).toFixed(2)} m ${W-M} ${(H-top).toFixed(2)} l S`);
+  api.newPage = ()=>{ ops = []; pages.push(ops); y = M; };
+  api.room = (h)=>{ if(y + h > BOTTOM) api.newPage(); };
+  api.para = (s, o={})=>{ const size = o.size||9.5; pdfWrap(s, o.font||"F1", size, W-2*M-(o.indent||0)).forEach(l=>{ api.room(size+3.5); api.text(M+(o.indent||0), y, l, {size, color:o.color||DIM, font:o.font}); y += size+3.5; }); };
+  api.heading = (s, size=12)=>{ api.room(size+26); y += 10; api.text(M, y, s, {font:"F2", size}); y += 7; api.hline(y); y += 13; };
+  api.row = (left, right, o={})=>{
+    const size = o.size||9.5;
+    const lines = pdfWrap(left, o.font||"F1", size, W-2*M-(o.rightW||90));
+    api.room(lines.length*(size+3) + 2);
+    lines.forEach((l, i)=>api.text(M+(o.indent||0), y + i*(size+3), l, {size, font:o.font, color:o.color}));
+    api.text(W-M, y, right, {size, align:"right", font:o.rightFont||o.font, color:o.color});
+    y += lines.length*(size+3) + (o.gap===undefined ? 2 : o.gap);
+  };
+  api.newPage();
+  build(api);
+  if(footer) pages.forEach((p, n)=>{ ops = p; api.text(M, H-28, footer, {size:7.5, color:DIM}); if(pages.length>1) api.text(W-M, H-28, `Page ${n+1} of ${pages.length}`, {size:7.5, color:DIM, align:"right"}); });
+  const objs = []; const add = (s)=>{ objs.push(s); return objs.length; };
+  const catalog = add(null), pagesObj = add(null);
+  const f1 = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+  const f2 = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+  const info = add(`<< /Title ${pdfStr(pdfBytes(title))} /Creator (Foreman OS) /Producer (Foreman OS) >>`);
+  const kids = [];
+  pages.forEach(p=>{
+    const content = p.join("\n");
+    const cObj = add(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+    kids.push(add(`<< /Type /Page /Parent ${pagesObj} 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${cObj} 0 R >>`));
+  });
+  objs[catalog-1] = `<< /Type /Catalog /Pages ${pagesObj} 0 R >>`;
+  objs[pagesObj-1] = `<< /Type /Pages /Kids [${kids.map(k=>`${k} 0 R`).join(" ")}] /Count ${kids.length} >>`;
+  let out = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n"; const offs = [];
+  objs.forEach((o, i)=>{ offs.push(out.length); out += `${i+1} 0 obj\n${o}\nendobj\n`; });
+  const xref = out.length;
+  out += `xref\n0 ${objs.length+1}\n0000000000 65535 f \n` + offs.map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("");
+  out += `trailer\n<< /Size ${objs.length+1} /Root ${catalog} 0 R /Info ${info} 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  const bytes = new Uint8Array(out.length);
+  for(let i=0;i<out.length;i++) bytes[i] = out.charCodeAt(i) & 255;
+  return bytes;
+}
+function addonFileName(s){ return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9 ._-]+/g,"").trim().replace(/\s+/g,"-").slice(0,80) || "foreman"; }
+function addonDownloadPdf(name, bytes){ downloadFile(new File([bytes], addonFileName(name), {type:"application/pdf"})); }
+
+/* ========================= POINT OF SALE =========================
+   Money rules (checked on canada.ca and the provinces' own sites, see
+   POS_SOURCES):
+   - GST/HST is worked out on the exact prices first. Cash totals are then
+     rounded to the nearest 5 cents (the penny was phased out in 2013); card
+     and other payments stay to the cent.
+   - Voluntary tips aren't subject to GST/HST, so tips are never taxed and
+     never counted as sales. They're tracked as money owed to staff.
+   - Each day's sales go to Finance as one income line with its GST/HST (and
+     that day's refunds as one negative line), so the GST/HST worksheet is
+     always up to date. PST/QST/RST is collected for
+     the province, so it's kept out of income and shown on the day's close. */
+const POS_SOURCES = {
+  gstRates:{t:"GST/HST calculator (and rates), canada.ca", u:"https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/charge-collect-which-rate/calculator.html"},
+  tips:{t:"GST/HST special cases: tips and service charges, canada.ca", u:"https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/charge-collect-special-cases.html"},
+  itc:{t:"Input tax credits: what a receipt must show, canada.ca", u:"https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/calculate-prepare-report/input-tax-credit.html"},
+  rounding:{t:"Rounding cash transactions (penny phase-out), Budget 2012, Government of Canada", u:"https://www.budget.canada.ca/2012/themes/rounding-arrondissement-eng.html"},
+  bc:{t:"B.C. provincial sales tax (PST), gov.bc.ca", u:"https://www2.gov.bc.ca/gov/content/taxes/sales-taxes/pst"},
+  sk:{t:"Provincial Sales Tax, saskatchewan.ca", u:"https://www.saskatchewan.ca/business/taxes-licensing-and-reporting/provincial-taxes-policies-and-bulletins/provincial-sales-tax"},
+  mb:{t:"Retail Sales Tax Bulletin No. 004, gov.mb.ca", u:"https://www.gov.mb.ca/finance/taxation/pubs/bulletins/004.pdf"},
+  qc:{t:"Tables of GST and QST rates, revenuquebec.ca", u:"https://www.revenuquebec.ca/en/businesses/consumption-taxes/gsthst-and-qst/basic-rules-for-applying-the-gsthst-and-qst/tables-of-gst-and-qst-rates/"}
+};
+// The provincial sales tax a business in each province usually charges on
+// top of GST. Provinces with HST have none (it's inside the HST). QST is
+// worked out on the price before GST.
+const POS_PST = {BC:{label:"PST", rate:7, src:"bc"}, SK:{label:"PST", rate:6, src:"sk"}, MB:{label:"RST", rate:7, src:"mb"}, QC:{label:"QST", rate:9.975, src:"qc"}};
+const POS_PROVINCES = [["AB","Alberta"],["BC","British Columbia"],["MB","Manitoba"],["NB","New Brunswick"],["NL","Newfoundland and Labrador"],["NS","Nova Scotia"],["NT","Northwest Territories"],["NU","Nunavut"],["ON","Ontario"],["PE","Prince Edward Island"],["QC","Quebec"],["SK","Saskatchewan"],["YT","Yukon"]];
+const POS_DENOMS = [[100,"$100 bills"],[50,"$50 bills"],[20,"$20 bills"],[10,"$10 bills"],[5,"$5 bills"],[2,"$2 coins"],[1,"$1 coins"],[0.25,"25¢ coins"],[0.10,"10¢ coins"],[0.05,"5¢ coins"]];
+const POS_METHODS = ["Cash","Card","Other"];
+function provinceCodeFrom(location){
+  const up = String(location||"").toUpperCase();
+  const m = up.match(/\b(ON|NS|NB|NL|PE|PEI|AB|BC|MB|QC|SK|YT|NT|NU)\b/);
+  if(m) return m[1]==="PEI" ? "PE" : m[1];
+  const named = PROVINCE_NAMES.find(([n])=>up.includes(n));
+  return named ? named[1] : "";
+}
+function posDefaults(){ return {products:[], sales:[], closes:{}, financeTx:{}, counter:0,
+  settings:{province:"", gstPreset:null, pstRate:"", tipsOn:true, tipChoices:[10,15,20], tipOnTax:false, cashRounding:true, float:200, footer:"Thank you!"}}; }
+function ensurePos(){
+  const d = posDefaults();
+  if(!state.pos || typeof state.pos !== "object" || Array.isArray(state.pos)) state.pos = d;
+  const p = state.pos;
+  ["products","sales"].forEach(k=>{ if(!Array.isArray(p[k])) p[k] = []; });
+  ["closes","financeTx"].forEach(k=>{ if(!p[k] || typeof p[k] !== "object" || Array.isArray(p[k])) p[k] = {}; });
+  p.settings = Object.assign({}, d.settings, p.settings && typeof p.settings==="object" ? p.settings : {});
+  if(!Array.isArray(p.settings.tipChoices)) p.settings.tipChoices = d.settings.tipChoices.slice();
+  p.settings.tipChoices = p.settings.tipChoices.map(Number).filter(n=>isFinite(n) && n>0 && n<=100).slice(0,4);
+  p.counter = Math.max(0, Math.floor(Number(p.counter)||0));
+  return p;
+}
+// The taxes on a sale right now: GST/HST from POS settings (or Business Setup),
+// and the province's PST/QST/RST unless turned off.
+function posTaxSetup(){
+  const s = ensurePos().settings;
+  const presetId = s.gstPreset===null || s.gstPreset===undefined ? (state.business.defaultTax||"") : s.gstPreset;
+  const preset = TAX_PRESETS.find(t=>t.id===presetId);
+  const prov = s.province || provinceCodeFrom(state.business.location);
+  const pd = POS_PST[prov];
+  let pst = null;
+  if(s.pstRate!=="" && s.pstRate!==null && s.pstRate!==undefined){ const r = Number(s.pstRate); if(isFinite(r) && r>0 && r<30) pst = {label:pd?pd.label:"PST", rate:r}; }
+  else if(pd && preset && preset.label==="GST") pst = {label:pd.label, rate:pd.rate};
+  const gstLabel = preset ? (preset.label==="HST" ? "HST" : "GST") : "";
+  return {prov, gst: preset ? {label:gstLabel, rate:preset.rate, id:preset.id} : null, pst};
+}
+// Rounds to the cent with halves going up, without floating-point slips
+// (plain rounding turns 1.005 into 1.00).
+function r2e(n){ const x = Number(n)||0; return Math.round((x + (x>=0 ? 1e-9 : -1e-9))*100)/100; }
+function round5(n){ const c = Math.round(round2(n)*100); return Math.round(c/5)*5/100; }
+// Totals for a list of lines {qty, price, taxable, pst}. Tip is added after tax
+// and never taxed. Cash totals round to 5 cents at the very end.
+function posTotals(lines, {tax, tip=0, method="Card", rounding=true}={}){
+  tax = tax || posTaxSetup();
+  let subtotal = 0, gstBase = 0, pstBase = 0;
+  lines.forEach(l=>{
+    const amt = round2(Number(l.qty||0) * Number(l.price||0));
+    subtotal += amt;
+    if(l.taxable!==false) gstBase += amt;
+    if(l.pst) pstBase += amt;
+  });
+  subtotal = round2(subtotal); gstBase = round2(gstBase); pstBase = round2(pstBase);
+  const gst = tax.gst ? r2e(gstBase * tax.gst.rate / 100) : 0;
+  const pst = tax.pst ? r2e(pstBase * tax.pst.rate / 100) : 0;
+  tip = Math.max(0, round2(Number(tip)||0));
+  const total = round2(subtotal + gst + pst + tip);
+  const due = method==="Cash" && rounding ? round5(total) : total;
+  return {subtotal, gstBase, pstBase, gst, pst, tip, total, due, rounding: round2(due - total)};
+}
+function posTipFromPercent(pct, t){ const base = ensurePos().settings.tipOnTax ? t.subtotal + t.gst + t.pst : t.subtotal; return r2e(base * pct / 100); }
+function posProduct(id){ return ensurePos().products.find(p=>p.id===id); }
+function posDayClosed(date){ return !!ensurePos().closes[date]; }
+function posNextNo(){ const p = ensurePos(); p.counter += 1; return p.counter; }
+function posSaleNo(s){ return (s.kind==="refund" ? "R-" : "S-") + String(s.no||0).padStart(4,"0"); }
+// Takes stock out of (or puts it back into) the linked inventory item. Never
+// goes below zero; returns how many actually came out, so a void or refund
+// puts back exactly that many.
+function posStockChange(invId, delta){
+  const item = invId && state.inventory.find(x=>x.id===invId);
+  if(!item) return 0;
+  const before = Number(item.quantity)||0;
+  const after = Math.max(0, before + delta);
+  item.quantity = after;
+  return after - before;
+}
+// Up to two Finance lines per day, rebuilt from that day's sales and refunds:
+// the sales with their GST/HST, and the refunds as a negative income line
+// with negative GST/HST, so a refund of an earlier day's sale takes its tax
+// off what's owed even on a day that also had sales.
+function posFinanceIds(date){
+  const p = ensurePos(); const v = p.financeTx[date];
+  if(typeof v === "string") return {sales:v, refunds:""};
+  return v && typeof v === "object" ? {sales:v.sales||"", refunds:v.refunds||""} : {sales:"", refunds:""};
+}
+function posSyncFinanceDay(date){
+  const p = ensurePos();
+  const ids = posFinanceIds(date);
+  const totals = {sales:{amt:0, tax:0, n:0}, refunds:{amt:0, tax:0, n:0}};
+  p.sales.forEach(s=>{
+    if(s.date!==date || s.status==="voided") return;
+    const k = s.kind==="refund" ? "refunds" : "sales";
+    totals[k].amt += s.subtotal + s.gst; totals[k].tax += s.gst; totals[k].n++;
+  });
+  const out = {};
+  for(const k of ["sales","refunds"]){
+    const amt = round2(totals[k].amt), tax = round2(totals[k].tax), n = totals[k].n;
+    let tx = ids[k] && state.finance.transactions.find(t=>t.id===ids[k]);
+    if(amt < 0.005){
+      if(tx) state.finance.transactions = state.finance.transactions.filter(t=>t.id!==tx.id);
+      ids[k] = ""; continue;
+    }
+    if(!tx){ tx = {id:uid()}; state.finance.transactions.push(tx); ids[k] = tx.id; }
+    if(k==="sales") Object.assign(tx, {type:"income", category:"Point of Sale", amount:amt, tax, date, notes:`Point of Sale sales for ${date} (${n} receipt${n===1?"":"s"}), before tips`});
+    else Object.assign(tx, {type:"income", category:"Point of Sale refunds", amount:-amt, tax:-tax, date, notes:`Point of Sale refunds made on ${date} (${n} refund${n===1?"":"s"})`});
+    tx.posDay = date; tx.posKind = k;
+    out[k] = tx;
+  }
+  if(ids.sales || ids.refunds) p.financeTx[date] = ids; else delete p.financeTx[date];
+  return out;
+}
+function posRecordSale({lines, method, tip, tendered, customer}){
+  const p = ensurePos();
+  const tax = posTaxSetup();
+  const clean = (lines||[]).map(l=>({productId:l.productId||"", name:String(l.name||"").slice(0,80), qty:Math.floor(Number(l.qty)||0), price:round2(Number(l.price)||0), taxable:l.taxable!==false, pst:!!l.pst, invId:l.invId||""}))
+    .filter(l=>l.name && l.qty>0 && l.price>=0);
+  if(!clean.length) return {error:"Add something to the sale first."};
+  if(!POS_METHODS.includes(method)) return {error:"Pick how the customer paid."};
+  if(Number(tip) < 0) return {error:"A tip can't be less than zero."};
+  const date = todayStr();
+  if(posDayClosed(date)) return {error:`You've closed ${date}. Reopen the day on Close the day to ring up more sales.`};
+  const t = posTotals(clean, {tax, tip, method, rounding:p.settings.cashRounding});
+  let change = 0, paidIn = t.due;
+  if(method==="Cash"){
+    const given = tendered===undefined || tendered==="" || tendered===null ? t.due : round2(Number(tendered));
+    if(!isFinite(given) || given + 0.0001 < t.due) return {error:`Cash given has to be at least ${money(t.due)}.`};
+    change = round2(given - t.due); paidIn = given;
+  }
+  const sale = {id:uid(), no:posNextNo(), kind:"sale", ts:new Date().toISOString(), date, status:"done", method,
+    items:clean.map(l=>({...l, amount:round2(l.qty*l.price), refunded:0, stockTaken:0})),
+    subtotal:t.subtotal, gst:t.gst, pst:t.pst, tip:t.tip, total:t.total, due:t.due, rounding:t.rounding, tendered:paidIn, change,
+    gstLabel:tax.gst?tax.gst.label:"", gstRate:tax.gst?tax.gst.rate:0, pstLabel:tax.pst?tax.pst.label:"", pstRate:tax.pst?tax.pst.rate:0,
+    customer:String(customer||"").replace(/\s+/g," ").trim().slice(0,80), rounded: method==="Cash" && !!p.settings.cashRounding};
+  sale.items.forEach(l=>{ if(l.invId) l.stockTaken = -posStockChange(l.invId, -l.qty); });
+  p.sales.push(sale);
+  posSyncFinanceDay(date);
+  logAudit("Point of Sale", `Sale ${posSaleNo(sale)}: ${money(sale.due)} by ${method.toLowerCase()}${sale.tip?`, tip ${money(sale.tip)}`:""}`);
+  return {sale};
+}
+function posVoidSale(id){
+  const p = ensurePos();
+  const s = p.sales.find(x=>x.id===id);
+  if(!s || s.kind!=="sale") return {error:"That sale isn't there."};
+  if(s.status==="voided") return {error:"This sale is already voided."};
+  if(posDayClosed(s.date)) return {error:`${s.date} is closed. Refund the sale instead, or reopen the day.`};
+  if(s.items.some(l=>l.refunded>0) || s.tipRefunded || p.sales.some(r=>r.kind==="refund" && r.of===s.id)) return {error:"Part of this sale was refunded already. Refund the rest instead."};
+  s.status = "voided"; s.voidedAt = new Date().toISOString();
+  s.items.forEach(l=>{ if(l.invId && l.stockTaken) posStockChange(l.invId, l.stockTaken); l.stockTaken = 0; });
+  posSyncFinanceDay(s.date);
+  logAudit("Point of Sale", `Voided sale ${posSaleNo(s)} (${money(s.due)})`);
+  return {sale:s};
+}
+// qtys: {lineIndex: quantity to refund}. Refunds go on today's date, to the
+// same payment method, with tax worked out at the rates on the original sale.
+function posRefundSale(id, qtys, {refundTip=false}={}){
+  const p = ensurePos();
+  const s = p.sales.find(x=>x.id===id);
+  if(!s || s.kind!=="sale" || s.status==="voided") return {error:"That sale can't be refunded."};
+  const date = todayStr();
+  if(posDayClosed(date)) return {error:`You've closed ${date}. Reopen it to make a refund today.`};
+  const lines = [];
+  for(const [k, v] of Object.entries(qtys||{})){
+    const i = Number(k), q = Math.floor(Number(v)||0);
+    const l = s.items[i];
+    if(!l || q<=0) continue;
+    if(q > l.qty - l.refunded) return {error:`Only ${l.qty - l.refunded} of ${l.name} can still be refunded.`};
+    lines.push({i, l, q});
+  }
+  if(!lines.length && !(refundTip && s.tip>0 && !s.tipRefunded)) return {error:"Pick what to refund."};
+  const tax = {gst: s.gstRate ? {rate:s.gstRate} : null, pst: s.pstRate ? {rate:s.pstRate} : null};
+  let t = posTotals(lines.map(x=>({qty:x.q, price:x.l.price, taxable:x.l.taxable, pst:x.l.pst})), {tax, tip:0, method:"Card"});
+  // The last refund on a sale takes whatever is left, so refunds never add up
+  // to a cent more or less than the sale.
+  const willBeFull = s.items.every((l, i)=>l.qty - l.refunded - (lines.find(x=>x.i===i)||{q:0}).q === 0);
+  const prior = p.sales.filter(r=>r.kind==="refund" && r.of===s.id && r.status!=="voided");
+  const sum = (k)=>round2(prior.reduce((a, r)=>a + r[k], 0));
+  let gst = t.gst, pst = t.pst, subtotal = t.subtotal;
+  if(willBeFull){ subtotal = round2(s.subtotal - sum("subtotal")); gst = round2(s.gst - sum("gst")); pst = round2(s.pst - sum("pst")); }
+  const tip = refundTip && !s.tipRefunded ? s.tip : 0;
+  const total = round2(subtotal + gst + pst + tip);
+  const due = s.method==="Cash" && (s.rounded===undefined ? p.settings.cashRounding : s.rounded) ? round5(total) : total;
+  const r = {id:uid(), no:posNextNo(), kind:"refund", of:s.id, ofNo:posSaleNo(s), ts:new Date().toISOString(), date, status:"done", method:s.method,
+    items:lines.map(x=>({name:x.l.name, qty:x.q, price:x.l.price, amount:round2(x.q*x.l.price), taxable:x.l.taxable, pst:x.l.pst})),
+    subtotal, gst, pst, tip, total, due, rounding:round2(due-total), gstLabel:s.gstLabel, gstRate:s.gstRate, pstLabel:s.pstLabel, pstRate:s.pstRate};
+  lines.forEach(x=>{
+    x.l.refunded += x.q;
+    if(x.l.invId && x.l.stockTaken){ const back = Math.min(x.q, x.l.stockTaken); posStockChange(x.l.invId, back); x.l.stockTaken -= back; }
+  });
+  if(tip) s.tipRefunded = true;
+  p.sales.push(r);
+  posSyncFinanceDay(date);
+  logAudit("Point of Sale", `Refund ${posSaleNo(r)} on sale ${posSaleNo(s)}: ${money(due)} back by ${s.method.toLowerCase()}`);
+  return {refund:r};
+}
+// Everything the end-of-day screen needs for one date.
+function posDaySummary(date){
+  const p = ensurePos();
+  const list = p.sales.filter(s=>s.date===date);
+  const done = list.filter(s=>s.status!=="voided");
+  const sales = done.filter(s=>s.kind==="sale"), refunds = done.filter(s=>s.kind==="refund");
+  const by = (arr, f)=>round2(arr.reduce((a, s)=>a + f(s), 0));
+  const methods = {};
+  POS_METHODS.forEach(m=>{ methods[m] = {in: by(sales.filter(s=>s.method===m), s=>s.due), out: by(refunds.filter(s=>s.method===m), s=>s.due)}; });
+  const close = p.closes[date] || null;
+  const float = close ? Number(close.float)||0 : Number(p.settings.float)||0;
+  return {date, count:sales.length, refundsCount:refunds.length, voided:list.filter(s=>s.status==="voided").length,
+    netSales: round2(by(sales, s=>s.subtotal) - by(refunds, s=>s.subtotal)),
+    gst: round2(by(sales, s=>s.gst) - by(refunds, s=>s.gst)),
+    pst: round2(by(sales, s=>s.pst) - by(refunds, s=>s.pst)),
+    tips: round2(by(sales, s=>s.tip) - by(refunds, s=>s.tip)),
+    cashTips: round2(by(sales.filter(s=>s.method==="Cash"), s=>s.tip) - by(refunds.filter(s=>s.method==="Cash"), s=>s.tip)),
+    rounding: round2(by(sales.filter(s=>s.method==="Cash"), s=>s.rounding) - by(refunds.filter(s=>s.method==="Cash"), s=>s.rounding)),
+    methods, float,
+    expectedCash: round2(float + methods.Cash.in - methods.Cash.out),
+    gstLabel: (sales[0]||refunds[0]||{}).gstLabel || (posTaxSetup().gst||{}).label || "GST/HST",
+    pstLabel: (sales.find(s=>s.pstLabel)||refunds.find(s=>s.pstLabel)||{}).pstLabel || "",
+    close};
+}
+function posCountTotal(counts){ return round2(POS_DENOMS.reduce((a, [v])=>a + v * Math.max(0, Math.floor(Number((counts||{})[String(v)])||0)), 0)); }
+function posCloseDay(date, {counts, float, note}={}){
+  const p = ensurePos();
+  if(p.closes[date]) return {error:`${date} is already closed.`};
+  const f = round2(Number(float));
+  if(!isFinite(f) || f < 0) return {error:"The opening float can't be less than zero."};
+  const cleanCounts = {};
+  for(const [v] of POS_DENOMS){ const n = Math.floor(Number((counts||{})[String(v)])||0); if(n < 0) return {error:"A count can't be less than zero."}; if(n) cleanCounts[String(v)] = n; }
+  p.closes[date] = {date, float:f, counts:cleanCounts, closedAt:new Date().toISOString(), note:String(note||"").slice(0,300)};
+  const sum = posDaySummary(date);
+  const counted = posCountTotal(cleanCounts);
+  Object.assign(p.closes[date], {counted, expected:sum.expectedCash, overShort:round2(counted - sum.expectedCash), netSales:sum.netSales, gst:sum.gst, pst:sum.pst, tips:sum.tips, count:sum.count});
+  posSyncFinanceDay(date);
+  logAudit("Point of Sale", `Closed ${date}: counted ${money(counted)}, expected ${money(sum.expectedCash)} (${p.closes[date].overShort>=0?"over":"short"} ${money(Math.abs(p.closes[date].overShort))})`);
+  return {close:p.closes[date]};
+}
+function posReopenDay(date){
+  const p = ensurePos();
+  if(!p.closes[date]) return {error:"That day isn't closed."};
+  delete p.closes[date];
+  logAudit("Point of Sale", `Reopened ${date}`);
+  return {ok:true};
+}
+function posReceiptLines(s){
+  const b = state.business;
+  const out = [];
+  out.push({t:b.name || "Receipt", bold:true, center:true});
+  [b.location, b.phone].filter(Boolean).forEach(x=>out.push({t:x, center:true}));
+  if(b.taxNumber && s.gstRate) out.push({t:`GST/HST no. ${b.taxNumber}`, center:true});
+  out.push({rule:true});
+  out.push({t:`${s.kind==="refund" ? "REFUND" : "Sale"} ${posSaleNo(s)}${s.kind==="refund" ? ` (for ${s.ofNo})` : ""}`});
+  out.push({t:new Date(s.ts).toLocaleString("en-CA", {year:"numeric", month:"short", day:"numeric", hour:"numeric", minute:"2-digit"})});
+  if(s.customer) out.push({t:`Customer: ${s.customer}`});
+  if(s.status==="voided") out.push({t:"VOIDED", bold:true});
+  out.push({rule:true});
+  s.items.forEach(l=>{
+    const flags = (l.taxable===false ? "" : (s.gstRate ? " *" : "")) + (l.pst && s.pstRate ? " P" : "");
+    out.push({t:`${l.qty} x ${l.name}${flags}`, r:money(l.amount)});
+    if(l.qty>1) out.push({t:`   @ ${money(l.price)}`, dim:true});
+  });
+  out.push({rule:true});
+  out.push({t:"Subtotal", r:money(s.subtotal)});
+  if(s.gstRate) out.push({t:`${s.gstLabel} ${s.gstRate}%`, r:money(s.gst)});
+  if(s.pstRate) out.push({t:`${s.pstLabel} ${s.pstRate}%`, r:money(s.pst)});
+  if(s.tip) out.push({t:"Tip", r:money(s.tip)});
+  if(s.rounding) out.push({t:"Cash rounding", r:money(s.rounding)});
+  out.push({t:s.kind==="refund" ? "Refund total" : "Total", r:money(s.due), bold:true});
+  if(s.kind==="sale") out.push({t:`Paid by ${s.method.toLowerCase()}`, r:money(s.tendered)});
+  else out.push({t:`Refunded to ${s.method.toLowerCase()}`, r:money(s.due)});
+  if(s.change) out.push({t:"Change", r:money(s.change)});
+  if(s.kind==="sale" && s.due >= 500) out.push({t:"Terms: paid in full at time of sale", dim:true});
+  if(s.gstRate) out.push({t:`* ${s.gstLabel} applies${s.pstRate ? `, P ${s.pstLabel} applies` : ""}`, dim:true});
+  const footer = ensurePos().settings.footer;
+  if(footer) { out.push({rule:true}); out.push({t:footer, center:true}); }
+  return out;
+}
+function posReceiptHtml(s){
+  return `<div class="pos-receipt" id="posReceipt">${posReceiptLines(s).map(l=>l.rule ? `<hr>` :
+    `<div class="pr-line${l.bold?" b":""}${l.center?" c":""}${l.dim?" d":""}"><span>${escapeHtml(l.t)}</span>${l.r!==undefined?`<span>${escapeHtml(l.r)}</span>`:""}</div>`).join("")}</div>`;
+}
+function posReceiptPdf(s){
+  const lines = posReceiptLines(s);
+  const height = Math.max(300, 70 + lines.reduce((a, l)=>a + (l.rule ? 10 : 13), 0));
+  return addonPdf({title:`Receipt ${posSaleNo(s)}`, width:226, height, margin:14, build:(d)=>{
+    lines.forEach(l=>{
+      if(l.rule){ d.hline(d.y); d.y += 10; return; }
+      const o = {size:8.5, font:l.bold?"F2":"F1", color:l.dim?[90,96,104]:undefined};
+      if(l.center) d.text(d.W/2, d.y, l.t, {...o, align:"center"});
+      else { pdfWrap(l.t, o.font, 8.5, d.W-2*d.M-(l.r?60:0)).forEach((x, i)=>{ d.text(d.M, d.y, x, o); if(i===0 && l.r!==undefined) d.text(d.W-d.M, d.y, l.r, {...o, align:"right"}); d.y += 11; }); d.y += 2; return; }
+      d.y += 13;
+    });
+  }});
+}
+function posZReportPdf(sum){
+  const b = state.business, c = sum.close;
+  return addonPdf({title:`End of day ${sum.date}`, footer:`${b.name ? b.name+"  |  " : ""}Point of Sale end of day ${sum.date}  |  Foreman OS`, build:(d)=>{
+    d.text(d.M, d.y, b.name || "End of day", {font:"F2", size:16}); d.y += 18;
+    d.text(d.M, d.y, `End of day for ${sum.date}${c ? `, closed ${new Date(c.closedAt).toLocaleString("en-CA")}` : " (not closed yet)"}`, {size:10}); d.y += 16;
+    d.heading("Sales");
+    d.row(`Receipts: ${sum.count} sale${sum.count===1?"":"s"}, ${sum.refundsCount} refund${sum.refundsCount===1?"":"s"}, ${sum.voided} voided`, "");
+    d.row("Net sales (before tax and tips)", money(sum.netSales));
+    d.row(`${sum.gstLabel} collected (goes to Finance and the GST/HST worksheet)`, money(sum.gst));
+    if(sum.pst || sum.pstLabel) d.row(`${sum.pstLabel || "PST"} collected (owed to your province)`, money(sum.pst));
+    d.row("Tips (owed to staff, not sales)", money(sum.tips));
+    d.heading("By payment method");
+    POS_METHODS.forEach(m=>d.row(`${m}: in ${money(sum.methods[m].in)}, refunded ${money(sum.methods[m].out)}`, money(round2(sum.methods[m].in - sum.methods[m].out))));
+    d.heading("Cash drawer");
+    d.row("Opening float", money(sum.float));
+    d.row("Cash taken in, less cash refunds (includes cash tips and 5¢ rounding)", money(round2(sum.methods.Cash.in - sum.methods.Cash.out)));
+    d.row("Cash that should be in the drawer", money(sum.expectedCash), {font:"F2"});
+    if(c){
+      POS_DENOMS.forEach(([v, label])=>{ const n = (c.counts||{})[String(v)]; if(n) d.row(`${label}: ${n}`, money(round2(n*v)), {indent:12, size:9}); });
+      d.row("Counted", money(c.counted), {font:"F2"});
+      d.row(c.overShort>=0 ? "Over" : "Short", money(Math.abs(c.overShort)), {font:"F2"});
+      if(c.note) d.para("Note: " + c.note);
+    }
+  }});
+}
+
+let posView = "till";
+let posCart = {lines:[], tip:0, tipPick:"none", method:"", tendered:"", customer:""};
+function posCartLines(){ return posCart.lines.map(l=>({...l})); }
+function posTabs(){
+  const views = [["till","Till"],["sales","Sales"],["close","Close the day"],["products","Products"],["settings","Settings"]];
+  return `<div class="chip-row no-print" role="group" aria-label="Point of Sale sections" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">${views.map(([id, l])=>`<button type="button" class="btn ${posView===id?"primary":"ghost"} small" data-posview="${id}" ${posView===id?'aria-current="page"':""}>${l}</button>`).join("")}</div>`;
+}
+function renderPos(panel){
+  if(!addonUnlocked()) return renderAddonLocked(panel, "pos");
+  ensurePos();
+  const tax = posTaxSetup();
+  panel.innerHTML = `
+    <div class="toprow no-print"><div><h2 class="title" style="margin-bottom:2px;">Point of Sale</h2>
+    <p class="sub" style="margin:0;">${tax.gst ? `Charging ${tax.gst.label} ${tax.gst.rate}%${tax.pst ? ` and ${tax.pst.label} ${tax.pst.rate}%` : ""}.` : "Not charging GST/HST: pick your rate in Settings here or in Business Setup."} Sales go to Finance and the GST/HST worksheet as you ring them in.</p></div></div>
+    ${posTabs()}
+    <div id="posBody"></div>`;
+  panel.querySelectorAll("[data-posview]").forEach(b=>b.onclick = ()=>{ posView = b.dataset.posview; renderPos(panel); });
+  const body = document.getElementById("posBody");
+  if(posView==="sales") return renderPosSales(body, panel);
+  if(posView==="close") return renderPosClose(body, panel);
+  if(posView==="products") return renderPosProducts(body, panel);
+  if(posView==="settings") return renderPosSettings(body, panel);
+  return renderPosTill(body, panel);
+}
+function renderPosTill(body, panel){
+  const p = ensurePos();
+  const products = p.products.filter(x=>!x.hidden);
+  const tax = posTaxSetup();
+  const lines = posCartLines();
+  const method = posCart.method || "Card";
+  const pre = posTotals(lines, {tax, tip:0, method:"Card"});
+  if(posCart.tipPick!=="none" && posCart.tipPick!=="custom") posCart.tip = posTipFromPercent(Number(posCart.tipPick), pre);
+  const t = posTotals(lines, {tax, tip:posCart.tip, method, rounding:p.settings.cashRounding});
+  const closedToday = posDayClosed(todayStr());
+  body.innerHTML = `
+    ${closedToday ? `<div class="warn-box" id="posClosedNote">Today is closed. Reopen it on Close the day to ring up more sales.</div>` : ""}
+    <div class="pos-wrap">
+      <div class="pos-products">
+        ${products.length ? `<div class="pos-grid" id="posGrid">${products.map(x=>{
+          const inv = x.invId && state.inventory.find(i=>i.id===x.invId);
+          return `<button type="button" class="pos-tile" data-posadd="${x.id}"><span class="pt-name">${escapeHtml(x.name)}</span><span class="pt-price">${money(x.price)}</span>${inv ? `<span class="pt-stock">${Number(inv.quantity)||0} in stock</span>` : ""}</button>`; }).join("")}
+          <button type="button" class="pos-tile pos-tile-custom" id="posCustom"><span class="pt-name">Custom item</span><span class="pt-price">Any price</span></button></div>`
+        : `<div class="empty" id="posNoProducts">No products on the till yet.<br><br><button type="button" class="btn primary" id="posGoProducts">Add products</button>${state.catalog.length ? ` <button type="button" class="btn ghost" id="posImportCatalog2">Bring in my Catalog (${state.catalog.length})</button>` : ""}</div>`}
+      </div>
+      <div class="pos-cart card" aria-label="Current sale">
+        <div class="k">Current sale</div>
+        ${lines.length ? `<ul class="pos-lines" id="posLines">${lines.map((l, i)=>`
+          <li><span class="pl-name">${escapeHtml(l.name)}<span class="pl-each">${money(l.price)} each${l.taxable===false?" · no tax":""}</span></span>
+            <span class="pl-qty"><button type="button" class="btn ghost small" data-posqty="${i}:-1" aria-label="One less ${escapeHtml(l.name)}">−</button><span aria-live="polite">${l.qty}</span><button type="button" class="btn ghost small" data-posqty="${i}:1" aria-label="One more ${escapeHtml(l.name)}">+</button></span>
+            <span class="pl-amt">${money(round2(l.qty*l.price))}</span></li>`).join("")}</ul>` : `<p class="sub" id="posEmptyCart">Tap a product to start a sale.</p>`}
+        <div class="pos-tot">
+          <div><span>Subtotal</span><span id="posSub">${money(t.subtotal)}</span></div>
+          ${tax.gst ? `<div><span>${tax.gst.label} ${tax.gst.rate}%</span><span id="posGst">${money(t.gst)}</span></div>` : ""}
+          ${tax.pst ? `<div><span>${tax.pst.label} ${tax.pst.rate}%</span><span id="posPst">${money(t.pst)}</span></div>` : ""}
+          ${p.settings.tipsOn ? `<div class="pos-tips" role="group" aria-label="Tip"><span>Tip</span><span class="pos-tipbtns">
+            <button type="button" class="btn ${posCart.tipPick==="none"?"primary":"ghost"} small" data-postip="none">None</button>
+            ${p.settings.tipChoices.map(c=>`<button type="button" class="btn ${String(posCart.tipPick)===String(c)?"primary":"ghost"} small" data-postip="${c}">${c}%</button>`).join("")}
+            <button type="button" class="btn ${posCart.tipPick==="custom"?"primary":"ghost"} small" data-postip="custom">Other</button></span></div>
+            ${posCart.tipPick==="custom" ? `<div class="field" style="margin:6px 0 0;"><label for="posTipAmt">Tip amount</label><input id="posTipAmt" type="number" min="0" step="0.01" inputmode="decimal" value="${posCart.tip||""}"></div>` : ""}
+            ${t.tip ? `<div><span>Tip${posCart.tipPick!=="custom" && posCart.tipPick!=="none" ? ` (${posCart.tipPick}%)` : ""}</span><span id="posTip">${money(t.tip)}</span></div>` : ""}` : ""}
+          ${t.rounding ? `<div class="d"><span>Cash rounding to 5¢</span><span id="posRound">${money(t.rounding)}</span></div>` : ""}
+          <div class="pos-grand"><span>Total</span><span id="posTotal">${money(t.due)}</span></div>
+        </div>
+        <div class="pos-methods" role="group" aria-label="Payment method">${POS_METHODS.map(m=>`<button type="button" class="btn ${method===m && posCart.method?"primary":"ghost"} pos-pay" data-posmethod="${m}">${m}</button>`).join("")}</div>
+        ${posCart.method==="Cash" ? `<div class="field" style="margin:8px 0 0;"><label for="posTendered">Cash given</label><input id="posTendered" type="number" min="0" step="0.05" inputmode="decimal" value="${escapeHtml(posCart.tendered)}" placeholder="${t.due.toFixed(2)}"></div>
+          <div class="pos-quickcash">${[5,10,20,50,100].filter(v=>v>=t.due || v===100).slice(0,4).map(v=>`<button type="button" class="btn ghost small" data-poscash="${v}">$${v}</button>`).join("")}<button type="button" class="btn ghost small" data-poscash="exact">Exact</button></div>
+          <div class="sub" id="posChange" style="margin:6px 0 0;">${posCart.tendered!=="" && Number(posCart.tendered)>=t.due ? `Change: <strong>${money(round2(Number(posCart.tendered)-t.due))}</strong>` : ""}</div>` : ""}
+        <div class="field" style="margin:8px 0 0;"><label for="posCustomer">Customer name on the receipt (optional${t.due>=500 ? "; a business buyer needs it on receipts of $500 or more to claim the GST/HST back" : ""})</label><input id="posCustomer" maxlength="80" autocomplete="off" value="${escapeHtml(posCart.customer||"")}"></div>
+        <div id="posMsg" role="alert" class="sub" style="color:var(--error);min-height:1.1em;"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn primary pos-big" id="posComplete" ${lines.length && posCart.method && !closedToday ? "" : "disabled"}>${posCart.method ? `Take ${money(t.due)}` : "Pick a payment method"}</button>
+          <button type="button" class="btn ghost" id="posClear" ${lines.length?"":"disabled"}>Clear</button>
+        </div>
+      </div>
+    </div>`;
+  const rerender = ()=>renderPosTill(body, panel);
+  body.querySelectorAll("[data-posadd]").forEach(b=>b.onclick = ()=>{
+    const x = posProduct(b.dataset.posadd); if(!x) return;
+    const ex = posCart.lines.find(l=>l.productId===x.id && l.price===x.price);
+    if(ex) ex.qty += 1; else posCart.lines.push({productId:x.id, name:x.name, price:Number(x.price)||0, qty:1, taxable:x.taxable!==false, pst:!!x.pst, invId:x.invId||""});
+    rerender();
+  });
+  const custom = document.getElementById("posCustom");
+  if(custom) custom.onclick = ()=>{
+    openSheet(`<button type="button" class="sheet-close" aria-label="Close">×</button><h3 id="sheetTitle">Custom item</h3>
+      <form id="posCustomForm" class="inline-form" style="margin:0;"><div class="field"><label for="pc_name">What it is</label><input id="pc_name" required value="Custom item"></div>
+      <div class="field"><label for="pc_price">Price</label><input id="pc_price" type="number" min="0.01" step="0.01" inputmode="decimal" required></div>
+      <label style="display:flex;gap:8px;align-items:center;margin:6px 0;"><input type="checkbox" id="pc_tax" checked> Charge GST/HST</label>
+      ${posTaxSetup().pst ? `<label style="display:flex;gap:8px;align-items:center;margin:6px 0;"><input type="checkbox" id="pc_pst" checked> Charge ${posTaxSetup().pst.label}</label>` : ""}
+      <div id="pc_msg" role="alert" class="sub" style="color:var(--error);"></div><button class="btn primary" type="submit">Add to sale</button></form>`, custom);
+    document.getElementById("posCustomForm").onsubmit = (e)=>{
+      e.preventDefault();
+      const price = round2(parseFloat(document.getElementById("pc_price").value));
+      if(!(price>0)){ document.getElementById("pc_msg").textContent = "Enter a price above zero."; return; }
+      const pstBox = document.getElementById("pc_pst");
+      posCart.lines.push({productId:"", name:document.getElementById("pc_name").value.trim().slice(0,80) || "Custom item", price, qty:1, taxable:document.getElementById("pc_tax").checked, pst:!!(pstBox && pstBox.checked), invId:""});
+      closeSheet(); rerender();
+    };
+  };
+  const goP = document.getElementById("posGoProducts"); if(goP) goP.onclick = ()=>{ posView = "products"; renderPos(panel); };
+  const imp2 = document.getElementById("posImportCatalog2"); if(imp2) imp2.onclick = ()=>{ posImportCatalog(); saveState(); rerender(); };
+  body.querySelectorAll("[data-posqty]").forEach(b=>b.onclick = ()=>{
+    const [i, d] = b.dataset.posqty.split(":").map(Number);
+    const l = posCart.lines[i]; if(!l) return;
+    l.qty += d; if(l.qty<=0) posCart.lines.splice(i, 1);
+    rerender();
+  });
+  body.querySelectorAll("[data-postip]").forEach(b=>b.onclick = ()=>{ posCart.tipPick = b.dataset.postip; if(posCart.tipPick==="none") posCart.tip = 0; if(posCart.tipPick==="custom") posCart.tip = 0; rerender(); if(posCart.tipPick==="custom"){ const f=document.getElementById("posTipAmt"); if(f) f.focus(); } });
+  const tipAmt = document.getElementById("posTipAmt");
+  if(tipAmt) tipAmt.onchange = ()=>{ const v = round2(parseFloat(tipAmt.value)); if(v<0 || !isFinite(v)){ document.getElementById("posMsg").textContent = "A tip can't be less than zero."; return; } posCart.tip = v||0; rerender(); };
+  body.querySelectorAll("[data-posmethod]").forEach(b=>b.onclick = ()=>{ posCart.method = b.dataset.posmethod; if(posCart.method!=="Cash") posCart.tendered = ""; rerender(); if(posCart.method==="Cash"){ const f=document.getElementById("posTendered"); if(f) f.focus(); } });
+  const tend = document.getElementById("posTendered");
+  if(tend) tend.oninput = ()=>{ posCart.tendered = tend.value; const ch = document.getElementById("posChange"); const g = Number(tend.value); ch.innerHTML = tend.value!=="" && g>=t.due ? `Change: <strong>${money(round2(g-t.due))}</strong>` : (tend.value!=="" ? `That's ${money(round2(t.due-g))} short.` : ""); };
+  body.querySelectorAll("[data-poscash]").forEach(b=>b.onclick = ()=>{ posCart.tendered = b.dataset.poscash==="exact" ? t.due.toFixed(2) : b.dataset.poscash; rerender(); });
+  const cust = document.getElementById("posCustomer");
+  if(cust) cust.oninput = ()=>{ posCart.customer = cust.value; };
+  const clr = document.getElementById("posClear"); if(clr) clr.onclick = ()=>{ posCart = {lines:[], tip:0, tipPick:"none", method:"", tendered:"", customer:""}; rerender(); };
+  const done = document.getElementById("posComplete");
+  if(done) done.onclick = ()=>{
+    const r = posRecordSale({lines:posCart.lines, method:posCart.method, tip:posCart.tip, tendered:posCart.method==="Cash" ? posCart.tendered : undefined, customer:posCart.customer});
+    if(r.error){ document.getElementById("posMsg").textContent = r.error; return; }
+    posCart = {lines:[], tip:0, tipPick:"none", method:"", tendered:"", customer:""};
+    saveState(); runAutomations();
+    rerender();
+    posShowReceipt(r.sale, done);
+  };
+}
+function posShowReceipt(s, opener){
+  openSheet(`<button type="button" class="sheet-close no-print" aria-label="Close">×</button><h3 id="sheetTitle" class="no-print">${s.kind==="refund" ? "Refund" : "Sale"} ${posSaleNo(s)}${s.change ? ` · change ${money(s.change)}` : ""}</h3>
+    ${posReceiptHtml(s)}
+    <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+      <button type="button" class="btn primary" id="posPrintReceipt">Print receipt</button>
+      <button type="button" class="btn ghost" id="posPdfReceipt">Save as PDF</button>
+      <button type="button" class="btn ghost" id="posNewSale">${s.kind==="refund" ? "Done" : "Next sale"}</button>
+    </div>`, opener);
+  document.getElementById("posPrintReceipt").onclick = ()=>{
+    document.body.classList.add("printing-receipt");
+    const fin = ()=>{ document.body.classList.remove("printing-receipt"); window.removeEventListener("afterprint", fin); };
+    window.addEventListener("afterprint", fin);
+    window.print(); setTimeout(fin, 1500);
+  };
+  document.getElementById("posPdfReceipt").onclick = ()=>{ addonDownloadPdf(`Receipt-${posSaleNo(s)}.pdf`, posReceiptPdf(s)); logAudit("Point of Sale", `Saved receipt ${posSaleNo(s)} as PDF`); saveState(); };
+  document.getElementById("posNewSale").onclick = closeSheet;
+}
+function posImportCatalog(){
+  const p = ensurePos(); let n = 0;
+  state.catalog.forEach(c=>{
+    if(p.products.some(x=>x.catalogId===c.id)) return;
+    const price = round2(Number(c.price));
+    if(!(price>=0)) return;
+    const inv = state.inventory.find(i=>i.name.toLowerCase()===String(c.name||"").toLowerCase());
+    p.products.push({id:uid(), name:String(c.name).slice(0,80), price, taxable:true, pst:!!posTaxSetup().pst, invId:inv?inv.id:"", catalogId:c.id}); n++;
+  });
+  if(n) logAudit("Point of Sale", `Added ${n} product${n===1?"":"s"} from the Catalog to the till`);
+  return n;
+}
+function renderPosProducts(body, panel){
+  const p = ensurePos();
+  const tax = posTaxSetup();
+  const invItems = [...state.inventory].sort((a,b)=>a.name.localeCompare(b.name));
+  body.innerHTML = `
+    <form class="inline-form" id="posProdForm">
+      <div class="row" style="display:grid;grid-template-columns:2fr 1fr;gap:10px;">
+        <div class="field"><label for="pp_name">Product</label><input id="pp_name" required placeholder="e.g. Large coffee"></div>
+        <div class="field"><label for="pp_price">Price</label><input id="pp_price" type="number" min="0" step="0.01" inputmode="decimal" required></div>
+      </div>
+      <div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field"><label for="pp_inv">Takes stock from (optional)</label><select id="pp_inv"><option value="">Nothing (a service, or not tracked)</option>${invItems.map(i=>`<option value="${i.id}">${escapeHtml(i.name)} (${Number(i.quantity)||0} on hand)</option>`).join("")}</select></div>
+        <div class="field" style="display:flex;flex-direction:column;gap:4px;justify-content:flex-end;">
+          <label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" id="pp_tax" checked> Charge GST/HST</label>
+          ${tax.pst ? `<label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" id="pp_pst" checked> Charge ${tax.pst.label}</label>` : ""}
+        </div>
+      </div>
+      <p class="sub" style="font-size:.8rem;margin:0 0 8px;">Untick GST/HST for zero-rated items such as basic groceries. Check the CRA's rules if you aren't sure.</p>
+      <div id="pp_msg" role="alert" class="sub" style="color:var(--error);"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn primary" type="submit">Add to till</button>${state.catalog.length ? `<button type="button" class="btn ghost" id="posImportCatalog">Bring in my Catalog</button>` : ""}</div>
+    </form>
+    <table>
+      <thead><tr><th>Product</th><th style="text-align:right;">Price</th><th>Tax</th><th>Stock from</th><th></th></tr></thead>
+      <tbody>${p.products.length ? p.products.map(x=>{ const inv = x.invId && state.inventory.find(i=>i.id===x.invId); return `<tr>
+        <td>${escapeHtml(x.name)}</td><td style="text-align:right;">${money(x.price)}</td>
+        <td>${x.taxable===false ? "None" : "GST/HST"}${x.pst && tax.pst ? " + "+tax.pst.label : ""}</td>
+        <td>${inv ? `${escapeHtml(inv.name)} (${Number(inv.quantity)||0})` : "—"}</td>
+        <td><button class="btn ghost small" data-posdel="${x.id}">Remove</button></td></tr>`; }).join("") : `<tr><td colspan="5"><div class="empty">No products yet.</div></td></tr>`}</tbody>
+    </table>`;
+  document.getElementById("posProdForm").onsubmit = (e)=>{
+    e.preventDefault();
+    const name = val("pp_name"), price = round2(parseFloat(val("pp_price")));
+    const msg = document.getElementById("pp_msg");
+    if(!name){ msg.textContent = "Give the product a name."; return; }
+    if(!isFinite(price) || price < 0){ msg.textContent = "The price can't be less than zero."; return; }
+    const pst = document.getElementById("pp_pst");
+    p.products.push({id:uid(), name:name.slice(0,80), price, taxable:document.getElementById("pp_tax").checked, pst:!!(pst && pst.checked), invId:document.getElementById("pp_inv").value});
+    logAudit("Point of Sale", `Added product ${name} (${money(price)})`);
+    saveState(); renderPos(panel);
+  };
+  const imp = document.getElementById("posImportCatalog");
+  if(imp) imp.onclick = ()=>{ const n = posImportCatalog(); saveState(); renderPos(panel); flashSaved(n ? `Added ${n} from your Catalog` : "Everything in your Catalog is already on the till"); };
+  body.querySelectorAll("[data-posdel]").forEach(b=>b.onclick = ()=>{
+    const x = posProduct(b.dataset.posdel);
+    if(x) rememberUndo(`Removed ${x.name} from the till`);
+    p.products = p.products.filter(y=>y.id!==b.dataset.posdel);
+    if(x) logAudit("Point of Sale", `Removed product ${x.name}`);
+    saveState(); renderPos(panel);
+  });
+}
+let posSalesDate = "";
+function renderPosSales(body, panel){
+  const p = ensurePos();
+  const date = posSalesDate || todayStr();
+  const list = p.sales.filter(s=>s.date===date).sort((a,b)=>b.ts.localeCompare(a.ts));
+  const closed = posDayClosed(date);
+  body.innerHTML = `
+    <div class="row" style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:10px;">
+      <div class="field" style="margin:0;"><label for="posSalesDate">Day</label><input type="date" id="posSalesDate" value="${date}"></div>
+      <button type="button" class="btn ghost small" data-csv="pos">Export all sales CSV</button>
+      ${closed ? `<span class="doc-flag ok">Closed</span>` : ""}
+    </div>
+    <table>
+      <thead><tr><th>Receipt</th><th>Time</th><th>Items</th><th>Paid by</th><th style="text-align:right;">Total</th><th></th></tr></thead>
+      <tbody id="posSalesList">${list.length ? list.map(s=>`<tr class="${s.status==="voided"?"pos-voided":""}">
+        <td>${posSaleNo(s)}${s.kind==="refund" ? ` <span class="doc-flag warn">refund of ${escapeHtml(s.ofNo)}</span>` : ""}${s.status==="voided" ? ` <span class="doc-flag crit">voided</span>` : ""}</td>
+        <td>${new Date(s.ts).toLocaleTimeString("en-CA", {hour:"numeric", minute:"2-digit"})}</td>
+        <td>${escapeHtml(s.items.map(l=>`${l.qty} ${l.name}`).join(", "))}${s.items.some(l=>l.refunded) ? ` <span class="sub">(some refunded)</span>` : ""}</td>
+        <td>${escapeHtml(s.method)}</td><td style="text-align:right;">${s.kind==="refund" ? "−" : ""}${money(s.due)}</td>
+        <td style="white-space:nowrap;"><button class="btn ghost small" data-posrcpt="${s.id}">Receipt</button>
+          ${s.kind==="sale" && s.status!=="voided" && s.items.some(l=>l.qty>l.refunded) ? `<button class="btn ghost small" data-posrefund="${s.id}">Refund</button>` : ""}
+          ${s.kind==="sale" && s.status!=="voided" && !closed && !s.items.some(l=>l.refunded) ? `<button class="btn ghost small" data-posvoid="${s.id}">Void</button>` : ""}</td></tr>`).join("")
+      : `<tr><td colspan="6"><div class="empty">No sales on ${date}.</div></td></tr>`}</tbody>
+    </table>`;
+  document.getElementById("posSalesDate").onchange = (e)=>{ if(isSaneDateStr(e.target.value)){ posSalesDate = e.target.value; renderPosSales(body, panel); } };
+  body.querySelectorAll("[data-posrcpt]").forEach(b=>b.onclick = ()=>{ const s = p.sales.find(x=>x.id===b.dataset.posrcpt); if(s) posShowReceipt(s, b); });
+  body.querySelectorAll("[data-posvoid]").forEach(b=>b.onclick = ()=>{
+    const s = p.sales.find(x=>x.id===b.dataset.posvoid); if(!s) return;
+    if(!confirm(`Void sale ${posSaleNo(s)} for ${money(s.due)}? Use this for a sale rung up by mistake. The stock goes back and it leaves today's totals.`)) return;
+    const r = posVoidSale(s.id);
+    if(r.error){ alert(r.error); return; }
+    saveState(); renderPosSales(body, panel);
+  });
+  body.querySelectorAll("[data-posrefund]").forEach(b=>b.onclick = ()=>{
+    const s = p.sales.find(x=>x.id===b.dataset.posrefund); if(!s) return;
+    openSheet(`<button type="button" class="sheet-close" aria-label="Close">×</button><h3 id="sheetTitle">Refund on ${posSaleNo(s)}</h3>
+      <p class="sub">Money goes back by ${s.method.toLowerCase()}, the way it was paid. Stock goes back too.</p>
+      <form id="posRefundForm" class="inline-form" style="margin:0;">
+        ${s.items.map((l, i)=>l.qty>l.refunded ? `<div class="field"><label for="prf_${i}">${escapeHtml(l.name)} (${money(l.price)} each, ${l.qty-l.refunded} left)</label><input id="prf_${i}" data-prfline="${i}" type="number" min="0" max="${l.qty-l.refunded}" step="1" value="${l.qty-l.refunded}"></div>` : "").join("")}
+        ${s.tip && !s.tipRefunded ? `<label style="display:flex;gap:8px;align-items:center;margin:6px 0;"><input type="checkbox" id="prf_tip"> Give back the ${money(s.tip)} tip too</label>` : ""}
+        <div id="prf_msg" role="alert" class="sub" style="color:var(--error);"></div>
+        <button class="btn primary" type="submit">Refund</button></form>`, b);
+    document.getElementById("posRefundForm").onsubmit = (e)=>{
+      e.preventDefault();
+      const qtys = {};
+      document.querySelectorAll("[data-prfline]").forEach(inp=>{ qtys[inp.dataset.prfline] = inp.value; });
+      const tipBox = document.getElementById("prf_tip");
+      const r = posRefundSale(s.id, qtys, {refundTip:!!(tipBox && tipBox.checked)});
+      if(r.error){ document.getElementById("prf_msg").textContent = r.error; return; }
+      saveState(); runAutomations(); closeSheet(); renderPosSales(body, panel); posShowReceipt(r.refund);
+    };
+  });
+}
+let posCloseDate = "";
+function renderPosClose(body, panel){
+  const p = ensurePos();
+  const date = posCloseDate || todayStr();
+  const sum = posDaySummary(date);
+  const c = sum.close;
+  body.innerHTML = `
+    <div class="field" style="max-width:220px;"><label for="posCloseDate">Day</label><input type="date" id="posCloseDate" value="${date}"></div>
+    <div class="grid cols-3" style="margin-bottom:14px;">
+      <div class="card"><div class="k">Net sales, before tax</div><div class="v" id="pcNet">${money(sum.netSales)}</div><div class="sub">${sum.count} sale${sum.count===1?"":"s"}, ${sum.refundsCount} refund${sum.refundsCount===1?"":"s"}</div></div>
+      <div class="card"><div class="k">${escapeHtml(sum.gstLabel)} collected</div><div class="v" id="pcGst">${money(sum.gst)}</div><div class="sub">In Finance and the GST/HST worksheet${sum.pstLabel ? `. ${escapeHtml(sum.pstLabel)}: ${money(sum.pst)}, owed to your province` : ""}</div></div>
+      <div class="card"><div class="k">Tips, owed to staff</div><div class="v" id="pcTips">${money(sum.tips)}</div><div class="sub">Cash ${money(sum.cashTips)}, card and other ${money(round2(sum.tips-sum.cashTips))}. Not sales, no GST/HST.</div></div>
+    </div>
+    <table style="margin-bottom:14px;"><thead><tr><th>Paid by</th><th style="text-align:right;">Taken in</th><th style="text-align:right;">Refunded</th><th style="text-align:right;">Net</th></tr></thead>
+      <tbody>${POS_METHODS.map(m=>`<tr><td>${m}</td><td style="text-align:right;">${money(sum.methods[m].in)}</td><td style="text-align:right;">${money(sum.methods[m].out)}</td><td style="text-align:right;">${money(round2(sum.methods[m].in-sum.methods[m].out))}</td></tr>`).join("")}</tbody></table>
+    <p class="sub" style="font-size:.8rem;">Finance gets each day's sales and their GST/HST. Tips, cash rounding and ${escapeHtml(sum.pstLabel||"provincial sales tax")} stay out of Finance: pay tips out to staff, and send ${escapeHtml(sum.pstLabel||"PST")} to your province. They're all on the end-of-day PDF.</p>
+    ${c ? `<div class="warn-box" style="color:#163F35;background:var(--teal-dim);border-color:var(--teal);" id="pcClosed"><strong>Closed.</strong> Counted ${money(c.counted)}, expected ${money(c.expected)}: <strong>${c.overShort===0 ? "the drawer balances" : `${c.overShort>0?"over":"short"} ${money(Math.abs(c.overShort))}`}</strong>.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn primary" id="pcPdf">Save end-of-day PDF</button><button type="button" class="btn ghost" id="pcReopen">Reopen this day</button></div>`
+    : `<h3 style="font-size:.95rem;margin:6px 0 8px;">Count the cash drawer</h3>
+      <form id="posCloseForm" class="inline-form">
+        <div class="field" style="max-width:220px;"><label for="pc_float">Opening float (cash you started with)</label><input id="pc_float" type="number" min="0" step="0.05" inputmode="decimal" value="${sum.float}"></div>
+        <div class="pos-count">${POS_DENOMS.map(([v, label])=>`<div class="field"><label for="pc_d${String(v).replace(".","_")}">${label}</label><input id="pc_d${String(v).replace(".","_")}" data-denom="${v}" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></div>`).join("")}</div>
+        <div class="grid cols-3" style="margin:8px 0;">
+          <div class="card"><div class="k">Should be in the drawer</div><div class="v" id="pcExpected">${money(sum.expectedCash)}</div><div class="sub">Float plus cash in, less cash refunds</div></div>
+          <div class="card"><div class="k">Counted</div><div class="v" id="pcCounted">$0.00</div></div>
+          <div class="card"><div class="k">Over or short</div><div class="v" id="pcOverShort">—</div></div>
+        </div>
+        <div class="field"><label for="pc_note">Note (optional)</label><input id="pc_note" placeholder="e.g. $5 paid out for milk"></div>
+        <div id="pc_msg" role="alert" class="sub" style="color:var(--error);"></div>
+        <button class="btn primary" type="submit">Close ${date}</button>
+      </form>`}`;
+  document.getElementById("posCloseDate").onchange = (e)=>{ if(isSaneDateStr(e.target.value)){ posCloseDate = e.target.value; renderPosClose(body, panel); } };
+  const form = document.getElementById("posCloseForm");
+  if(form){
+    const counts = ()=>{ const o = {}; form.querySelectorAll("[data-denom]").forEach(i=>{ o[i.dataset.denom] = i.value; }); return o; };
+    const upd = ()=>{
+      const counted = posCountTotal(counts());
+      const fl = round2(Number(document.getElementById("pc_float").value)||0);
+      const exp = round2(fl + sum.methods.Cash.in - sum.methods.Cash.out);
+      document.getElementById("pcExpected").textContent = money(exp);
+      document.getElementById("pcCounted").textContent = money(counted);
+      const os = round2(counted - exp);
+      document.getElementById("pcOverShort").textContent = os===0 ? "Balances" : `${os>0?"Over":"Short"} ${money(Math.abs(os))}`;
+    };
+    form.oninput = upd;
+    form.onsubmit = (e)=>{
+      e.preventDefault();
+      const neg = [...form.querySelectorAll("[data-denom]")].some(i=>Number(i.value)<0);
+      if(neg){ document.getElementById("pc_msg").textContent = "A count can't be less than zero."; return; }
+      const r = posCloseDay(date, {counts:counts(), float:document.getElementById("pc_float").value, note:val("pc_note")});
+      if(r.error){ document.getElementById("pc_msg").textContent = r.error; return; }
+      saveState(); renderPosClose(body, panel);
+    };
+  }
+  const pdf = document.getElementById("pcPdf");
+  if(pdf) pdf.onclick = ()=>{ addonDownloadPdf(`End-of-day-${date}.pdf`, posZReportPdf(posDaySummary(date))); logAudit("Point of Sale", `Saved end-of-day PDF for ${date}`); saveState(); };
+  const re = document.getElementById("pcReopen");
+  if(re) re.onclick = ()=>{ if(!confirm(`Reopen ${date}? You'll count the drawer again when you close it.`)) return; posReopenDay(date); saveState(); renderPosClose(body, panel); };
+}
+function renderPosSettings(body, panel){
+  const p = ensurePos(); const s = p.settings;
+  const tax = posTaxSetup();
+  const presetId = s.gstPreset===null || s.gstPreset===undefined ? (state.business.defaultTax||"") : s.gstPreset;
+  body.innerHTML = `
+    <form class="inline-form" id="posSetForm" style="max-width:640px;">
+      <div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field"><label for="ps_prov">Province or territory of the till</label><select id="ps_prov"><option value="">From Business Setup${provinceCodeFrom(state.business.location) ? ` (${provinceCodeFrom(state.business.location)})` : ""}</option>${POS_PROVINCES.map(([c, n])=>`<option value="${c}" ${s.province===c?"selected":""}>${n}</option>`).join("")}</select></div>
+        <div class="field"><label for="ps_gst">GST/HST on sales</label><select id="ps_gst"><option value="none" ${presetId===""?"selected":""}>None (not registered)</option>${TAX_PRESETS.map(t=>`<option value="${t.id}" ${presetId===t.id?"selected":""}>${t.name}</option>`).join("")}</select></div>
+      </div>
+      <div class="field"><label for="ps_pst">Provincial sales tax rate, % (blank uses your province's usual rate${POS_PST[tax.prov] ? `: ${POS_PST[tax.prov].label} ${POS_PST[tax.prov].rate}%` : ", none here"}; 0 turns it off)</label><input id="ps_pst" type="number" min="0" max="29" step="0.001" value="${escapeHtml(s.pstRate)}"></div>
+      <label style="display:flex;gap:8px;align-items:center;margin:6px 0;"><input type="checkbox" id="ps_tips" ${s.tipsOn?"checked":""}> Ask for tips on the till</label>
+      <div class="field"><label for="ps_tipc">Tip buttons, % (up to 4, separated by commas)</label><input id="ps_tipc" value="${s.tipChoices.join(", ")}"></div>
+      <label style="display:flex;gap:8px;align-items:center;margin:6px 0;"><input type="checkbox" id="ps_tiptax" ${s.tipOnTax?"checked":""}> Work out tip percentages on the total with tax (off: on the price before tax)</label>
+      <label style="display:flex;gap:8px;align-items:center;margin:6px 0;"><input type="checkbox" id="ps_round" ${s.cashRounding?"checked":""}> Round cash totals to the nearest 5¢ (cards stay to the cent)</label>
+      <div class="field" style="max-width:220px;"><label for="ps_float">Usual opening float</label><input id="ps_float" type="number" min="0" step="0.05" value="${s.float}"></div>
+      <div class="field"><label for="ps_footer">Line at the bottom of receipts</label><input id="ps_footer" maxlength="120" value="${escapeHtml(s.footer||"")}"></div>
+      <div id="ps_msg" role="alert" class="sub" style="color:var(--error);"></div>
+      <button class="btn primary" type="submit">Save</button>
+    </form>
+    <p class="sub" style="font-size:.8rem;">Receipts show your business name, the date, what was bought, the total and the tax. With your GST/HST number in Business Setup, they show it too, which customers need to claim input tax credits on purchases of $100 or more. <a href="${POS_SOURCES.itc.u}" target="_blank" rel="noopener">CRA: what a receipt must show</a>.</p>
+    <details class="sub" style="font-size:.8rem;"><summary>Where the rates and rules come from</summary><ul>${Object.values(POS_SOURCES).map(x=>`<li><a href="${x.u}" target="_blank" rel="noopener">${escapeHtml(x.t)}</a></li>`).join("")}</ul></details>`;
+  document.getElementById("posSetForm").onsubmit = (e)=>{
+    e.preventDefault();
+    const msg = document.getElementById("ps_msg");
+    const pstRaw = val("ps_pst");
+    if(pstRaw!=="" && !(Number(pstRaw)>=0 && Number(pstRaw)<30)){ msg.textContent = "The provincial sales tax rate has to be between 0 and 29%."; return; }
+    const tips = val("ps_tipc").split(/[,\s]+/).filter(Boolean).map(Number);
+    if(tips.some(n=>!isFinite(n) || n<=0 || n>100)){ msg.textContent = "Tip buttons have to be percentages between 1 and 100."; return; }
+    const fl = Number(val("ps_float")||0);
+    if(!(fl>=0)){ msg.textContent = "The float can't be less than zero."; return; }
+    const g = document.getElementById("ps_gst").value;
+    Object.assign(s, {province:document.getElementById("ps_prov").value, gstPreset: g==="none" ? "" : g, pstRate:pstRaw, tipsOn:document.getElementById("ps_tips").checked,
+      tipChoices:tips.slice(0,4), tipOnTax:document.getElementById("ps_tiptax").checked, cashRounding:document.getElementById("ps_round").checked, float:round2(fl), footer:val("ps_footer").slice(0,120)});
+    logAudit("Point of Sale", "Changed Point of Sale settings");
+    saveState(); renderPos(panel); flashSaved("Saved");
+  };
+}
+
+/* ========================= PAYROLL PRO =========================
+   Worksheets only: Payroll Pro never files or sends anything. Every rate and
+   rule below was read on canada.ca and on each province's and territory's
+   own website (links in PP_SOURCES and VAC_RULES). CPP, CPP2 and EI are
+   worked out the way the CRA's manual method describes; income tax comes
+   from the CRA's Payroll Deductions Online Calculator (PDOC), because its
+   federal and provincial tables are too big to copy safely. */
+const PP_CHECKED = "2026-12-30";
+const PP_RATES = {
+  2025:{ympe:71300, yampe:81200, exempt:3500, cpp:5.95, cppMax:4034.10, cpp2:4, cpp2Max:396, mie:65700, ei:1.64, eiMax:1077.48, eiQc:1.31, eiMaxQc:860.67},
+  2026:{ympe:74600, yampe:85000, exempt:3500, cpp:5.95, cppMax:4230.45, cpp2:4, cpp2Max:416, mie:68900, ei:1.63, eiMax:1123.07, eiQc:1.30, eiMaxQc:895.70},
+  2027:{ympe:76700, yampe:87400, exempt:3500, cpp:5.75, cppMax:4209.00, cpp2:4, cpp2Max:428, mie:70800, ei:1.64, eiMax:1161.12, eiQc:1.29, eiMaxQc:913.32}
+};
+const PP_EI_EMPLOYER = 1.4;
+const PP_SOURCES = {
+  cpp:{t:"CPP contribution rates, maximums and exemptions", u:"https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp/cpp-contribution-rates-maximums-exemptions.html"},
+  cpp2:{t:"Second additional CPP (CPP2) rates and maximums", u:"https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/calculating-deductions/making-deductions/second-additional-cpp-contribution-rates-maximums.html"},
+  cppManual:{t:"Manual calculation for CPP", u:"https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp/manual-calculation-cpp.html"},
+  ei:{t:"EI premium rates and maximums", u:"https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/employment-insurance-ei/ei-premium-rates-maximums.html"},
+  pdoc:{t:"Payroll Deductions Online Calculator (PDOC)", u:"https://www.canada.ca/en/revenue-agency/services/e-services/digital-services-businesses/payroll-deductions-online-calculator.html"},
+  t4:{t:"T4 slip: information for employers", u:"https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/completing-filing-information-returns/t4-information-employers/t4-slip.html"},
+  rc4120:{t:"Employers' Guide: Filing the T4 Slip and Summary (RC4120)", u:"https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4120/employers-guide-filing-t4-slip-summary.html"},
+  t4sum:{t:"T4 Summary", u:"https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/completing-filing-information-returns/t4-information-employers/t4-summary.html"},
+  when:{t:"When to file information returns", u:"https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/file-information-returns-slip-summaries/when-to-file.html"},
+  remit:{t:"Types of remitters", u:"https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/remitting-source-deductions/how-when-remit-more-information.html"},
+  t4001:{t:"Employers' Guide T4001: remitting source deductions and due dates", u:"https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4001/employers-guide-payroll-deductions-remittances.html"},
+  roe:{t:"How to complete the Record of Employment (ROE) form, block by block", u:"https://www.canada.ca/en/employment-social-development/programs/ei/ei-list/reports/roe-guide/instructions.html"},
+  roeMain:{t:"Record of Employment guide: when to issue", u:"https://www.canada.ca/en/employment-social-development/programs/ei/ei-list/reports/roe-guide.html"},
+  roeWeb:{t:"ROE Web (Service Canada)", u:"https://www.canada.ca/en/employment-social-development/programs/ei/ei-list/ei-roe/access-roe.html"},
+  tips:{t:"Tips and gratuities: payroll treatment", u:"https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/calculating-deductions/determining-tax-treatment/tips.html"}
+};
+// Minimum vacation pay and time for ordinary employees. Steps are completed
+// years of service with the same employer.
+const VAC_RULES = {
+  FED:{name:"Federal (Canada Labour Code)", pct:[[0,4],[5,6],[10,8]], weeks:[[1,2],[5,3],[10,4]], u:"https://www.canada.ca/en/services/jobs/workplace/federal-labour-standards/vacations-holidays.html", note:"Wages don't include tips and gratuities."},
+  NL:{name:"Newfoundland and Labrador", pct:[[0,4],[15,6]], weeks:[[1,2],[15,3]], u:"https://www.gov.nl.ca/gs/files/Your-Rights-At-Work.pdf", note:"Labour Standards Act s. 2: wages don't include tips and gratuities."},
+  PE:{name:"Prince Edward Island", pct:[[0,4],[5,6]], weeks:[[1,2],[5,3]], before:{date:"2026-06-30", pct:[[0,4],[8,6]], weeks:[[1,2],[8,3]]}, u:"https://www.princeedwardisland.ca/en/information/justice-and-public-safety/vacation-and-vacation-pay", note:"New Employment Standards Act in force June 30, 2026: 3 weeks and 6% after 5 years. Before that it took 8 years, and pay before June 30, 2026 uses that rule."},
+  NS:{name:"Nova Scotia", pct:[[0,4],[7,6]], weeks:[[1,2],[8,3]], u:"https://novascotia.ca/lae/employmentrights/vacationleavepay.asp", note:"6% starts at the start of the 8th year; 3 weeks starts in the 9th year."},
+  NB:{name:"New Brunswick", pct:[[0,4],[8,6]], weeks:[[1,2],[8,3]], u:"https://www.gnb.ca/en/topic/jobs-workplaces/labour-market-workforce/employment-standards/holiday-vacation.html", note:"Time off is 1 day per month worked (up to 2 weeks), or 1¼ days a month (up to 3 weeks) after 8 years."},
+  QC:{name:"Quebec", pct:[[0,4],[3,6]], weeks:[[0,"1 day per month"],[1,2],[3,3]], u:"https://cnesst.gouv.qc.ca/en/working-conditions/leave/annual-vacation", note:"The reference year is usually May 1 to April 30."},
+  ON:{name:"Ontario", pct:[[0,4],[5,6]], weeks:[[1,2],[5,3]], topUp5:2, u:"https://www.ontario.ca/document/your-guide-employment-standards-act-0/vacation", note:"Vacation pay is on gross wages without vacation pay, tips, discretionary bonuses or expenses. An employee with 5 years at the end of a vacation entitlement year gets 6% on all of that year's wages, so once year 5 ends Payroll Pro adds 2% on year 5's pay. It counts entitlement years from the hire date; if you use a calendar year instead, check that year yourself."},
+  MB:{name:"Manitoba", pct:[[0,4],[5,6]], weeks:[[1,2],[5,3]], topUp5:2, u:"https://gov.mb.ca/labour/standards/doc,vacations,factsheet.html", note:"6% after the 5th year is complete, and once year 5 ends the employer owes another 2% on that year's earnings. Payroll Pro adds that 2%. Vacation pay is on regular wages: leave overtime out of gross pay for it, or adjust by hand."},
+  SK:{name:"Saskatchewan", pct:[[0,300/52],[10,400/52]], pctLabel:{0:"3/52 (5.77%)",10:"4/52 (7.69%)"}, weeks:[[1,3],[10,4]], u:"https://www.saskatchewan.ca/en/Business/Employment-Standards/Vacations-and-Vacation-Pay/Annual-Vacation-and-Vacation-Pay/Calculating-and-Paying-Vacation-Pay", note:"Saskatchewan pays vacation as 3/52 or 4/52 of wages, not 4% or 6%."},
+  AB:{name:"Alberta", pct:[[0,4],[5,6]], weeks:[[1,2],[5,3]], u:"https://www.alberta.ca/vacation-pay", note:"Vacation pay is on wages for work, without overtime, general holiday pay, tips or unearned bonuses. Alberta's page says 3 weeks after 5 consecutive years in one place and 'more than 5 years' in its table."},
+  BC:{name:"British Columbia", pct:[[0,4],[5,6]], weeks:[[1,2],[5,3]], u:"https://www2.gov.bc.ca/gov/content/employment-business/employment-standards-advice/employment-standards/time-off/vacation", note:"No vacation pay if employed 5 calendar days or less."},
+  YT:{name:"Yukon", pct:[[0,4]], weeks:[[1,2]], u:"https://yukon.ca/en/employment/learn-about-annual-vacation-pay-and-vacation-time", note:"4% and 2 weeks every year; Yukon has no higher step."},
+  NT:{name:"Northwest Territories", pct:[[0,4],[5,6]], weeks:[[1,2],[5,3]], u:"https://www.ece.gov.nt.ca/en/content/employment-standards-fact-sheet", note:"On total earnings, including overtime."},
+  NU:{name:"Nunavut", pct:[[0,4],[5,6]], weeks:[[1,2],[5,3]], u:"https://gov.nu.ca/sites/default/files/labour_standards_act.pdf", note:"Wages don't include tips and gratuities."}
+};
+const PP_FREQ = {weekly:{n:52, label:"Weekly", roe:"W", a:53, b:27, c:53}, biweekly:{n:26, label:"Every two weeks", roe:"B", a:27, b:14, c:27},
+  semimonthly:{n:24, label:"Twice a month", roe:"S", a:25, b:13, c:25}, monthly:{n:12, label:"Monthly", roe:"M", a:13, b:7, c:13}};
+const ROE_REASONS = [["A","Shortage of work / end of contract or season"],["B","Strike or lockout"],["D","Illness or injury"],["E","Quit"],["F","Maternity"],["G","Retirement (mandatory or approved workforce reduction)"],["H","Work-Sharing"],["J","Apprentice training"],["K","Other (explain in block 18)"],["M","Dismissal or suspension"],["N","Leave of absence"],["P","Parental or adoption leave"],["Z","Compassionate care or family caregiver"]];
+const T4_DENTAL = [["1","Not offered any dental insurance or coverage"],["2","Employee only"],["3","Employee, spouse or common-law partner and dependent children"],["4","Employee and spouse or common-law partner"],["5","Employee and dependent children"]];
+const REMITTERS = [["regular","Regular (by the 15th of the next month)"],["quarterly","Quarterly"],["accel1","Accelerated threshold 1 (twice a month)"],["accel2","Accelerated threshold 2 (four times a month)"]];
+
+function ppDefaults(){ return {settings:{remitter:"regular", employerProv:""}, emp:{}, remits:[], roes:[]}; }
+function ensurePayrollPro(){
+  const d = ppDefaults();
+  if(!state.payrollPro || typeof state.payrollPro!=="object" || Array.isArray(state.payrollPro)) state.payrollPro = d;
+  const p = state.payrollPro;
+  p.settings = Object.assign({}, d.settings, p.settings && typeof p.settings==="object" ? p.settings : {});
+  if(!p.emp || typeof p.emp!=="object" || Array.isArray(p.emp)) p.emp = {};
+  ["remits","roes"].forEach(k=>{ if(!Array.isArray(p[k])) p[k] = []; });
+  return p;
+}
+function ppEmp(id){
+  const p = ensurePayrollPro();
+  const prov = p.settings.employerProv || provinceCodeFrom(state.business.location) || "ON";
+  return Object.assign({province:prov, hireDate:"", freq:"biweekly", cppExempt:false, eiExempt:false, dental:"1", vacMode:"accrue"}, p.emp[id]||{});
+}
+function ppRates(year){
+  const y = Number(year);
+  if(PP_RATES[y]) return {...PP_RATES[y], year:y, exact:true};
+  const known = Object.keys(PP_RATES).map(Number).sort((a,b)=>a-b);
+  const use = y < known[0] ? known[0] : known[known.length-1];
+  return {...PP_RATES[use], year:use, exact:false};
+}
+function ppPayDate(r){ return r.payDate || r.periodEnd || ""; }
+function ppYear(r){ return Number(String(ppPayDate(r)).slice(0,4)); }
+// Year-to-date totals for one employee from pay runs paid before this one.
+// beforeRun is the run being worked out ({payDate, created}); runs paid on a
+// later date don't count, so a back-dated pay run gets the right amounts.
+function ppYtd(empId, year, beforeRun){
+  const runs = state.payRuns.filter(r=>r.employeeId===empId && ppYear(r)===year && r.pro && (!beforeRun || r.id!==beforeRun.id) &&
+    (!beforeRun || ppPayDate(r) < ppPayDate(beforeRun) || (ppPayDate(r)===ppPayDate(beforeRun) && (r.created||"") < (beforeRun.created||"9999"))));
+  const s = (k)=>round2(runs.reduce((a, r)=>a + (Number(r[k])||0), 0));
+  return {pensionable:s("pensionable"), insurable:s("insurable"), cpp:s("cpp"), cpp2:s("cpp2"), ei:s("ei"), count:runs.length};
+}
+// CPP, CPP2 and EI on one pay, given what's been deducted so far this year.
+function ppDeductions({gross, vacationPaid=0, freq="biweekly", province="ON", cppExempt=false, eiExempt=false, year, ytd}){
+  const R = ppRates(year);
+  const P = (PP_FREQ[freq]||PP_FREQ.biweekly).n;
+  const earn = round2(Math.max(0, Number(gross)||0) + Math.max(0, Number(vacationPaid)||0));
+  ytd = ytd || {pensionable:0, insurable:0, cpp:0, cpp2:0, ei:0};
+  let cpp = 0, cpp2 = 0, ei = 0, pensionable = 0, insurable = 0;
+  // Quebec employees pay QPP to Revenu Québec, at its own rates: Payroll Pro
+  // leaves those amounts for the owner to enter.
+  if(!cppExempt) pensionable = earn;
+  if(!cppExempt && province!=="QC"){
+    const room = round2(Math.max(0, R.cppMax - ytd.cpp));
+    cpp = Math.min(room, Math.max(0, r2e((earn - R.exempt / P) * R.cpp / 100)));
+    // CPP2 on earnings between the first ceiling (YMPE) and the second (YAMPE)
+    const before = ytd.pensionable, after = before + earn;
+    const band = Math.max(0, Math.min(after, R.yampe) - Math.max(before, R.ympe));
+    cpp2 = Math.min(round2(Math.max(0, R.cpp2Max - ytd.cpp2)), r2e(band * R.cpp2 / 100));
+  }
+  if(!eiExempt){
+    const qc = province==="QC";
+    const rate = qc ? R.eiQc : R.ei, max = qc ? R.eiMaxQc : R.eiMax;
+    insurable = round2(Math.max(0, Math.min(earn, R.mie - ytd.insurable)));
+    ei = Math.min(round2(Math.max(0, max - ytd.ei)), r2e(insurable * rate / 100));
+  }
+  return {earn, pensionable, insurable, cpp:round2(cpp), cpp2:round2(cpp2), ei:round2(ei),
+    erCpp:round2(cpp), erCpp2:round2(cpp2), erEi:r2e(ei * PP_EI_EMPLOYER), rates:R, quebecCpp: province==="QC"};
+}
+function ppYearsOfService(hireDate, onDate){
+  if(!isSaneDateStr(hireDate) || !onDate) return 0;
+  const h = parseDay(hireDate), d = parseDay(onDate);
+  let y = d.getFullYear() - h.getFullYear();
+  if(d.getMonth() < h.getMonth() || (d.getMonth()===h.getMonth() && d.getDate() < h.getDate())) y--;
+  return Math.max(0, y);
+}
+function vacStep(steps, years){ let v = steps[0][1]; steps.forEach(([y, x])=>{ if(years >= y) v = x; }); return v; }
+function vacRule(prov, years, onDate){
+  const base = VAC_RULES[prov] || VAC_RULES.ON;
+  const r = base.before && onDate && onDate < base.before.date ? {...base, ...base.before} : base;
+  const pct = vacStep(r.pct, years);
+  const label = r.pctLabel ? r.pctLabel[[...r.pct].reverse().find(([y])=>years>=y)[0]] : `${pct}%`;
+  const weeks = years < r.weeks[0][0] && typeof r.weeks[0][1] !== "string" ? 0 : vacStep(r.weeks, years);
+  return {pct, label, weeks, name:r.name, u:r.u, note:r.note};
+}
+// Vacation pay earned on each pay run (at the rate for the years of service on
+// that run's pay date), less what was paid out.
+function ppVacation(empId){
+  const e = ppEmp(empId);
+  const runs = state.payRuns.filter(r=>r.employeeId===empId);
+  let earned = 0, paid = 0;
+  runs.forEach(r=>{
+    const yrs = ppYearsOfService(e.hireDate, ppPayDate(r));
+    earned += (Number(r.grossPay)||0) * vacRule(e.province, yrs, ppPayDate(r)).pct / 100;
+    paid += Number(r.vacationPaid)||0;
+  });
+  // Manitoba and Ontario: once the 5th year is complete, another 2% on that
+  // year's pay (6% on all of year 5's wages, not only the pay after it).
+  const rule = VAC_RULES[e.province];
+  let topUp = 0;
+  if(rule && rule.topUp5 && isSaneDateStr(e.hireDate)){
+    const h = parseDay(e.hireDate);
+    const a5 = todayStr(new Date(h.getFullYear()+5, h.getMonth(), h.getDate())), a4 = todayStr(new Date(h.getFullYear()+4, h.getMonth(), h.getDate()));
+    if(a5 <= todayStr()) topUp = round2(runs.filter(r=>ppPayDate(r) >= a4 && ppPayDate(r) < a5).reduce((x, r)=>x + (Number(r.grossPay)||0), 0) * rule.topUp5 / 100);
+  }
+  earned = round2(earned + topUp); paid = round2(paid);
+  const today = vacRule(e.province, ppYearsOfService(e.hireDate, todayStr()), todayStr());
+  return {earned, paid, topUp, topUpName:topUp ? rule.name : "", owing:round2(earned - paid), rule:today, years:ppYearsOfService(e.hireDate, todayStr()), runs:runs.length, hasHire:isSaneDateStr(e.hireDate)};
+}
+function ppAddRun({empId, payDate, periodStart, periodEnd, hours, gross, vacationPaid, cpp, cpp2, ei, incomeTax, other, ppip, qcTax, separation}){
+  const emp = state.employees.find(x=>x.id===empId);
+  if(!emp) return {error:"Pick an employee."};
+  gross = round2(Number(gross)); vacationPaid = round2(Number(vacationPaid)||0);
+  if(!(gross>0) && !(vacationPaid>0)) return {error:"Gross pay has to be more than zero."};
+  if(gross < 0 || vacationPaid < 0) return {error:"Pay can't be less than zero."};
+  if(!isSaneDateStr(payDate)) return {error:"Pick the date the employee is paid."};
+  if(periodStart && !isSaneDateStr(periodStart)) return {error:"The period start date doesn't look right."};
+  if(periodEnd && !isSaneDateStr(periodEnd)) return {error:"The period end date doesn't look right."};
+  if(periodStart && periodEnd && periodStart > periodEnd) return {error:"The period starts after it ends."};
+  const e = ppEmp(empId);
+  const year = Number(payDate.slice(0,4));
+  const qc = e.province==="QC";
+  if(qc && !e.cppExempt && (cpp===undefined || cpp===null || cpp==="")) return {error:"Enter the QPP from Revenu Québec's calculator. Payroll Pro doesn't work out QPP."};
+  const calc = ppDeductions({gross, vacationPaid, freq:e.freq, province:e.province, cppExempt:e.cppExempt, eiExempt:e.eiExempt, year, ytd:ppYtd(empId, year, {payDate})});
+  const num = (v, d)=>{ if(v===undefined || v===null || v==="") return d; const n = round2(Number(v)); return isFinite(n) ? n : NaN; };
+  const run = {id:uid(), pro:true, created:new Date().toISOString(), employeeId:emp.id, employeeName:emp.name, payDate, periodStart:periodStart||"", periodEnd:periodEnd||payDate,
+    hours:hours===""||hours===undefined ? null : Math.max(0, Number(hours)||0), grossPay:gross, vacationPaid,
+    pensionable:calc.pensionable, insurable:calc.insurable,
+    cpp:num(cpp, calc.cpp), cpp2:num(cpp2, calc.cpp2), ei:num(ei, calc.ei), incomeTax:num(incomeTax, 0), otherDeductions:num(other, 0),
+    province:e.province, ppip: qc ? num(ppip, 0) : 0, qcTax: qc ? num(qcTax, 0) : 0, separation:!!separation};
+  if(["cpp","cpp2","ei","incomeTax","otherDeductions","ppip","qcTax"].some(k=>!(run[k]>=0))) return {error:"Deductions can't be less than zero."};
+  run.erCpp = run.cpp; run.erCpp2 = run.cpp2; run.erEi = r2e(run.ei * PP_EI_EMPLOYER);
+  run.netPay = round2(gross + vacationPaid - run.cpp - run.cpp2 - run.ei - run.incomeTax - run.otherDeductions - run.ppip - run.qcTax);
+  if(run.netPay < 0) return {error:"The deductions are more than the pay. Check the amounts."};
+  state.payRuns.push(run);
+  const label = `${emp.name} (${run.periodStart||"—"} to ${run.periodEnd})`;
+  state.finance.transactions.push({id:uid(), type:"expense", category:"Payroll", amount:round2(gross + vacationPaid), date:payDate, notes:`Pay run: ${label}`, payRunId:run.id});
+  const er = round2(run.erCpp + run.erCpp2 + run.erEi);
+  if(er>0) state.finance.transactions.push({id:uid(), type:"expense", category:"Payroll", amount:er, date:payDate, notes:`Employer ${qc ? "QPP" : "CPP"} and EI: ${label}`, payRunId:run.id});
+  logAudit("Payroll Pro", `Pay run for ${emp.name}: gross ${money(gross)}${vacationPaid?`, vacation pay ${money(vacationPaid)}`:""}, net ${money(run.netPay)}`);
+  return {run, calc};
+}
+// Works out CPP, CPP2 and EI again for every pay run of an employee in a
+// year, in pay-date order (after a run is removed or one is added out of
+// order). Quebec QPP was entered by hand and stays. Returns the runs changed.
+function ppFreshDeductions(empId, year){
+  const e = ppEmp(empId);
+  const runs = state.payRuns.filter(r=>r.pro && r.employeeId===empId && ppYear(r)===year).sort((a,b)=>ppPayDate(a).localeCompare(ppPayDate(b)) || (a.created||"").localeCompare(b.created||""));
+  const ytd = {pensionable:0, insurable:0, cpp:0, cpp2:0, ei:0};
+  return runs.map(r=>{
+    const d = ppDeductions({gross:r.grossPay, vacationPaid:r.vacationPaid, freq:e.freq, province:r.province||e.province, cppExempt:e.cppExempt, eiExempt:e.eiExempt, year, ytd:{...ytd}});
+    const qc = (r.province||e.province)==="QC";
+    const fresh = {cpp: qc ? r.cpp : d.cpp, cpp2: qc ? r.cpp2 : d.cpp2, ei:d.ei, pensionable:d.pensionable, insurable:d.insurable};
+    ytd.pensionable += d.pensionable; ytd.insurable += d.insurable; ytd.cpp += fresh.cpp; ytd.cpp2 += fresh.cpp2; ytd.ei += fresh.ei;
+    return {run:r, fresh, differs: ["cpp","cpp2","ei"].some(k=>Math.abs((Number(r[k])||0) - fresh[k]) > 0.004)};
+  });
+}
+function ppRecalcYear(empId, year){
+  let n = 0;
+  ppFreshDeductions(empId, year).forEach(({run, fresh, differs})=>{
+    if(!differs && run.pensionable===fresh.pensionable && run.insurable===fresh.insurable) return;
+    Object.assign(run, fresh);
+    run.erCpp = run.cpp; run.erCpp2 = run.cpp2; run.erEi = r2e(run.ei * PP_EI_EMPLOYER);
+    run.netPay = round2(run.grossPay + (run.vacationPaid||0) - run.cpp - run.cpp2 - run.ei - run.incomeTax - (run.otherDeductions||0) - (run.ppip||0) - (run.qcTax||0));
+    const erTx = state.finance.transactions.find(t=>t.payRunId===run.id && /^Employer/.test(t.notes||""));
+    const er = round2(run.erCpp + run.erCpp2 + run.erEi);
+    if(erTx) erTx.amount = er;
+    n++;
+  });
+  if(n) logAudit("Payroll Pro", `Worked out CPP, CPP2 and EI again on ${n} pay run${n===1?"":"s"} in ${year}`);
+  return n;
+}
+function ppDeleteRun(id){
+  const r = state.payRuns.find(x=>x.id===id);
+  if(!r) return false;
+  state.payRuns = state.payRuns.filter(x=>x.id!==id);
+  state.finance.transactions = state.finance.transactions.filter(t=>t.payRunId!==id);
+  logAudit("Payroll Pro", `Removed pay run for ${r.employeeName} paid ${ppPayDate(r)}`);
+  return true;
+}
+// T4 boxes for one employee and calendar year (by pay date, as the CRA counts).
+function ppT4(empId, year){
+  const lastRun = state.payRuns.filter(r=>r.employeeId===empId).slice(-1)[0];
+  const emp = state.employees.find(x=>x.id===empId) || {name:(lastRun && lastRun.employeeName) || "Former employee", gone:true};
+  const e = ppEmp(empId);
+  const R = ppRates(year);
+  const runs = state.payRuns.filter(r=>r.employeeId===empId && ppYear(r)===year);
+  const s = (f)=>round2(runs.reduce((a, r)=>a + f(r), 0));
+  const box14 = s(r=>(Number(r.grossPay)||0) + (Number(r.vacationPaid)||0));
+  const qc = (runs.find(r=>r.province)||{}).province ? runs.some(r=>r.province==="QC") : e.province==="QC";
+  const pens = s(r=>r.pro ? Number(r.pensionable)||0 : (e.cppExempt ? 0 : Number(r.grossPay)||0));
+  const ins = s(r=>r.pro ? Number(r.insurable)||0 : (e.eiExempt ? 0 : Number(r.grossPay)||0));
+  return {empId, name:emp.name, year, runs:runs.length, notPro:runs.filter(r=>!r.pro).length, province:e.province, dental:e.dental,
+    box10:e.province, box14,
+    box16: qc ? 0 : s(r=>Number(r.cpp)||0), box16A: qc ? 0 : s(r=>Number(r.cpp2)||0),
+    box17: qc ? s(r=>Number(r.cpp)||0) : 0, box17A: qc ? s(r=>Number(r.cpp2)||0) : 0,
+    box18: s(r=>Number(r.ei)||0), box22: s(r=>Number(r.incomeTax)||0),
+    box24: e.eiExempt ? 0 : round2(Math.min(ins, R.mie)), box26: e.cppExempt ? 0 : round2(Math.min(pens, R.yampe)),
+    box28: {cpp:!!e.cppExempt, ei:!!e.eiExempt}, box45:e.dental, box55: qc ? s(r=>Number(r.ppip)||0) : 0, qcTax: qc ? s(r=>Number(r.qcTax)||0) : 0, qc, gone:!!emp.gone,
+    fresh: ppFreshDeductions(empId, year).some(x=>x.differs),
+    erCpp: qc ? 0 : s(r=>Number(r.erCpp)||0), erCpp2: qc ? 0 : s(r=>Number(r.erCpp2)||0), erQpp: qc ? s(r=>Number(r.erCpp)||0) : 0, erQpp2: qc ? s(r=>Number(r.erCpp2)||0) : 0, erEi: s(r=>Number(r.erEi)||0)};
+}
+// Everyone paid in the year, from the pay runs, so someone who has left the
+// roster still gets a slip.
+function ppSlipIds(year){
+  const ids = [];
+  state.payRuns.forEach(r=>{ if(ppYear(r)===year && r.employeeId && !ids.includes(r.employeeId)) ids.push(r.employeeId); });
+  return ids;
+}
+function ppT4Summary(year){
+  const slips = ppSlipIds(year).map(id=>ppT4(id, year));
+  const s = (k)=>round2(slips.reduce((a, t)=>a + (Number(t[k])||0), 0));
+  // Lines 16 and 16A are CPP only (box 16 and 16A); Quebec's QPP goes on the RL-1 Summary.
+  const l14 = s("box14"), l16 = s("box16"), l16A = s("box16A"), l18 = s("box18"), l22 = s("box22");
+  const l27 = s("erCpp"), l27A = s("erCpp2"), l19 = s("erEi");
+  const l80 = round2(l16 + l16A + l27 + l27A + l18 + l19 + l22);
+  const l82 = round2(ensurePayrollPro().remits.filter(r=>String(r.period).slice(0,4)===String(year)).reduce((a, r)=>a + (Number(r.amount)||0), 0));
+  const diff = round2(l80 - l82);
+  const due = parseDay(`${year+1}-02-28`); if(new Date(year+1, 1, 29).getMonth()===1) due.setDate(29);
+  while(due.getDay()===0 || due.getDay()===6) due.setDate(due.getDate()+1);
+  return {year, slips, qcSlips:slips.filter(t=>t.qc).length, l14, l16, l16A, l18, l19, l22, l27, l27A, l80, l82, l84: diff<0 ? -diff : 0, l86: diff>0 ? diff : 0, l88: slips.length, small: Math.abs(diff)<=2 && diff!==0, due: todayStr(due)};
+}
+// Remittance periods for a year, by remitter type.
+function ppAddWorkingDays(d, n){ const x = new Date(d); let k = 0; while(k < n){ x.setDate(x.getDate()+1); if(x.getDay()!==0 && x.getDay()!==6) k++; } return x; }
+// A due date on a Saturday or Sunday moves to the Monday (public holidays
+// aren't counted, so check those against the CRA's list).
+function ppNextBusinessDay(ds){ const d = parseDay(ds); while(d.getDay()===0 || d.getDay()===6) d.setDate(d.getDate()+1); return todayStr(d); }
+function ppRemitPeriods(year, type){
+  const out = [];
+  const last = (y, m)=>new Date(y, m+1, 0).getDate();
+  const ds = (y, m, d)=>todayStr(new Date(y, m, d));
+  if(type==="quarterly"){
+    [[0,"Jan to Mar",3],[3,"Apr to Jun",6],[6,"Jul to Sep",9],[9,"Oct to Dec",12]].forEach(([m, l, dm], i)=>out.push({key:`${year}-Q${i+1}`, label:`${l} ${year}`, start:ds(year, m, 1), end:ds(year, m+2, last(year, m+2)), due:ds(year, dm, 15)}));
+  }else if(type==="accel1"){
+    for(let m=0;m<12;m++){
+      out.push({key:`${year}-${String(m+1).padStart(2,"0")}a`, label:`${CRA_MONTHS[m]} 1 to 15, ${year}`, start:ds(year, m, 1), end:ds(year, m, 15), due:ds(year, m, 25)});
+      out.push({key:`${year}-${String(m+1).padStart(2,"0")}b`, label:`${CRA_MONTHS[m]} 16 to ${last(year, m)}, ${year}`, start:ds(year, m, 16), end:ds(year, m, last(year, m)), due:ds(year, m+1, 10)});
+    }
+  }else if(type==="accel2"){
+    for(let m=0;m<12;m++){
+      const cuts = [[1,7],[8,14],[15,21],[22,last(year, m)]];
+      cuts.forEach(([a, b], i)=>out.push({key:`${year}-${String(m+1).padStart(2,"0")}-${i+1}`, label:`${CRA_MONTHS[m]} ${a} to ${b}, ${year}`, start:ds(year, m, a), end:ds(year, m, b), due:todayStr(ppAddWorkingDays(new Date(year, m, b), 3))}));
+    }
+  }else{
+    for(let m=0;m<12;m++) out.push({key:`${year}-${String(m+1).padStart(2,"0")}`, label:`${CRA_MONTHS[m]} ${year}`, start:ds(year, m, 1), end:ds(year, m, last(year, m)), due:ds(year, m+1, 15)});
+  }
+  out.forEach(x=>{ x.due = ppNextBusinessDay(x.due); });
+  return out;
+}
+function ppRemittances(year){
+  const p = ensurePayrollPro();
+  const periods = ppRemitPeriods(year, p.settings.remitter);
+  const today = todayStr();
+  return periods.map(per=>{
+    const runs = state.payRuns.filter(r=>r.pro && ppPayDate(r)>=per.start && ppPayDate(r)<=per.end);
+    const isQc = (r)=>(r.province || ppEmp(r.employeeId).province)==="QC";
+    // To the CRA: CPP (not Quebec's QPP), EI and federal income tax, with the employer's share.
+    const owed = round2(runs.reduce((a, r)=>a + (isQc(r) ? 0 : r.cpp + r.cpp2 + r.erCpp + r.erCpp2) + r.ei + r.incomeTax + r.erEi, 0));
+    const rq = round2(runs.filter(isQc).reduce((a, r)=>a + r.cpp + r.cpp2 + r.erCpp + r.erCpp2 + (r.ppip||0) + (r.qcTax||0), 0));
+    const paid = round2(p.remits.filter(x=>x.period===per.key).reduce((a, x)=>a + (Number(x.amount)||0), 0));
+    const left = round2(owed - paid);
+    const status = owed===0 && paid===0 ? "none" : left<=0.005 ? "paid" : per.due < today ? "late" : "due";
+    return {...per, runs:runs.length, owed, rq, paid, left, status};
+  });
+}
+// The pay periods for an ROE, newest first, ending with the final period:
+// every period counts, and one with no pay is $0.00 (Service Canada's rule).
+function ppPeriodsBack(finalEnd, freq, count){
+  const out = []; let end = parseDay(finalEnd);
+  const lastOfMonth = (d)=>new Date(d.getFullYear(), d.getMonth()+1, 0).getDate();
+  for(let i = 0; i < count; i++){
+    let start;
+    if(freq==="weekly" || freq==="biweekly"){ const n = freq==="weekly" ? 7 : 14; start = new Date(end); start.setDate(start.getDate()-n+1); out.push({start:todayStr(start), end:todayStr(end)}); end = new Date(start); end.setDate(end.getDate()-1); }
+    else if(freq==="semimonthly"){
+      if(end.getDate() <= 15){ start = new Date(end.getFullYear(), end.getMonth(), 1); out.push({start:todayStr(start), end:todayStr(end)}); end = new Date(end.getFullYear(), end.getMonth(), 0); }
+      else { start = new Date(end.getFullYear(), end.getMonth(), 16); out.push({start:todayStr(start), end:todayStr(end)}); end = new Date(end.getFullYear(), end.getMonth(), 15); }
+    } else { start = new Date(end.getFullYear(), end.getMonth(), 1); out.push({start:todayStr(start), end:todayStr(end)}); end = new Date(end.getFullYear(), end.getMonth(), 0); }
+  }
+  return out;
+}
+function ppRoe(empId, {lastDay, finalEnd, reason, firstDay}={}){
+  const e = ppEmp(empId);
+  const f = PP_FREQ[e.freq] || PP_FREQ.biweekly;
+  const first = isSaneDateStr(firstDay) ? firstDay : (isSaneDateStr(e.hireDate) ? e.hireDate : "");
+  // Only pay since the first day worked (block 10) counts.
+  const all = state.payRuns.filter(r=>r.employeeId===empId && (!first || (r.periodEnd||ppPayDate(r)) >= first)).sort((a,b)=>(b.periodEnd||"").localeCompare(a.periodEnd||""));
+  const ins = (r)=>r.pro ? (Number(r.insurable)||0) : (Number(r.grossPay)||0);
+  const last = isSaneDateStr(lastDay) ? lastDay : (all[0] && all[0].periodEnd) || "";
+  const fin = isSaneDateStr(finalEnd) ? finalEnd : last;
+  let block15A = 0, block15B = 0, block15C = [], hoursMissing = 0, block17A = 0;
+  if(fin){
+    const periods = ppPeriodsBack(fin, e.freq, f.c).filter(p=>!first || p.end >= first);
+    periods.forEach((p, i)=>{
+      const inP = all.filter(r=>{ const d = r.periodEnd || ppPayDate(r); return d >= p.start && d <= p.end; });
+      const amount = round2(inP.reduce((a, r)=>a + ins(r), 0));
+      const hrs = inP.reduce((a, r)=>a + (Number(r.hours)||0), 0);
+      if(i < f.a){ block15A += hrs; if(amount > 0 && !hrs) hoursMissing++; }
+      if(i < f.b) block15B += amount;
+      block15C.push({pp:i+1, start:p.start, end:p.end, amount});
+    });
+    // 17A: vacation pay paid because the job ended (on the final pay, or a
+    // run marked as the separation pay), plus anything still owing.
+    block17A = round2(all.filter(r=>r.separation || ((r.periodEnd||"") >= (periods[0]||{}).start && (r.periodEnd||"") <= fin)).reduce((a, r)=>a + (Number(r.vacationPaid)||0), 0));
+  }
+  // Vacation pay still owing is paid because the job ended: it goes in 17A
+  // and, being insurable, in 15B and in 15C's pay period 1 too (ROE guide,
+  // blocks 15C and 17).
+  const vac = ppVacation(empId);
+  if(vac.owing > 0){
+    block17A = round2(block17A + vac.owing);
+    if(block15C.length){ block15C[0].amount = round2(block15C[0].amount + vac.owing); block15B += vac.owing; }
+  }
+  let deadline = "";
+  if(fin){
+    const d1 = addDaysTo(fin, 5);
+    if(e.freq==="monthly" && last){ const d2 = addDaysTo(last, 1 + 15); deadline = todayStr(d1 < d2 ? d1 : d2); }
+    else deadline = todayStr(d1);
+  }
+  const emp = state.employees.find(x=>x.id===empId) || {name:(all[0]||{}).employeeName || ""};
+  return {name:emp.name, block6:`${f.roe} (${f.label})`, block10:first, block11:last, block12:fin,
+    block15A:round2(block15A), hoursMissing, block15B:round2(block15B), block15C, limits:f,
+    block16: reason || "", block17A, vacOwing: Math.max(0, vac.owing), deadline, runs:all.length};
+}
+
+let ppView = "run";
+let ppYearSel = 0;
+function ppDefaultYear(){ const d = new Date(); return d.getMonth() < 2 ? d.getFullYear()-1 : d.getFullYear(); }
+function ppTabs(){
+  const views = [["run","Pay runs"],["people","Employees"],["remit","Remittances"],["vac","Vacation pay"],["t4","T4 slips"],["summary","T4 Summary"],["roe","ROE"]];
+  return `<div class="chip-row no-print" role="group" aria-label="Payroll Pro sections" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">${views.map(([id, l])=>`<button type="button" class="btn ${ppView===id?"primary":"ghost"} small" data-ppview="${id}" ${ppView===id?'aria-current="page"':""}>${l}</button>`).join("")}</div>`;
+}
+const PP_WORKSHEET_NOTE = `<div class="warn-box" id="ppWorksheetNote"><strong>Worksheets only.</strong> Payroll Pro works out the numbers; it never files or sends anything to the CRA or Service Canada. File T4s and ROEs yourself (or with your bookkeeper) and check the amounts against the CRA's own calculator.</div>`;
+function ppYearChips(years){
+  return `<div class="chip-row" role="group" aria-label="Year" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">${years.map(y=>`<button type="button" class="btn ${y===ppYearSel?"primary":"ghost"} small" data-ppyear="${y}">${y}</button>`).join("")}</div>`;
+}
+function ppYearsWithRuns(){
+  const ys = new Set([new Date().getFullYear(), ppDefaultYear()]);
+  state.payRuns.forEach(r=>{ const y = ppYear(r); if(y>1990) ys.add(y); });
+  return [...ys].sort((a,b)=>b-a).slice(0,6);
+}
+function renderPayrollPro(panel){
+  if(!addonUnlocked()) return renderAddonLocked(panel, "payroll");
+  ensurePayrollPro();
+  if(!ppYearSel) ppYearSel = ppDefaultYear();
+  panel.innerHTML = `
+    <div class="toprow no-print"><div><h2 class="title" style="margin-bottom:2px;">Payroll Pro</h2>
+    <p class="sub" style="margin:0;">CPP, CPP2 and EI on every pay run, T4 slips and Summary, ROE worksheets, vacation pay and remittance due dates. Rates from canada.ca, checked ${PP_CHECKED}.</p></div></div>
+    ${ppTabs()}
+    ${PP_WORKSHEET_NOTE}
+    <div id="ppBody"></div>`;
+  panel.querySelectorAll("[data-ppview]").forEach(b=>b.onclick = ()=>{ ppView = b.dataset.ppview; renderPayrollPro(panel); });
+  const body = document.getElementById("ppBody");
+  const views = {run:renderPpRuns, people:renderPpPeople, remit:renderPpRemit, vac:renderPpVac, t4:renderPpT4, summary:renderPpSummary, roe:renderPpRoe};
+  (views[ppView] || renderPpRuns)(body, panel);
+  body.querySelectorAll("[data-ppyear]").forEach(b=>b.onclick = ()=>{ ppYearSel = Number(b.dataset.ppyear); renderPayrollPro(panel); });
+}
+function renderPpRuns(body, panel){
+  const emp = [...state.employees].sort((a,b)=>a.name.localeCompare(b.name));
+  const runs = state.payRuns.filter(r=>r.pro).sort((a,b)=>ppPayDate(b).localeCompare(ppPayDate(a)));
+  if(!emp.length){ body.innerHTML = `<div class="empty" id="ppNoEmp">Add your employees on Employees & Payroll first, then set their province and pay schedule on Employees here.<br><br><button type="button" class="btn primary" id="ppToRoster">Go to Employees & Payroll</button></div>`; document.getElementById("ppToRoster").onclick = ()=>goTab("payroll"); return; }
+  body.innerHTML = `
+    <form class="inline-form" id="ppRunForm">
+      <div class="row" style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;">
+        <div class="field"><label for="pr_emp">Employee</label><select id="pr_emp">${emp.map(e=>`<option value="${e.id}">${escapeHtml(e.name)}</option>`).join("")}</select></div>
+        <div class="field"><label for="pr_pay">Pay date</label><input id="pr_pay" type="date" value="${todayStr()}" required></div>
+        <div class="field"><label for="pr_start">Period start</label><input id="pr_start" type="date"></div>
+        <div class="field"><label for="pr_end">Period end</label><input id="pr_end" type="date"></div>
+      </div>
+      <div class="row" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+        <div class="field"><label for="pr_hours">Hours (insurable)</label><input id="pr_hours" type="number" min="0" step="0.25" inputmode="decimal"></div>
+        <div class="field"><label for="pr_gross">Gross pay</label><input id="pr_gross" type="number" min="0" step="0.01" inputmode="decimal" required></div>
+        <div class="field"><label for="pr_vac">Vacation pay paid now</label><input id="pr_vac" type="number" min="0" step="0.01" value="0" inputmode="decimal"></div>
+      </div>
+      <div><button type="button" class="btn ghost small" id="pr_calc">Work out CPP, CPP2 and EI</button> <span class="sub" id="pr_info"></span></div>
+      <div class="row" style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:8px;">
+        <div class="field"><label for="pr_cpp" id="pr_cppLabel">CPP</label><input id="pr_cpp" type="number" min="0" step="0.01" inputmode="decimal"></div>
+        <div class="field"><label for="pr_cpp2" id="pr_cpp2Label">CPP2</label><input id="pr_cpp2" type="number" min="0" step="0.01" inputmode="decimal"></div>
+        <div class="field"><label for="pr_ei">EI</label><input id="pr_ei" type="number" min="0" step="0.01" inputmode="decimal"></div>
+        <div class="field"><label for="pr_tax"><span id="pr_taxLabel">Income tax</span> <a href="${PP_SOURCES.pdoc.u}" target="_blank" rel="noopener" style="font-weight:400;">(from PDOC)</a></label><input id="pr_tax" type="number" min="0" step="0.01" inputmode="decimal"></div>
+        <div class="field"><label for="pr_other">Other deductions</label><input id="pr_other" type="number" min="0" step="0.01" value="0" inputmode="decimal"></div>
+      </div>
+      <div class="row" id="pr_qcRow" style="display:none;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field"><label for="pr_ppip">QPIP premium (from Revenu Québec)</label><input id="pr_ppip" type="number" min="0" step="0.01" value="0" inputmode="decimal"></div>
+        <div class="field"><label for="pr_qctax">Quebec income tax (from Revenu Québec)</label><input id="pr_qctax" type="number" min="0" step="0.01" value="0" inputmode="decimal"></div>
+      </div>
+      <label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" id="pr_sep"> This is the last pay: the job is ending (vacation pay on it goes in ROE block 17A)</label>
+      <div class="sub" id="pr_net" style="margin:4px 0 8px;"></div>
+      <div id="pr_msg" role="alert" class="sub" style="color:var(--error);"></div>
+      <button class="btn primary" type="submit">Save pay run</button>
+    </form>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 8px;"><button class="btn ghost small" data-csv="payrollpro" ${runs.length?"":"disabled"}>Export pay runs CSV</button></div>
+    <table>
+      <thead><tr><th>Employee</th><th>Paid</th><th style="text-align:right;">Gross</th><th style="text-align:right;">CPP / CPP2</th><th style="text-align:right;">EI</th><th style="text-align:right;">Tax</th><th style="text-align:right;">Net</th><th></th></tr></thead>
+      <tbody id="ppRunList">${runs.length ? runs.map(r=>`<tr><td>${escapeHtml(r.employeeName)}</td><td>${ppPayDate(r)}</td><td style="text-align:right;">${money(r.grossPay + (r.vacationPaid||0))}</td>
+        <td style="text-align:right;">${money(r.cpp)} / ${money(r.cpp2)}</td><td style="text-align:right;">${money(r.ei)}</td><td style="text-align:right;">${money(r.incomeTax)}</td><td style="text-align:right;">${money(r.netPay)}</td>
+        <td><button class="btn ghost small" data-ppdel="${r.id}">Remove</button></td></tr>`).join("") : `<tr><td colspan="8"><div class="empty">No Payroll Pro pay runs yet.</div></td></tr>`}</tbody>
+    </table>
+    <p class="sub" style="font-size:.8rem;">Pay runs logged on Employees & Payroll before you had Payroll Pro show on T4s and ROEs as gross pay, with no deductions. Income tax depends on each employee's TD1 claim and province, so take it from the CRA's <a href="${PP_SOURCES.pdoc.u}" target="_blank" rel="noopener">PDOC</a>.</p>`;
+  const f = (id)=>document.getElementById(id);
+  const empSel = f("pr_emp");
+  const setLabels = ()=>{ const e = ppEmp(empSel.value); const qc = e.province==="QC"; f("pr_cppLabel").textContent = qc ? "QPP (enter it)" : "CPP"; f("pr_cpp2Label").textContent = qc ? "QPP2 (enter it)" : "CPP2"; f("pr_taxLabel").textContent = qc ? "Federal income tax" : "Income tax"; f("pr_qcRow").style.display = qc ? "grid" : "none"; };
+  const suggest = ()=>{
+    const emp = state.employees.find(x=>x.id===empSel.value); if(!emp) return;
+    const h = parseFloat(f("pr_hours").value);
+    if(emp.payType==="hourly" && h) f("pr_gross").value = (h*emp.rate).toFixed(2);
+    else if(emp.payType!=="hourly" && !f("pr_gross").value) f("pr_gross").value = Number(emp.rate||0).toFixed(2);
+  };
+  const calc = ()=>{
+    const e = ppEmp(empSel.value);
+    const pay = f("pr_pay").value, year = Number(String(pay).slice(0,4)) || new Date().getFullYear();
+    const d = ppDeductions({gross:f("pr_gross").value, vacationPaid:f("pr_vac").value, freq:e.freq, province:e.province, cppExempt:e.cppExempt, eiExempt:e.eiExempt, year, ytd:ppYtd(empSel.value, year)});
+    f("pr_cpp").value = d.cpp.toFixed(2); f("pr_cpp2").value = d.cpp2.toFixed(2); f("pr_ei").value = d.ei.toFixed(2);
+    f("pr_info").textContent = `${d.rates.exact ? "" : `Foreman doesn't have ${year} rates yet, so these use ${d.rates.year}. `}${PP_FREQ[e.freq].label} pay, ${e.province}${e.province==="QC" ? ": enter QPP from Revenu Québec's calculator" : ""}. You pay ${money(d.erCpp + d.erCpp2 + d.erEi)} on top as the employer's share.`;
+    net();
+  };
+  const net = ()=>{
+    const n = (id)=>Number(f(id).value)||0;
+    const qc = ppEmp(empSel.value).province==="QC";
+    const total = round2(n("pr_gross") + n("pr_vac") - n("pr_cpp") - n("pr_cpp2") - n("pr_ei") - n("pr_tax") - n("pr_other") - (qc ? n("pr_ppip") + n("pr_qctax") : 0));
+    f("pr_net").innerHTML = `Net pay: <strong>${money(total)}</strong>`;
+  };
+  empSel.onchange = ()=>{ setLabels(); f("pr_gross").value = ""; suggest(); };
+  f("pr_hours").oninput = suggest;
+  f("pr_calc").onclick = calc;
+  ["pr_gross","pr_vac","pr_cpp","pr_cpp2","pr_ei","pr_tax","pr_other","pr_ppip","pr_qctax"].forEach(id=>f(id).addEventListener("input", net));
+  setLabels(); suggest(); net();
+  f("ppRunForm").onsubmit = (e)=>{
+    e.preventDefault();
+    if(f("pr_cpp").value==="" && f("pr_ei").value==="" && ppEmp(empSel.value).province!=="QC") calc();
+    const r = ppAddRun({empId:empSel.value, payDate:f("pr_pay").value, periodStart:f("pr_start").value, periodEnd:f("pr_end").value, hours:f("pr_hours").value,
+      gross:f("pr_gross").value, vacationPaid:f("pr_vac").value, cpp:f("pr_cpp").value, cpp2:f("pr_cpp2").value, ei:f("pr_ei").value, incomeTax:f("pr_tax").value, other:f("pr_other").value, ppip:f("pr_ppip").value, qcTax:f("pr_qctax").value, separation:f("pr_sep").checked});
+    if(r.error){ f("pr_msg").textContent = r.error; return; }
+    saveState(); renderPayrollPro(panel); flashSaved(`Saved: net pay ${money(r.run.netPay)}`);
+  };
+  body.querySelectorAll("[data-ppdel]").forEach(b=>b.onclick = ()=>{
+    const r = state.payRuns.find(x=>x.id===b.dataset.ppdel); if(!r) return;
+    rememberUndo(`Removed pay run for ${r.employeeName}`);
+    ppDeleteRun(r.id); saveState(); renderPayrollPro(panel);
+  });
+}
+function renderPpPeople(body, panel){
+  const p = ensurePayrollPro();
+  const emp = [...state.employees].sort((a,b)=>a.name.localeCompare(b.name));
+  const provOpts = (sel)=>POS_PROVINCES.map(([c, n])=>`<option value="${c}" ${sel===c?"selected":""}>${n}</option>`).join("") + `<option value="FED" ${sel==="FED"?"selected":""}>Federally regulated (Canada Labour Code)</option>`;
+  body.innerHTML = `
+    <form class="inline-form" id="ppSetForm" style="max-width:640px;">
+      <div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field"><label for="pps_rem">Remitter type</label><select id="pps_rem">${REMITTERS.map(([v, l])=>`<option value="${v}" ${p.settings.remitter===v?"selected":""}>${l}</option>`).join("")}</select></div>
+        <div class="field"><label for="pps_prov">Usual province for new employees</label><select id="pps_prov"><option value="">From Business Setup</option>${provOpts(p.settings.employerProv)}</select></div>
+      </div>
+      <button class="btn primary small" type="submit">Save</button> <a href="${PP_SOURCES.remit.u}" target="_blank" rel="noopener" class="sub">Which remitter am I?</a>
+    </form>
+    ${emp.length ? emp.map(e=>{ const x = ppEmp(e.id); const k = e.id; return `<form class="inline-form pp-emp" data-ppemp="${k}">
+      <h3 style="font-size:.95rem;margin:0 0 8px;">${escapeHtml(e.name)}${e.role ? ` <span class="sub">· ${escapeHtml(e.role)}</span>` : ""}</h3>
+      <div class="row" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+        <div class="field"><label for="pe_prov_${k}">Province of employment</label><select id="pe_prov_${k}" data-f="province">${provOpts(x.province)}</select></div>
+        <div class="field"><label for="pe_hire_${k}">Hire date</label><input id="pe_hire_${k}" data-f="hireDate" type="date" value="${escapeHtml(x.hireDate)}"></div>
+        <div class="field"><label for="pe_freq_${k}">Pay schedule</label><select id="pe_freq_${k}" data-f="freq">${Object.entries(PP_FREQ).map(([v, o])=>`<option value="${v}" ${x.freq===v?"selected":""}>${o.label}</option>`).join("")}</select></div>
+      </div>
+      <div class="row" style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;align-items:end;">
+        <div class="field"><label for="pe_dent_${k}">T4 box 45: employer-offered dental benefits</label><select id="pe_dent_${k}" data-f="dental">${T4_DENTAL.map(([v, l])=>`<option value="${v}" ${x.dental===v?"selected":""}>${v}: ${l}</option>`).join("")}</select></div>
+        <label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" data-f="cppExempt" ${x.cppExempt?"checked":""}> No CPP (exempt)</label>
+        <label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" data-f="eiExempt" ${x.eiExempt?"checked":""}> No EI (exempt)</label>
+      </div>
+      <button class="btn ghost small" type="submit">Save ${escapeHtml(e.name)}</button></form>`; }).join("")
+    : `<div class="empty">No employees yet. Add them on Employees & Payroll.</div>`}
+    <p class="sub" style="font-size:.8rem;">CPP doesn't apply before an employee turns 18, after 70, or while they get a CPP disability pension. Some employment, like a close relative in some cases, isn't insurable for EI. The CRA's pages explain who is exempt.</p>`;
+  document.getElementById("ppSetForm").onsubmit = (e)=>{ e.preventDefault(); p.settings.remitter = document.getElementById("pps_rem").value; p.settings.employerProv = document.getElementById("pps_prov").value; logAudit("Payroll Pro", "Changed payroll settings"); saveState(); renderPayrollPro(panel); };
+  body.querySelectorAll("[data-ppemp]").forEach(form=>form.onsubmit = (ev)=>{
+    ev.preventDefault();
+    const id = form.dataset.ppemp; const o = {};
+    form.querySelectorAll("[data-f]").forEach(i=>{ o[i.dataset.f] = i.type==="checkbox" ? i.checked : i.value; });
+    if(o.hireDate && !isSaneDateStr(o.hireDate)){ flashSaveError("That hire date doesn't look right."); return; }
+    if(o.hireDate && o.hireDate > todayStr()){ flashSaveError("The hire date is in the future."); return; }
+    p.emp[id] = Object.assign({}, p.emp[id]||{}, o);
+    const name = (state.employees.find(x=>x.id===id)||{}).name;
+    logAudit("Payroll Pro", `Updated payroll details for ${name}`);
+    saveState(); renderPayrollPro(panel); flashSaved(`Saved ${name}`);
+  });
+}
+function renderPpRemit(body, panel){
+  const p = ensurePayrollPro();
+  const list = ppRemittances(ppYearSel);
+  const shown = list.filter(x=>x.status!=="none" || x.start <= todayStr());
+  const flag = {paid:["ok","Paid"], late:["crit","Late"], due:["warn","Due"], none:["", "Nothing owed"]};
+  body.innerHTML = `${ppYearChips(ppYearsWithRuns())}
+    <p class="sub">${escapeHtml((REMITTERS.find(r=>r[0]===p.settings.remitter)||REMITTERS[0])[1])} remitter. Each amount is the employees' CPP, CPP2, EI and income tax plus your share of CPP, CPP2 and EI (1.4 times the EI). A due date on a weekend moves to the Monday; check public holidays yourself. <a href="${PP_SOURCES.t4001.u}" target="_blank" rel="noopener">CRA due dates (T4001)</a>.</p>
+    ${p.settings.remitter==="accel2" ? `<p class="sub" style="font-size:.8rem;">Threshold 2 due dates here count three working days and skip weekends but not holidays. Check them against the CRA's dates.</p>` : ""}
+    ${shown.some(x=>x.rq>0) ? `<p class="sub" id="ppRqNote">Quebec employees' QPP, QPIP and Quebec income tax go to Revenu Québec, not the CRA, so they're left out of the CRA amount and shown on their own. Add your employer QPIP and other Revenu Québec contributions from Revenu Québec's own tools.</p>` : ""}
+    <table><thead><tr><th>Period</th><th>Due</th><th style="text-align:right;">Owed to the CRA</th><th style="text-align:right;">Paid</th><th>Status</th>${shown.some(x=>x.rq>0) ? `<th style="text-align:right;">Revenu Québec</th>` : ""}<th></th></tr></thead>
+    <tbody id="ppRemitList">${shown.map(x=>`<tr><td>${escapeHtml(x.label)}</td><td>${x.due}</td><td style="text-align:right;">${money(x.owed)}</td><td style="text-align:right;">${money(x.paid)}</td>
+      <td>${x.status==="none" ? `<span class="sub">Nothing owed</span>` : `<span class="doc-flag ${flag[x.status][0]}">${flag[x.status][1]}${x.status!=="paid" ? ` ${money(x.left)}` : ""}</span>`}</td>${shown.some(y=>y.rq>0) ? `<td style="text-align:right;">${x.rq ? money(x.rq) : ""}</td>` : ""}
+      <td>${x.owed>0 && x.left>0.005 ? `<button class="btn ghost small" data-ppremit="${x.key}" data-left="${x.left}">Record payment</button>` : ""}</td></tr>`).join("") || `<tr><td colspan="6"><div class="empty">Nothing to remit in ${ppYearSel}.</div></td></tr>`}</tbody></table>
+    ${p.remits.filter(r=>String(r.period).startsWith(String(ppYearSel))).length ? `<h3 style="font-size:.9rem;margin:18px 0 8px;">Payments recorded</h3><table><tbody>${p.remits.filter(r=>String(r.period).startsWith(String(ppYearSel))).map(r=>`<tr><td>${escapeHtml(r.paidOn||"")}</td><td>${escapeHtml(r.period)}</td><td style="text-align:right;">${money(r.amount)}</td><td>${escapeHtml(r.note||"")}</td><td><button class="btn ghost small" data-ppremdel="${r.id}">Remove</button></td></tr>`).join("")}</tbody></table>` : ""}`;
+  body.querySelectorAll("[data-ppremit]").forEach(b=>b.onclick = ()=>{
+    openSheet(`<button type="button" class="sheet-close" aria-label="Close">×</button><h3 id="sheetTitle">Record a remittance</h3>
+      <form id="ppRemForm" class="inline-form" style="margin:0;"><div class="field"><label for="rm_amt">Amount sent to the CRA</label><input id="rm_amt" type="number" min="0.01" step="0.01" value="${b.dataset.left}" inputmode="decimal"></div>
+      <div class="field"><label for="rm_date">Paid on</label><input id="rm_date" type="date" value="${todayStr()}"></div>
+      <div class="field"><label for="rm_note">Note (optional)</label><input id="rm_note" placeholder="e.g. confirmation number"></div>
+      <div id="rm_msg" role="alert" class="sub" style="color:var(--error);"></div><button class="btn primary" type="submit">Save</button></form>`, b);
+    document.getElementById("ppRemForm").onsubmit = (e)=>{
+      e.preventDefault();
+      const amt = round2(parseFloat(document.getElementById("rm_amt").value)), on = document.getElementById("rm_date").value;
+      if(!(amt>0)){ document.getElementById("rm_msg").textContent = "Enter an amount above zero."; return; }
+      if(!isSaneDateStr(on)){ document.getElementById("rm_msg").textContent = "Pick the date you paid."; return; }
+      p.remits.push({id:uid(), period:b.dataset.ppremit, amount:amt, paidOn:on, note:document.getElementById("rm_note").value.trim().slice(0,120)});
+      // Nothing goes to Finance: the pay and the employer's share were counted on each pay run.
+      logAudit("Payroll Pro", `Recorded CRA remittance ${money(amt)} for ${b.dataset.ppremit}`);
+      saveState(); closeSheet(); renderPayrollPro(panel);
+    };
+  });
+  body.querySelectorAll("[data-ppremdel]").forEach(b=>b.onclick = ()=>{ p.remits = p.remits.filter(r=>r.id!==b.dataset.ppremdel); logAudit("Payroll Pro", "Removed a recorded remittance"); saveState(); renderPayrollPro(panel); });
+}
+function renderPpVac(body, panel){
+  const emp = [...state.employees].sort((a,b)=>a.name.localeCompare(b.name));
+  body.innerHTML = `
+    <table><thead><tr><th>Employee</th><th>Province</th><th>Service</th><th>Rate now</th><th>Time off</th><th style="text-align:right;">Earned</th><th style="text-align:right;">Paid</th><th style="text-align:right;">Owing</th></tr></thead>
+    <tbody id="ppVacList">${emp.length ? emp.map(e=>{ const v = ppVacation(e.id); const x = ppEmp(e.id); return `<tr><td>${escapeHtml(e.name)}</td><td>${escapeHtml(x.province)}</td>
+      <td>${v.hasHire ? `${v.years} yr${v.years===1?"":"s"}` : `<span class="sub">add hire date</span>`}</td><td>${escapeHtml(v.rule.label)}</td>
+      <td>${typeof v.rule.weeks==="string" ? escapeHtml(v.rule.weeks) : v.rule.weeks ? `${v.rule.weeks} weeks` : "After 1 year"}</td>
+      <td style="text-align:right;">${money(v.earned)}</td><td style="text-align:right;">${money(v.paid)}</td><td style="text-align:right;"><strong>${v.owing>=0 ? money(v.owing) : "$0.00"}</strong>${v.owing<0 ? `<div class="sub" style="font-size:.75rem;">${money(-v.owing)} more paid than earned</div>` : ""}${v.topUp ? `<div class="sub" style="font-size:.75rem;">includes ${escapeHtml(v.topUpName)}'s extra 2% on year 5: ${money(v.topUp)}</div>` : ""}</td></tr>`; }).join("") : `<tr><td colspan="8"><div class="empty">No employees yet.</div></td></tr>`}</tbody></table>
+    <p class="sub" style="font-size:.8rem;">Earned is worked out on gross pay from every logged pay run, at the rate for the years of service on each pay date. Some provinces leave out overtime, holiday pay or bonuses (see the notes), so check the base for your people.</p>
+    <h3 style="font-size:.95rem;margin:18px 0 8px;">Minimum vacation pay in every province and territory</h3>
+    <table id="vacRules"><thead><tr><th>Where</th><th>Vacation pay</th><th>Time off</th><th>Notes</th></tr></thead><tbody>
+    ${Object.entries(VAC_RULES).map(([c, r])=>`<tr><td><a href="${r.u}" target="_blank" rel="noopener">${escapeHtml(r.name)}</a></td>
+      <td>${r.pct.map(([y, p], i)=>`${r.pctLabel ? r.pctLabel[y] : p+"%"}${i ? ` after ${y} years` : (r.pct.length>1 ? " to start" : " every year")}`).join("; ")}</td>
+      <td>${r.weeks.map(([y, w])=>`${typeof w==="string" ? w : w+" weeks"}${y ? ` after ${y} year${y===1?"":"s"}` : " in the first year"}`).join("; ")}</td>
+      <td class="sub">${escapeHtml(r.note||"")}</td></tr>`).join("")}</tbody></table>
+    <p class="sub" style="font-size:.8rem;">Read on each government's own site on ${PP_CHECKED}. Rules for special industries and union agreements can give more.</p>`;
+}
+function ppT4Row(box, label, value, note){ return `<tr><td><strong>${box}</strong></td><td>${label}${note ? `<div class="sub" style="font-size:.78rem;">${note}</div>` : ""}</td><td style="text-align:right;">${typeof value==="number" ? money(value) : escapeHtml(value)}</td></tr>`; }
+function ppT4Html(t){
+  const qc = t.province==="QC";
+  return `<table class="pp-t4"><thead><tr><th style="width:60px;">Box</th><th>What it is</th><th style="text-align:right;">Amount</th></tr></thead><tbody>
+    ${ppT4Row("10","Province of employment", t.box10)}
+    ${ppT4Row("12","Social insurance number", "From the employee", "Foreman doesn't keep SINs. Copy it from their TD1 onto the real slip.")}
+    ${ppT4Row("14","Employment income", t.box14, "Gross pay plus vacation pay. Add taxable benefits and controlled tips if you have them.")}
+    ${qc ? ppT4Row("17","Employee's QPP contributions", t.box17) + ppT4Row("17A","Employee's second QPP contributions", t.box17A) : ppT4Row("16","Employee's CPP contributions", t.box16) + ppT4Row("16A","Employee's second CPP contributions", t.box16A)}
+    ${ppT4Row("18","Employee's EI premiums", t.box18)}
+    ${ppT4Row("22","Income tax deducted", t.box22)}
+    ${ppT4Row("24","EI insurable earnings", t.box24, "Never blank: 0 if there are none.")}
+    ${ppT4Row("26","CPP/QPP pensionable earnings", t.box26, "Never blank: 0 if there are none.")}
+    ${ppT4Row("28","Exempt", `${t.box28.cpp ? "CPP/QPP " : ""}${t.box28.ei ? "EI" : ""}`.trim() || "None")}
+    ${ppT4Row("45","Employer-offered dental benefits", `Code ${t.box45}`)}
+    ${qc ? ppT4Row("55","Employee's PPIP premiums", t.box55, "The QPIP premiums you entered.") + ppT4Row("56","PPIP insurable earnings", "From Revenu Québec", "Payroll Pro doesn't work out QPIP; use Revenu Québec's figures.") : ""}
+  </tbody></table>
+  ${qc ? `<p class="sub" style="font-size:.78rem;">Quebec: box 22 is federal income tax only. QPP, QPIP and the ${money(t.qcTax)} of Quebec income tax also go on the employee's RL-1 slip for Revenu Québec.</p>` : ""}`;
+}
+function renderPpT4(body, panel){
+  const slips = ppSlipIds(ppYearSel).map(id=>ppT4(id, ppYearSel)).sort((a,b)=>a.name.localeCompare(b.name));
+  const R = ppRates(ppYearSel);
+  body.innerHTML = `${ppYearChips(ppYearsWithRuns())}
+    ${!R.exact ? `<div class="warn-box">Foreman doesn't have ${ppYearSel} CPP and EI maximums yet, so boxes 24 and 26 are capped with ${R.year} figures.</div>` : ""}
+    ${slips.length ? slips.map(t=>`<div class="card pp-slip" style="margin-bottom:14px;"><div class="toprow" style="margin-bottom:6px;"><h3 style="font-size:1rem;margin:0;">T4 ${ppYearSel}: ${escapeHtml(t.name)}</h3><button type="button" class="btn ghost small" data-ppt4pdf="${t.empId}">Save as PDF</button></div>
+      ${t.gone ? `<p class="sub">No longer on the roster, but paid in ${ppYearSel}, so a T4 is still due.</p>` : ""}
+      ${t.fresh ? `<div class="warn-box">A pay run was removed or added out of order, so the CPP, CPP2 or EI on some runs no longer matches a fresh calculation. <button type="button" class="btn primary small" data-pprecalc="${t.empId}">Work them out again</button></div>` : ""}
+      ${t.notPro ? `<p class="sub">${t.notPro} pay run${t.notPro===1?" was":"s were"} logged before Payroll Pro, with no deductions recorded. Add the CPP, EI and tax from those pay stubs yourself.</p>` : ""}
+      ${ppT4Html(t)}</div>`).join("") : `<div class="empty">No pay runs paid in ${ppYearSel}.</div>`}
+    <p class="sub" style="font-size:.8rem;">T4 slips go to employees, and to the CRA with the T4 Summary, by the last day of February (${ppT4Summary(ppYearSel).due} for ${ppYearSel}). More than 5 slips must be filed electronically. <a href="${PP_SOURCES.rc4120.u}" target="_blank" rel="noopener">RC4120 guide</a>.</p>`;
+  body.querySelectorAll("[data-pprecalc]").forEach(b=>b.onclick = ()=>{ const n = ppRecalcYear(b.dataset.pprecalc, ppYearSel); saveState(); renderPayrollPro(panel); flashSaved(`Updated ${n} pay run${n===1?"":"s"}`); });
+  body.querySelectorAll("[data-ppt4pdf]").forEach(b=>b.onclick = ()=>{ const t = ppT4(b.dataset.ppt4pdf, ppYearSel); addonDownloadPdf(`T4-worksheet-${ppYearSel}-${t.name}.pdf`, ppWorksheetPdf("t4", t)); logAudit("Payroll Pro", `Saved T4 worksheet for ${t.name} (${ppYearSel})`); saveState(); });
+}
+function renderPpSummary(body, panel){
+  const s = ppT4Summary(ppYearSel);
+  const L = (n, label, v, note)=>ppT4Row(n, label, v, note);
+  body.innerHTML = `${ppYearChips(ppYearsWithRuns())}
+    <div class="toprow" style="margin-bottom:6px;"><h3 style="font-size:1rem;margin:0;">T4 Summary ${ppYearSel}</h3><button type="button" class="btn ghost small" id="ppSumPdf" ${s.l88?"":"disabled"}>Save as PDF</button></div>
+    <table class="pp-t4" id="ppSummary"><thead><tr><th style="width:60px;">Line</th><th>What it is</th><th style="text-align:right;">Amount</th></tr></thead><tbody>
+      ${L("88","Total number of T4 slips filed", String(s.l88))}
+      ${L("14","Employment income", s.l14)}
+      ${L("16","Employees' CPP contributions", s.l16)}
+      ${L("16A","Employees' second CPP contributions", s.l16A)}
+      ${L("27","Employer's CPP contributions", s.l27)}
+      ${L("27A","Employer's second CPP contributions", s.l27A)}
+      ${L("18","Employees' EI premiums", s.l18)}
+      ${L("19","Employer's EI premiums", s.l19, "1.4 times the employees' premiums")}
+      ${L("22","Income tax deducted", s.l22)}
+      ${L("80","Total deductions reported", s.l80, "Lines 16 + 16A + 27 + 27A + 18 + 19 + 22")}
+      ${L("82","Remittances", s.l82, "What you recorded as paid on Remittances")}
+      ${s.l84 ? L("84","Overpayment", s.l84) : ""}${s.l86 ? L("86","Balance due", s.l86) : ""}
+    </tbody></table>
+    ${s.qcSlips ? `<p class="sub" id="ppSumQc">${s.qcSlips} slip${s.qcSlips===1?" is":"s are"} for Quebec. Their QPP isn't on lines 16, 16A, 27 or 27A: it goes on the RL-1 Summary to Revenu Québec.</p>` : ""}
+    ${s.small ? `<p class="sub">The difference is $2 or less. The CRA generally doesn't charge or refund that.</p>` : ""}
+    <p class="sub" style="font-size:.8rem;">Due ${s.due} (the last day of February, or the next business day). <a href="${PP_SOURCES.t4sum.u}" target="_blank" rel="noopener">CRA: T4 Summary</a>.</p>`;
+  const b = document.getElementById("ppSumPdf");
+  if(b) b.onclick = ()=>{ addonDownloadPdf(`T4-Summary-worksheet-${ppYearSel}.pdf`, ppWorksheetPdf("summary", s)); logAudit("Payroll Pro", `Saved T4 Summary worksheet (${ppYearSel})`); saveState(); };
+}
+let ppRoeEmp = "";
+function renderPpRoe(body, panel){
+  const emp = [...state.employees].sort((a,b)=>a.name.localeCompare(b.name));
+  // People who have left the roster but have pay runs still need an ROE.
+  state.payRuns.forEach(r=>{ if(r.employeeId && !emp.some(e=>e.id===r.employeeId)) emp.push({id:r.employeeId, name:r.employeeName + " (not on the roster)"}); });
+  if(!emp.length){ body.innerHTML = `<div class="empty">No employees yet.</div>`; return; }
+  if(!emp.some(e=>e.id===ppRoeEmp)) ppRoeEmp = emp[0].id;
+  const st = window._ppRoeIn || {};
+  const r = ppRoe(ppRoeEmp, st);
+  body.innerHTML = `
+    <form class="inline-form" id="ppRoeForm">
+      <div class="row" style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr 2fr;gap:10px;">
+        <div class="field"><label for="roe_emp">Employee</label><select id="roe_emp">${emp.map(e=>`<option value="${e.id}" ${e.id===ppRoeEmp?"selected":""}>${escapeHtml(e.name)}</option>`).join("")}</select></div>
+        <div class="field"><label for="roe_first">First day worked</label><input id="roe_first" type="date" value="${escapeHtml(st.firstDay||"")}" placeholder="hire date"></div>
+        <div class="field"><label for="roe_last">Last day paid</label><input id="roe_last" type="date" value="${escapeHtml(st.lastDay||"")}"></div>
+        <div class="field"><label for="roe_final">Final pay period ends</label><input id="roe_final" type="date" value="${escapeHtml(st.finalEnd||"")}"></div>
+        <div class="field"><label for="roe_reason">Reason (block 16)</label><select id="roe_reason"><option value="">Pick a reason</option>${ROE_REASONS.map(([c, l])=>`<option value="${c}" ${st.reason===c?"selected":""}>${c}: ${escapeHtml(l)}</option>`).join("")}</select></div>
+      </div>
+    </form>
+    <div class="card"><div class="toprow" style="margin-bottom:6px;"><h3 style="font-size:1rem;margin:0;">ROE worksheet: ${escapeHtml(r.name)}</h3><button type="button" class="btn ghost small" id="roePdf" ${r.runs?"":"disabled"}>Save as PDF</button></div>
+    <table class="pp-t4" id="ppRoe"><tbody>
+      ${ppT4Row("6","Pay period type", r.block6)}
+      ${ppT4Row("10","First day worked", r.block10 || "Add the hire date on Employees")}
+      ${ppT4Row("11","Last day for which paid", r.block11 || "—")}
+      ${ppT4Row("12","Final pay period ending date", r.block12 || "—")}
+      ${ppT4Row("15A","Total insurable hours", `${r.block15A}`, `Last ${r.limits.a} pay periods.${r.hoursMissing ? ` ${r.hoursMissing} of them have no hours logged: add the hours worked.` : ""}`)}
+      ${ppT4Row("15B","Total insurable earnings", r.block15B, `Last ${r.limits.b} pay periods`)}
+      ${ppT4Row("16","Reason for issuing", r.block16 ? `${r.block16}: ${(ROE_REASONS.find(x=>x[0]===r.block16)||["",""])[1]}` : "Pick a reason")}
+      ${ppT4Row("17A","Vacation pay paid because the job ended (code 2)", r.block17A, "Vacation pay on the last pay, plus any still owing (that part is also added to 15B and to pay period 1 in 15C). Leave out vacation pay that was paid on every cheque.")}
+    </tbody></table>
+    <h4 style="font-size:.85rem;margin:12px 0 6px;">Block 15C: insurable earnings by pay period, newest first (up to ${r.limits.c})</h4>
+    ${r.block15C.length ? `<div class="pp-15c" id="ppRoe15c">${r.block15C.map(x=>`<span><strong>${x.pp}</strong> ${money(x.amount)}<span class="sub"> ${escapeHtml(x.start)} to ${escapeHtml(x.end)}</span></span>`).join("")}</div>` : `<p class="sub">No pay runs for this employee yet.</p>`}
+    <p class="sub" style="margin-top:10px;">${r.deadline ? `Issue the ROE by <strong>${r.deadline}</strong> (electronic ROE: 5 days after the final pay period ends${PP_FREQ[ppEmp(ppRoeEmp).freq]===PP_FREQ.monthly ? ", or 15 days after the interruption starts if that's sooner" : ""}).` : "Add the last day paid to see the deadline."} Periods with no pay show as $0.00, as Service Canada asks. File it on <a href="${PP_SOURCES.roeWeb.u}" target="_blank" rel="noopener">ROE Web</a>. <a href="${PP_SOURCES.roe.u}" target="_blank" rel="noopener">Service Canada's block-by-block guide</a>.</p></div>`;
+  const keep = ()=>{ window._ppRoeIn = {firstDay:document.getElementById("roe_first").value, lastDay:document.getElementById("roe_last").value, finalEnd:document.getElementById("roe_final").value, reason:document.getElementById("roe_reason").value}; };
+  document.getElementById("roe_emp").onchange = (e)=>{ ppRoeEmp = e.target.value; window._ppRoeIn = {}; renderPayrollPro(panel); };
+  ["roe_first","roe_last","roe_final","roe_reason"].forEach(id=>document.getElementById(id).onchange = ()=>{ keep(); renderPayrollPro(panel); });
+  const pdf = document.getElementById("roePdf");
+  if(pdf) pdf.onclick = ()=>{ addonDownloadPdf(`ROE-worksheet-${r.name}.pdf`, ppWorksheetPdf("roe", r)); logAudit("Payroll Pro", `Saved ROE worksheet for ${r.name}`); saveState(); };
+}
+function ppWorksheetPdf(kind, d){
+  const b = state.business;
+  const title = kind==="t4" ? `T4 worksheet ${d.year}: ${d.name}` : kind==="summary" ? `T4 Summary worksheet ${d.year}` : `ROE worksheet: ${d.name}`;
+  return addonPdf({title, footer:`${b.name ? b.name+"  |  " : ""}${title}  |  Worksheet only, not a filed form  |  Foreman OS Payroll Pro${addonStatus.name ? ", licensed to "+addonStatus.name : ""}`, build:(p)=>{
+    p.text(p.M, p.y, b.name || "Payroll worksheet", {font:"F2", size:16}); p.y += 18;
+    p.text(p.M, p.y, title, {size:11}); p.y += 14;
+    p.text(p.M, p.y, `Made by Foreman OS Payroll Pro on ${todayStr()}. Rates checked on canada.ca ${PP_CHECKED}.`, {size:8.5, color:[90,96,104]}); p.y += 14;
+    p.rect(p.M, p.y, p.W-2*p.M, 30, [255,244,214]); p.y += 12;
+    p.text(p.M+8, p.y, "Worksheet only. Nothing has been filed or sent.", {font:"F2", size:9.5}); p.y += 11;
+    p.text(p.M+8, p.y, kind==="roe" ? "Copy these into ROE Web (Service Canada) and check each block." : "Copy these onto the CRA's form or your filing software, and check every box.", {size:8.5}); p.y += 18;
+    const row = (box, label, v)=>p.row(`${box}   ${label}`, typeof v==="number" ? money(v) : String(v));
+    if(kind==="t4"){
+      p.heading("Boxes");
+      row("10","Province of employment", d.box10); row("12","Social insurance number", "From the employee");
+      row("14","Employment income", d.box14);
+      if(d.province==="QC"){ row("17","Employee's QPP contributions", d.box17); row("17A","Employee's second QPP contributions", d.box17A); }
+      else { row("16","Employee's CPP contributions", d.box16); row("16A","Employee's second CPP contributions", d.box16A); }
+      row("18","Employee's EI premiums", d.box18); row("22","Income tax deducted", d.box22);
+      row("24","EI insurable earnings", d.box24); row("26","CPP/QPP pensionable earnings", d.box26);
+      row("28","Exempt", `${d.box28.cpp ? "CPP/QPP " : ""}${d.box28.ei ? "EI" : ""}`.trim() || "None");
+      row("45","Employer-offered dental benefits", `Code ${d.box45}`);
+      if(d.qc){ row("55","Employee's PPIP premiums", d.box55); row("56","PPIP insurable earnings", "From Revenu Québec"); p.para(`Quebec: box 22 is federal tax only. QPP, QPIP and ${money(d.qcTax)} of Quebec income tax also go on the RL-1 slip.`); }
+      if(d.notPro) p.para(`${d.notPro} pay run(s) were logged without deductions. Add those amounts from the pay stubs.`);
+    }else if(kind==="summary"){
+      p.heading("Lines");
+      row("88","Total number of T4 slips filed", String(d.l88)); row("14","Employment income", d.l14);
+      row("16","Employees' CPP contributions", d.l16); row("16A","Employees' second CPP contributions", d.l16A);
+      row("27","Employer's CPP contributions", d.l27); row("27A","Employer's second CPP contributions", d.l27A);
+      row("18","Employees' EI premiums", d.l18); row("19","Employer's EI premiums", d.l19); row("22","Income tax deducted", d.l22);
+      row("80","Total deductions reported", d.l80); row("82","Remittances", d.l82);
+      if(d.l84) row("84","Overpayment", d.l84); if(d.l86) row("86","Balance due", d.l86);
+      p.para(`Due ${d.due}.`);
+      p.heading("Slips in this summary");
+      d.slips.forEach(t=>p.row(t.name, money(t.box14)));
+    }else{
+      p.heading("Blocks");
+      row("6","Pay period type", d.block6); row("10","First day worked", d.block10 || "—"); row("11","Last day for which paid", d.block11 || "—"); row("12","Final pay period ending date", d.block12 || "—");
+      row("15A","Total insurable hours", String(d.block15A)); row("15B","Total insurable earnings", d.block15B);
+      row("16","Reason for issuing", d.block16 || "—"); row("17A","Vacation pay (code 2)", d.block17A);
+      p.heading("Block 15C, newest first");
+      d.block15C.forEach(x=>p.row(`P.P. ${x.pp}  (${x.start} to ${x.end})`, money(x.amount)));
+      if(d.deadline) p.para(`Issue by ${d.deadline}.`);
+    }
+    p.heading("Sources", 10);
+    Object.values(PP_SOURCES).filter(s=>kind==="roe" ? /roe/i.test(s.u) : !/roe/i.test(s.u)).forEach(s=>{ p.para(s.t, {color:[28,30,33], size:8.5}); p.para(s.u, {size:7.5}); });
+  }});
+}
+// A cell that starts with = + - or @ could run as a formula in a spreadsheet.
+const csvSafe = (v)=>typeof v==="string" && /^[=+\-@\t\r]/.test(v) ? "'" + v : v;
+EXTRA_CSV.pos = ()=>["point-of-sale.csv", toCSV(["Receipt","Kind","Date","Time","Status","Paid by","Items","Subtotal","GST/HST","PST/QST/RST","Tip","Total","Cash rounding","Charged"],
+  ensurePos().sales.map(s=>[posSaleNo(s), s.kind, s.date, s.ts, s.status, s.method, csvSafe(s.items.map(l=>`${l.qty} x ${l.name}`).join("; ")), s.subtotal, s.gst, s.pst, s.tip, s.total, s.rounding, s.due]))];
+EXTRA_CSV.payrollpro = ()=>["payroll-pro-pay-runs.csv", toCSV(["Employee","Pay date","Period start","Period end","Hours","Gross","Vacation pay","CPP/QPP","CPP2/QPP2","EI","Income tax","Other","Net","Employer CPP","Employer CPP2","Employer EI"],
+  state.payRuns.filter(r=>r.pro).map(r=>[csvSafe(r.employeeName), ppPayDate(r), r.periodStart, r.periodEnd, r.hours||"", r.grossPay, r.vacationPaid, r.cpp, r.cpp2, r.ei, r.incomeTax, r.otherDeductions, r.netPay, r.erCpp, r.erCpp2, r.erEi]))];
+
+/* ADDON-JS-END */
+
 function render(){
   cleanStoredValues();
   applyAppearance();
@@ -9940,6 +11641,9 @@ function render(){
   else if(activeTab==="craguide") renderCraGuide(panel);
   else if(activeTab==="audit") renderAuditLog(panel);
   else if(activeTab==="backend") renderBackendSync(panel);
+  else if(activeTab==="pos") renderPos(panel);
+  else if(activeTab==="payrollpro") renderPayrollPro(panel);
+  else if(activeTab==="addons") renderAddons(panel);
 }
 
 (async function init(){
@@ -9953,6 +11657,7 @@ function render(){
   watchControlNames();
   wireBotOffers();
   await loadAll();
+  await refreshAddonStatus();
   ensureAutomationDefaults();
   ensureAutomation();
   runAutomations();
