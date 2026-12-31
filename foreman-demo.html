@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2mcdVPOXDxWO5N7aDlx66myqnIgv26b7TX3OzYUPYk4=' 'sha256-ZPFNufHCThM+kw/ndpSg2oelZ1LzWILCP3tv9Zk4bNY=' 'sha256-tB1oK/emzssb4NCeCmweWxJ9ZS1KqV+tQNPmkqHePBU=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src blob: https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src data: blob:; connect-src https: data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2mcdVPOXDxWO5N7aDlx66myqnIgv26b7TX3OzYUPYk4=' 'sha256-vC+jN0Akivmb70HFJ9iokjllHudqW5O7LLeXDrk4pi0=' 'sha256-tB1oK/emzssb4NCeCmweWxJ9ZS1KqV+tQNPmkqHePBU=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src blob: https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src data: blob:; connect-src https: data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -3453,6 +3453,9 @@ function convertEstimateToInvoice(est){
   inv.taxes = (est.taxes||[]).map(t=>({id:uid(), label:t.label, rate:t.rate}));
   inv.sourceEstimateId = est.id;
   est.status = "Invoiced"; est.invoiceId = inv.id;
+  // A deal that this estimate was drafted for now has its invoice, so the
+  // won deal never offers a second one.
+  (state.pipeline||[]).forEach(d=>{ if(d.estimateId===est.id && !(d.invoiceId && state.invoices.some(i=>i.id===d.invoiceId))) d.invoiceId = inv.id; });
   return inv;
 }
 function estimateMailto(est, cust){
@@ -4190,7 +4193,7 @@ function renderPipeline(panel){
     col.innerHTML = `<h4>${stage} · ${money(total)}</h4>` + (deals.length? deals.map(d=>`
       <div class="deal-card">
         <div>${escapeHtml(d.name)}</div>
-        <div class="amt">${money(d.value)}</div>
+        <label class="amt" style="display:flex;align-items:center;gap:4px;">$<input type="number" step="0.01" min="0" value="${Number(d.value||0)}" data-dealvalue="${d.id}" aria-label="Value of ${escapeHtml(d.name)}" style="width:7em;"></label>
         <select data-move="${d.id}" aria-label="Move ${escapeHtml(d.name)} to another stage">
           ${STAGES.concat("Lost").map(s=>`<option ${s===d.stage?"selected":""}>${s}</option>`).join("")}
         </select>
@@ -4200,6 +4203,13 @@ function renderPipeline(panel){
         <button class="btn ghost small" data-deldeal="${d.id}" style="margin-top:6px;">Remove</button>
       </div>`).join("") : `<div style="color:var(--text-dim);font-size:.76rem;">No deals</div>`);
     board.appendChild(col);
+  });
+  board.querySelectorAll("[data-dealvalue]").forEach(inp=>{
+    inp.onchange = ()=>{
+      const d = state.pipeline.find(x=>x.id===inp.dataset.dealvalue);
+      const v = round2(Math.max(0, parseFloat(inp.value)||0));
+      if(d && v!==round2(d.value)){ logAudit("Pipeline", `${d.name}: value ${money(d.value)} → ${money(v)}`); d.value = v; saveState(); renderPipeline(panel); }
+    };
   });
   board.querySelectorAll("[data-move]").forEach(sel=>{
     sel.onchange = ()=>{
