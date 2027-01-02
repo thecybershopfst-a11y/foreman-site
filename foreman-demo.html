@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2mcdVPOXDxWO5N7aDlx66myqnIgv26b7TX3OzYUPYk4=' 'sha256-OPET9rFI0wVTWKnG2c6Mqh/PQYJWbGVTv3edLZu9wXM=' 'sha256-tB1oK/emzssb4NCeCmweWxJ9ZS1KqV+tQNPmkqHePBU=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src blob: https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src data: blob:; connect-src https: data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2mcdVPOXDxWO5N7aDlx66myqnIgv26b7TX3OzYUPYk4=' 'sha256-vAWe+m+EpJHdIeupTe6Ht4p2syR0X/vDOY/DlFmtMno=' 'sha256-tB1oK/emzssb4NCeCmweWxJ9ZS1KqV+tQNPmkqHePBU=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src blob: https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src data: blob:; connect-src https: data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -471,6 +471,33 @@
     body.printing-wrapped #wrappedCard{position:absolute;left:0;top:0;width:100%;max-width:none;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
   }
   /* FUN-CSS-END */
+/* OWNER-HOOKS */
+  /* OWNER-CSS-START — Owner Toolkit: tax set-aside, health score, starter packs, reviews, reminders, staff schedule, prices, busy seasons */
+  .ot-nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px;}
+  .ot-nav button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:transparent;}
+  .ot-box{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 14px;}
+  .ot-box h3{margin:0 0 6px;font-size:1rem;}
+  .ot-score{display:flex;align-items:center;gap:18px;flex-wrap:wrap;}
+  .ot-dial{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;font-size:2rem;font-weight:700;flex:0 0 auto;
+    background:conic-gradient(var(--ot-c,var(--teal)) calc(var(--ot-p,0)*1%), var(--line) 0);}
+  .ot-dial span{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;background:var(--panel);}
+  .ot-parts{list-style:none;margin:0;padding:0;}
+  .ot-parts li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.88rem;}
+  .ot-bar{grid-column:1 / -1;height:6px;border-radius:3px;background:var(--line);overflow:hidden;}
+  .ot-bar i{display:block;height:100%;background:var(--teal);}
+  .ot-months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:150px;margin:8px 0 4px;}
+  .ot-months div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:.7rem;color:var(--text-dim);}
+  .ot-months b{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--line);min-height:2px;}
+  .ot-months b.busy{background:var(--amber);} .ot-months b.slow{background:#5B7FA6;} .ot-months b.norm{background:var(--teal);}
+  .ot-week{width:100%;border-collapse:collapse;font-size:.82rem;}
+  .ot-week th,.ot-week td{border:1px solid var(--line);padding:6px;vertical-align:top;text-align:left;}
+  .ot-shift{display:block;background:var(--teal-dim);border-radius:6px;padding:3px 6px;margin:0 0 4px;}
+  .ot-shift.clash{outline:2px solid var(--error);}
+  .ot-flag{color:var(--error);font-weight:600;}
+  .ot-scroll{overflow-x:auto;}
+  @media (max-width:760px){ .ot-months{height:110px;} .ot-week{font-size:.75rem;} }
+  @media print{ .ot-nav,.ot-noprint{display:none !important;} }
+  /* OWNER-CSS-END */
 
 </style>
 </head>
@@ -618,7 +645,8 @@ function defaultState(){
     addons:{code:"", added:""},
     pos:posDefaults(),
     payrollPro:ppDefaults(),
-    fun:funDefaults()
+    fun:funDefaults(),
+    ownerTools:ownerDefaults()
   };
 }
 function logAudit(action, detail){
@@ -671,6 +699,7 @@ function normalizeState(){
   ensurePayrollPro();
   autopilotState();
   ensureFun();
+  ensureOwnerTools();
   cleanStoredValues();
 }
 /* Safety net for everything saved or imported. Dates, statuses and counts
@@ -1028,6 +1057,7 @@ const TABS = [
   {id:"setup", label:"Business Setup"},
   {id:"help", label:"Help & Manual"},
   {id:"wins", label:"Wins & Wrapped"},
+  {id:"owner", label:"Owner Toolkit", short:"Toolkit"},
   {id:"finance", label:"Finance"},
   {id:"accounting", label:"Accounting"},
   {id:"invoices", label:"Invoices"},
@@ -1061,7 +1091,7 @@ const TABS = [
   {id:"addons", label:"Add-ons"}
 ];
 const NAV_GROUPS = [
-  {label:"Overview", tabs:["dashboard","morning","wins","setup","help"]},
+  {label:"Overview", tabs:["dashboard","morning","wins","owner","setup","help"]},
   {label:"Run the business", tabs:["finance","accounting","invoices","pos","time","bills","estimates","recurring","payroll","payrollpro","crm","pipeline","catalog","tasks","marketing","vendors","inventory","locations","vehicle","documents"]},
   {label:"Intelligence", tabs:["bots","supervisor","automations"]},
   {label:"Connect", tabs:["connectors"]},
@@ -1605,6 +1635,7 @@ function renderDashboard(panel){
     <div id="botDesk"></div>
 
     ${funDashStrip()}
+    ${otDashStrip()}
 
     <div class="grid cols-4" style="margin-bottom:24px;">
       <div class="card"><div class="k">Revenue (all time)</div><div class="v pos">${money(f.income)}</div></div>
@@ -1823,6 +1854,7 @@ function buildDemoData(){
     auditLog:[],
     supervisorLog:[],
     taxChecklist:[],
+    ownerTools: ownerDemoSeed(),
     taxProfile:{set:true, structure:"sole", yearEndMonth:12, gst:"quarterly", gstInstalments:false, incomeInstalments:true, corpInstalments:"none", smallCcpc:false, payroll:"regular", contractors:false, leadDays:14}
   };
 }
@@ -3313,6 +3345,7 @@ function renderInvoiceDetail(panel, inv){
           <div><button class="btn primary" type="submit">Record payment</button> <span id="payMsg" role="status" style="font-size:.82rem;color:var(--error);"></span></div>
           <p class="sub" style="margin:6px 0 0;">Each payment is logged to Finance with its share of the sales tax. When the balance reaches $0 the invoice is marked Paid.</p>
         </form>` : ""}
+        ${otInvoiceStrip(inv)}
       </div>
     </div>
   `;
@@ -4532,7 +4565,7 @@ function renderCatalog(panel){
   panel.innerHTML = `
     <div class="toprow">
       <div><h2 class="title" style="margin-bottom:2px;">Catalog${botTag("sales")}</h2><p class="sub" style="margin:0;">Products and services you sell, with a set price — used to speed up invoicing.</p></div>
-      <button class="btn ghost small" id="exportCatalog" ${list.length? "" : "disabled"}>Export CSV</button>
+      <div><button type="button" class="btn ghost small" data-ot-go="prices" data-ot-tab="owner" id="catRaise" ${list.length? "" : "disabled"}>Raise all prices</button> <button class="btn ghost small" id="exportCatalog" ${list.length? "" : "disabled"}>Export CSV</button></div>
     </div>
     <form class="inline-form" id="catForm">
       <div class="row" style="display:grid;grid-template-columns:2fr 1fr;gap:10px;">
@@ -12999,6 +13032,827 @@ function wireTalk(){
   if(btn) btn.onclick = ()=>openTalk(btn, false);
 }
 /* FUN-JS-END */
+/* OWNER-JS-START */
+/* ===== Owner Toolkit =====
+   Nine tools for the owner, all worked out in this browser from the owner's
+   own records. Nothing here is sent anywhere: email drafts open in the
+   owner's own mail app, and the owner presses Send there.
+   - Tax set-aside: what to put away from each payment for GST/HST and income tax
+   - Business health score out of 100, with the top three ways to raise it
+   - Trade starter packs: example items, prices and estimate templates
+   - Review requests and service reminders, drafted for the owner's mail app
+   - Staff schedule: a weekly shift planner
+   - Price tools: raise every catalog price by a percent (with undo), and a
+     supplier price watch on bills and recorded prices
+   - Busy-season planner from last year's sales
+   Canada only, dollars are CAD. Tax figures are estimates, not tax advice. */
+function ownerDefaults(){
+  return {section:"health", taxRate:"", expectedProfit:"", reviewLink:"", reviewAsked:{}, rules:[], reminded:{}, shifts:[],
+    priceChecks:[], priceUndo:null, templates:[], packs:[], setAsideDone:{}, watchSeen:{}};
+}
+const OT_SECTIONS = [
+  ["health","Health score"], ["tax","Tax set-aside"], ["season","Busy seasons"], ["reviews","Reviews & reminders"],
+  ["schedule","Staff schedule"], ["prices","Prices"], ["packs","Starter packs"]
+];
+function ensureOwnerTools(){
+  const d = ownerDefaults();
+  if(!state.ownerTools || typeof state.ownerTools!=="object" || Array.isArray(state.ownerTools)) state.ownerTools = d;
+  const o = state.ownerTools;
+  ["reviewAsked","reminded","setAsideDone","watchSeen"].forEach(k=>{ if(!o[k] || typeof o[k]!=="object" || Array.isArray(o[k])) o[k] = {}; });
+  ["rules","shifts","priceChecks","templates","packs"].forEach(k=>{ if(!Array.isArray(o[k])) o[k] = []; });
+  ["taxRate","expectedProfit","reviewLink","section"].forEach(k=>{ if(typeof o[k]!=="string") o[k] = d[k]; });
+  if(!OT_SECTIONS.some(s=>s[0]===o.section)) o.section = "health";
+  if(o.reviewLink && !otSafeLink(o.reviewLink)) o.reviewLink = "";
+  o.rules = o.rules.filter(r=>r && typeof r==="object").map(r=>({id:String(r.id||uid()), label:String(r.label||"").slice(0,80), keyword:String(r.keyword||"").slice(0,60), months:Math.min(60, Math.max(1, parseInt(r.months)||12))})).filter(r=>r.label && r.keyword);
+  o.shifts = o.shifts.filter(s=>s && typeof s==="object" && /^\d{4}-\d{2}-\d{2}$/.test(String(s.date||"")) && OT_TIME_RE.test(String(s.start||"")) && OT_TIME_RE.test(String(s.end||"")) && String(s.name||"").trim());
+  o.priceChecks = o.priceChecks.filter(p=>p && typeof p==="object" && String(p.item||"").trim() && isFinite(Number(p.price)) && Number(p.price)>0);
+  o.templates = o.templates.filter(t=>t && typeof t==="object" && String(t.name||"").trim() && Array.isArray(t.lines));
+  if(o.priceUndo && (typeof o.priceUndo!=="object" || !o.priceUndo.prices || typeof o.priceUndo.prices!=="object")) o.priceUndo = null;
+  return o;
+}
+const OT_TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+function otSafeLink(u){
+  try{ const x = new URL(String(u||"").trim()); return x.protocol==="https:" && !/[\s<>"']/.test(String(u)) ? x.href : ""; }catch(e){ return ""; }
+}
+function otDay(s){ return /^\d{4}-\d{2}-\d{2}/.test(String(s||"")) ? String(s).slice(0,10) : ""; }
+function otDaysBetween(a, b){ return Math.round((parseDay(b) - parseDay(a))/86400000); }
+function otAddDays(s, n){ const d = parseDay(s); d.setDate(d.getDate()+n); return todayStr(d); }
+function otAddMonths(s, n){ const d = parseDay(s); const day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth()+n); d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth()+1, 0).getDate())); return todayStr(d); }
+function otPct(n){ return (Math.round(n*1000)/10).toLocaleString(undefined,{maximumFractionDigits:1})+"%"; }
+function otFirstName(name){ const n = String(name||"").trim(); return n ? n.split(/\s+/)[0] : "there"; }
+function otCustomer(name){ const k = String(name||"").trim().toLowerCase(); return state.customers.find(c=>String(c.name||"").trim().toLowerCase()===k) || null; }
+function otMailto(to, subject, body){ return "mailto:"+encodeURIComponent(String(to||"").trim()).replace(/%40/g,"@")+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body); }
+function otWasPaid(i){ return i.status==="Paid" || invoicePaidAmount(i) > 0; }
+// Payments on an invoice. One marked Paid before payments were recorded
+// counts as a single payment of its total on the day it was issued.
+function otPays(inv){
+  const p = invoicePayments(inv);
+  if(p.length) return p;
+  if(inv.status==="Paid" && invoiceTotal(inv) > 0) return [{id:"inv-"+inv.id, date: otDay(invoiceIssued(inv)), amount: invoiceTotal(inv), tax: invoiceTaxTotal(inv)}];
+  return [];
+}
+function otBizName(){ return state.business.name || "our business"; }
+function otSignOff(){ return state.business.name || ""; }
+
+/* ---------- 1. Tax set-aside ----------
+   GST/HST on a payment is exact: it's the tax on the invoice. Income tax is an
+   estimate: the payment before GST/HST, times the share of sales that was
+   profit over the last 12 months, times a tax rate. The rate is the owner's own
+   if they set one; otherwise it's worked out from the 2027 rates the CRA
+   publishes (T4127 Payroll Deductions Formulas, 124th edition, Tables 8.1 to
+   8.6, and the Corporation tax rates page). Quebec income tax is run by
+   Revenu Québec, so Quebec owners set their own rate. */
+const OT_TAX_YEAR = 2027;
+const OT_FED = {A:[0,60044,120088,186157,265203], R:[0.14,0.205,0.26,0.29,0.33]};
+const OT_PROV = {
+  AB:{A:[0,62424,157344,188813,251750,377625], R:[0.08,0.10,0.12,0.13,0.14,0.15], bpa:23225},
+  BC:{A:[0,50363,100728,115648,140430,190405,265545], R:[0.056,0.077,0.105,0.1229,0.147,0.168,0.205], bpa:13216},
+  MB:{A:[0,47000,100000], R:[0.108,0.1275,0.174], bpa:"MB"},
+  NB:{A:[0,53693,107388,198902], R:[0.094,0.14,0.16,0.195], bpa:14019},
+  NL:{A:[0,46152,92303,164792,230710,294734,589469,1178938], R:[0.087,0.145,0.158,0.178,0.198,0.208,0.213,0.218], bpa:15495},
+  NS:{A:[0,32080,64160,100827,162624], R:[0.0879,0.1495,0.1667,0.175,0.21], bpa:12350},
+  NT:{A:[0,54381,108765,176827], R:[0.059,0.086,0.122,0.1405], bpa:18672},
+  NU:{A:[0,57252,114503,186156], R:[0.04,0.07,0.09,0.115], bpa:20170},
+  ON:{A:[0,55023,110049,150000,220000], R:[0.0505,0.0915,0.1116,0.1216,0.1316], bpa:13261, surtax:true},
+  PE:{A:[0,33928,65820,106890,142520,200000], R:[0.095,0.1347,0.166,0.1762,0.19,0.20], bpa:15000},
+  SK:{A:[0,55950,159856], R:[0.105,0.125,0.145], bpa:21411},
+  YT:{A:[0,60044,120088,186157,500000], R:[0.064,0.09,0.109,0.128,0.15], bpa:"FED"}
+};
+// Corporations: 9% federal after the small business deduction plus the
+// province's lower rate (canada.ca Corporation tax rates, modified 2026-10-21).
+const OT_CORP_LOWER = {BC:0.02, MB:0, NB:0.025, NL:0.02, NT:0.02, NS:0.015, NU:0.03, ON:0.022, PE:0.01, SK:0.01, YT:0};
+const OT_PROV_NAMES = {AB:"Alberta",BC:"British Columbia",MB:"Manitoba",NB:"New Brunswick",NL:"Newfoundland and Labrador",NS:"Nova Scotia",NT:"Northwest Territories",NU:"Nunavut",ON:"Ontario",PE:"Prince Edward Island",QC:"Quebec",SK:"Saskatchewan",YT:"Yukon"};
+function otProvince(){
+  const up = String(state.business.location||"").toUpperCase();
+  const m = up.match(/\b(ON|NS|NB|NL|PE|PEI|AB|BC|MB|QC|SK|YT|NT|NU)\b/);
+  if(m) return m[1]==="PEI" ? "PE" : m[1];
+  const named = PROVINCE_NAMES.find(([n])=>up.includes(n));
+  if(named) return named[1];
+  const byTax = {hst13:"ON", hst14:"NS"}[state.business.defaultTax];
+  return byTax || "";
+}
+function otBracketTax(income, t){
+  let tax = 0;
+  for(let i=0;i<t.A.length;i++){
+    const lo = t.A[i], hi = i+1<t.A.length ? t.A[i+1] : Infinity;
+    if(income > lo) tax += (Math.min(income, hi) - lo) * t.R[i];
+  }
+  return tax;
+}
+function otFedBpa(ni){ if(ni<=186157) return 16879; if(ni>=265203) return 15214; return 16879 - (ni-186157)*(1665/79046); }
+function otProvBpa(code, ni){
+  const b = OT_PROV[code].bpa;
+  if(b==="FED") return otFedBpa(ni);
+  if(b==="MB"){ if(ni<=200000) return 15780; if(ni>=400000) return 0; return 15780 - (ni-200000)*(15780/200000); }
+  return b;
+}
+// Self-employed people pay both halves of CPP: 2 × 5.75% between $3,500 and
+// $76,700, and 2 × 4% (CPP2) between $76,700 and $87,400 (2027).
+function otCppSelf(ni){ return 0.115*Math.max(0, Math.min(ni,76700)-3500) + 0.08*Math.max(0, Math.min(ni,87400)-76700); }
+function otSoleTax(ni, code){
+  ni = Math.max(0, Number(ni)||0);
+  const fed = Math.max(0, otBracketTax(ni, OT_FED) - 0.14*otFedBpa(ni));
+  let prov = 0;
+  if(OT_PROV[code]){
+    const t = OT_PROV[code];
+    prov = Math.max(0, otBracketTax(ni, t) - t.R[0]*otProvBpa(code, ni));
+    if(t.surtax) prov += 0.20*Math.max(0, prov-5940) + 0.36*Math.max(0, prov-7603);
+  }
+  const cpp = otCppSelf(ni);
+  return {fed:round2(fed), prov:round2(prov), cpp:round2(cpp), total:round2(fed+prov+cpp)};
+}
+function otTwelveMonths(){
+  const from = otAddDays(todayStr(), -365);
+  const tx = state.finance.transactions.filter(t=>otDay(t.date) && otDay(t.date) > from && otDay(t.date) <= todayStr());
+  const income = round2(tx.filter(t=>t.type==="income").reduce((s,t)=>s+txNet(t),0));
+  const expense = round2(tx.filter(t=>t.type==="expense").reduce((s,t)=>s+txNet(t),0));
+  return {income, expense, profit: round2(income-expense)};
+}
+// The rate used on every payment, and how it was worked out.
+function otTaxRate(){
+  const o = ensureOwnerTools();
+  const own = parseFloat(o.taxRate);
+  const tw = otTwelveMonths();
+  const share = tw.income > 0 ? Math.max(0, Math.min(1, tw.profit/tw.income)) : 1;
+  const expected = parseFloat(String(o.expectedProfit).replace(/[$,\s]/g,""));
+  const profit = !isNaN(expected) && expected >= 0 ? expected : Math.max(0, tw.profit);
+  const code = otProvince();
+  const corp = state.taxProfile && state.taxProfile.structure==="corp";
+  const out = {share, profit, profitFrom: !isNaN(expected) && expected>=0 ? "your estimate" : "the last 12 months", code, corp, tw};
+  if(!isNaN(own) && own>=0 && own<=60){ out.rate = own/100; out.source = "own"; return out; }
+  if(corp){
+    if(code in OT_CORP_LOWER){ out.rate = 0.09 + OT_CORP_LOWER[code]; out.source = "corp"; }
+    else { out.rate = null; out.source = "needown"; }
+    return out;
+  }
+  if(!OT_PROV[code]){ out.rate = null; out.source = "needown"; return out; }
+  const t = otSoleTax(profit, code);
+  out.detail = t; out.rate = profit > 0 ? t.total/profit : 0; out.source = "sole";
+  return out;
+}
+function otSetAsideFor(pay, r){
+  r = r || otTaxRate();
+  const gst = round2(Number(pay.tax)||0);
+  const before = round2((Number(pay.amount)||0) - gst);
+  const income = r.rate==null ? 0 : round2(before * r.share * r.rate);
+  return {gst, before, income, total: round2(gst + income)};
+}
+function otPaymentsInYear(year){
+  const ys = String(year), out = [];
+  state.invoices.forEach(inv=>otPays(inv).forEach(p=>{ if(String(p.date||"").slice(0,4)===ys) out.push({inv, pay:p}); }));
+  return out.sort((a,b)=>String(b.pay.date).localeCompare(String(a.pay.date)));
+}
+function otRateLine(r){
+  if(r.source==="own") return `Income tax is set aside at your own rate of ${otPct(r.rate)}.`;
+  if(r.source==="needown") return r.code==="QC" ? `Quebec income tax is run by Revenu Québec, so Foreman can't work out a rate for you. Enter the rate your accountant gave you.` : r.corp && r.code==="AB" ? `Alberta runs its own corporate income tax, so Foreman can't work out the rate. Enter the rate your accountant gave you.` : `Add your province in Business Setup (or enter your own rate) so Foreman can estimate income tax.`;
+  if(r.source==="corp") return `Income tax: ${otPct(r.rate)}, the 9% federal small business rate plus ${OT_PROV_NAMES[r.code]}'s ${otPct(OT_CORP_LOWER[r.code])} lower rate for a corporation.`;
+  if(!(r.profit > 0)) return `You haven't made a profit over ${r.profitFrom==="your estimate" ? "the year you expect" : "the last 12 months"}, so no income tax is set aside yet. If you expect a profit this year, enter it below and Foreman will set tax aside for it.`;
+  return `Income tax: about ${otPct(r.rate)} of profit, worked out from ${money(r.profit)} of yearly profit (${r.profitFrom}) in ${OT_PROV_NAMES[r.code]} with ${OT_TAX_YEAR} rates: federal ${money(r.detail.fed)}, provincial ${money(r.detail.prov)}, CPP for the self-employed ${money(r.detail.cpp)}.`;
+}
+function otInvoiceStrip(inv){
+  try{
+    const pays = otPays(inv);
+    if(!pays.length) return "";
+    const r = otTaxRate();
+    const sums = pays.reduce((s,p)=>{ const x = otSetAsideFor(p, r); s.gst+=x.gst; s.income+=x.income; return s; }, {gst:0, income:0});
+    const paid = inv.status==="Paid";
+    const cust = otCustomer(inv.customer);
+    const o = ensureOwnerTools();
+    const asked = o.reviewAsked[inv.id];
+    const link = otSafeLink(o.reviewLink);
+    let review = "";
+    if(paid){
+      if(asked) review = `<p class="sub" style="margin:6px 0 0;">You asked ${escapeHtml(inv.customer)} for a review on ${escapeHtml(asked)}.</p>`;
+      else if(cust && cust.email && link) review = `<p style="margin:8px 0 0;"><a class="btn ghost small" href="${escapeHtml(otReviewMail(inv, cust))}" data-ot-asked="${escapeHtml(inv.id)}">Ask ${escapeHtml(otFirstName(inv.customer))} for a Google review</a></p>`;
+      else review = `<p class="sub" style="margin:6px 0 0;">Want a Google review from ${escapeHtml(inv.customer)}? <button type="button" class="link-btn" data-ot-go="reviews">Set it up in Owner Toolkit</button></p>`;
+    }
+    return `<div class="ot-box no-print" id="otInvoiceStrip" style="margin-top:12px;">
+      <div style="font-weight:600;font-size:.88rem;">Put this away for tax</div>
+      <p class="sub" style="margin:4px 0 0;">GST/HST on the payments: <strong>${money(round2(sums.gst))}</strong> (exact, it's the CRA's money). Income tax: about <strong>${money(round2(sums.income))}</strong>. Set aside <strong>${money(round2(sums.gst+sums.income))}</strong> in all.</p>
+      <p class="sub" style="margin:4px 0 0;font-size:.78rem;">An estimate, not tax advice. <button type="button" class="link-btn" data-ot-go="tax">How it's worked out</button></p>
+      ${review}
+    </div>`;
+  }catch(e){ console.error(e); return ""; }
+}
+let otTaxYear = 0;
+function otTaxSection(){
+  const o = state.ownerTools;
+  const r = otTaxRate();
+  const thisYear = new Date().getFullYear();
+  const years = [...new Set(state.invoices.flatMap(inv=>otPays(inv).map(p=>Number(String(p.date||"").slice(0,4)))).filter(y=>y>1990 && y<=thisYear).concat([thisYear]))].sort((a,b)=>b-a);
+  // Early in a new year with nothing paid yet, last year is the one to look at.
+  const year = years.includes(otTaxYear) ? otTaxYear : (!otPaymentsInYear(thisYear).length && years.includes(thisYear-1) ? thisYear-1 : thisYear);
+  const rows = otPaymentsInYear(year);
+  let tg=0, ti=0, moved=0;
+  const body = rows.map(({inv, pay})=>{
+    const x = otSetAsideFor(pay, r); tg+=x.gst; ti+=x.income;
+    const done = !!o.setAsideDone[pay.id]; if(done) moved += x.total;
+    return `<tr><td>${escapeHtml(pay.date)}</td><td>${escapeHtml(invoiceNo(inv))} ${escapeHtml(inv.customer)}</td><td style="text-align:right;">${money(pay.amount)}</td><td style="text-align:right;">${money(x.gst)}</td><td style="text-align:right;">${money(x.income)}</td><td style="text-align:right;font-weight:600;">${money(x.total)}</td>
+      <td><label style="font-size:.78rem;white-space:nowrap;"><input type="checkbox" data-ot-moved="${escapeHtml(pay.id)}" ${done?"checked":""}> Moved</label></td></tr>`;
+  }).join("");
+  const total = round2(tg+ti);
+  return `<div class="ot-box">
+      <h3>What to put away from each payment</h3>
+      <p class="sub" style="margin:0 0 8px;">Every payment you record on an invoice gets two amounts to set aside: the GST/HST you charged (that's the CRA's money, exactly as on the invoice) and an estimate of the income tax on it. Move both to a separate savings account and a tax bill won't surprise you.</p>
+      <p class="sub" style="margin:0 0 8px;">${escapeHtml(otRateLine(r))}${r.source!=="own" && r.source!=="needown" && r.rate>0 && r.share<1 ? ` Only ${otPct(r.share)} of each payment is counted, because that's how much of your sales was profit over the last 12 months.` : ""}</p>
+      <p class="sub" style="margin:0 0 10px;font-size:.78rem;">This is a cautious estimate, not tax advice. It leaves out most credits and deductions (such as half of your CPP), so it usually sets aside a little more than you'll owe. Rates: CRA T4127 Payroll Deductions Formulas, January ${OT_TAX_YEAR}, and canada.ca Corporation tax rates. Your accountant's rate is better if you have one.</p>
+      <form class="inline-form" id="otTaxForm">
+        <div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="field"><label for="ot_rate">My own income tax rate, % (optional)</label><input id="ot_rate" type="number" step="0.1" min="0" max="60" value="${escapeHtml(o.taxRate)}" placeholder="leave blank to let Foreman estimate"></div>
+          <div class="field"><label for="ot_profit">Profit I expect this year, $ (optional)</label><input id="ot_profit" type="number" step="1" min="0" value="${escapeHtml(o.expectedProfit)}" placeholder="blank uses the last 12 months"></div>
+        </div>
+        <div><button class="btn primary" type="submit">Save</button></div>
+      </form>
+    </div>
+    <div class="ot-box">
+      <div class="toprow" style="gap:8px;flex-wrap:wrap;"><h3 style="margin:0;">${year===thisYear ? `${year} so far` : year}</h3>${years.length>1 ? `<div class="field" style="margin:0;"><label for="ot_taxyear" class="sr-only">Year</label><select id="ot_taxyear" aria-label="Year">${years.map(y=>`<option value="${y}" ${y===year?"selected":""}>${y}</option>`).join("")}</select></div>` : ""}</div>
+      <div class="cols-3" style="display:grid;gap:10px;margin:0 0 10px;">
+        <div class="card"><div class="k">GST/HST to keep</div><div class="v">${money(round2(tg))}</div></div>
+        <div class="card"><div class="k">Income tax to keep</div><div class="v">${money(round2(ti))}</div></div>
+        <div class="card"><div class="k">Still to move</div><div class="v ${total-moved>0.005?"neg":""}">${money(round2(Math.max(0,total-moved)))}</div></div>
+      </div>
+      ${rows.length ? `<div class="ot-scroll"><table><thead><tr><th>Date</th><th>Invoice</th><th style="text-align:right;">Received</th><th style="text-align:right;">GST/HST</th><th style="text-align:right;">Income tax</th><th style="text-align:right;">Set aside</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`
+      : `<div class="empty">No invoice payments yet this year. When a customer pays, record the payment on the invoice and it shows here.</div>`}
+    </div>`;
+}
+
+/* ---------- 2. Business health score ---------- */
+function otHealth(){
+  const today = todayStr();
+  const parts = [];
+  // Customers paying on time (20)
+  const open = state.invoices.filter(i=>i.status!=="Draft" && invoiceBalance(i) > 0.005 && !(i.financeLogged && !invoicePayments(i).length));
+  const owed = open.reduce((s,i)=>s+invoiceBalance(i),0);
+  const late = open.filter(i=>invoiceStatusDisplay(i)==="Overdue").reduce((s,i)=>s+invoiceBalance(i),0);
+  parts.push({id:"paid", label:"Customers pay on time", max:20, pts: owed>0 ? 20*(1-late/owed) : 20,
+    note: owed>0 ? `${money(late)} of the ${money(owed)} owed to you is late.` : "Nothing is owed to you right now.",
+    tip: "Chase late invoices first: open each one and send a reminder, or add a late charge.", tab:"invoices"});
+  // Profit over 90 days (20)
+  const from90 = otAddDays(today, -90);
+  const tx90 = state.finance.transactions.filter(t=>otDay(t.date) > from90 && otDay(t.date) <= today);
+  const inc = tx90.filter(t=>t.type==="income").reduce((s,t)=>s+txNet(t),0);
+  const exp = tx90.filter(t=>t.type==="expense").reduce((s,t)=>s+txNet(t),0);
+  const margin = inc>0 ? (inc-exp)/inc : 0;
+  parts.push({id:"profit", label:"Making a profit", max:20, pts: inc>0 ? 20*Math.max(0, Math.min(1, margin/0.2)) : 0,
+    note: inc>0 ? `Over the last 90 days, ${otPct(Math.max(-9.99, margin))} of sales was profit (${money(round2(inc-exp))}). 20% or more earns full points.` : "No income recorded in the last 90 days.",
+    tip: inc>0 ? "Raise prices on your busiest items, or trim your biggest expense category." : "Record your sales and invoice payments so Foreman can see your profit.", tab: inc>0 ? "owner" : "finance", section: inc>0 ? "prices" : ""});
+  // Bills paid on time (15)
+  const lateBills = state.bills.filter(b=>b.status!=="Paid" && b.dueDate && b.dueDate < today);
+  parts.push({id:"bills", label:"Bills paid on time", max:15, pts: Math.max(0, 15 - 5*lateBills.length),
+    note: lateBills.length ? `${lateBills.length} bill${lateBills.length===1?" is":"s are"} past due.` : "No bills are past due.",
+    tip: "Pay or plan the past-due bills in Bills to Pay.", tab:"bills"});
+  // Follow-ups (15)
+  const lateFollow = state.customers.filter(c=>c.followUp && c.followUp < today).length;
+  const staleEst = state.estimates.filter(e=>e.status==="Sent" && otDay(e.issueDate) && otDaysBetween(e.issueDate, today) > 14).length;
+  const n = lateFollow + staleEst;
+  parts.push({id:"follow", label:"Follow-ups on time", max:15, pts: Math.max(0, 15 - 3*n),
+    note: n ? `${lateFollow} customer follow-up${lateFollow===1?"":"s"} past due, ${staleEst} estimate${staleEst===1?"":"s"} sent over 14 days ago with no answer.` : "No follow-ups are past due.",
+    tip: "Call or email the customers whose follow-up date has passed, and nudge old estimates.", tab: lateFollow>=staleEst ? "crm" : "estimates"});
+  // Repeat customers (10)
+  const from365 = otAddDays(today, -365);
+  const counts = {};
+  state.invoices.forEach(i=>{ if(otWasPaid(i) && otDay(invoiceIssued(i)) > from365){ const k = String(i.customer||"").trim().toLowerCase(); if(k) counts[k] = (counts[k]||0)+1; } });
+  const buyers = Object.keys(counts).length, repeat = Object.values(counts).filter(v=>v>=2).length;
+  const frac = buyers ? repeat/buyers : 0;
+  parts.push({id:"repeat", label:"Customers come back", max:10, pts: buyers ? 10*Math.min(1, frac/0.4) : 0,
+    note: buyers ? `${repeat} of ${buyers} paying customer${buyers===1?"":"s"} in the last year paid more than once. 40% or more earns full points.` : "No paid invoices in the last year yet.",
+    tip: "Send service reminders and review requests to past customers.", tab:"owner", section:"reviews"});
+  // Backed up (10)
+  const last = [state.lastAutoBackup, ...(state.auditLog||[]).filter(a=>a.action==="Data Export").map(a=>a.ts)].map(otDay).filter(Boolean).sort().pop() || "";
+  const age = last ? otDaysBetween(last, today) : 9999;
+  parts.push({id:"backup", label:"Records backed up", max:10, pts: age<=14 ? 10 : age<=30 ? 5 : 0,
+    note: last ? `Last backup: ${last}.` : "No backup yet.",
+    tip: "Make a backup in Data & Backup (Export all data) and keep it somewhere safe.", tab:"backend"});
+  // Ready for tax (10)
+  const pays = otPaymentsInYear(new Date().getFullYear());
+  const movedShare = pays.length ? pays.filter(x=>state.ownerTools.setAsideDone[x.pay.id]).length/pays.length : 1;
+  const profileSet = !!(state.taxProfile && state.taxProfile.set);
+  parts.push({id:"tax", label:"Ready for tax time", max:10, pts: (profileSet?5:0) + 5*movedShare,
+    note: `${profileSet ? "Your CRA tax dates are set up." : "Your CRA tax dates aren't set up yet."} ${pays.length ? `Tax set aside from ${Math.round(movedShare*100)}% of this year's payments.` : ""}`.trim(),
+    tip: profileSet ? "Move the set-aside amounts to savings and tick them off." : "Answer the few questions in CRA Tax Guide so your due dates show up.", tab: profileSet ? "owner" : "craguide", section: profileSet ? "tax" : ""});
+  parts.forEach(p=>{ p.pts = Math.round(p.pts); p.lost = p.max - p.pts; });
+  const score = parts.reduce((s,p)=>s+p.pts,0);
+  const raise = parts.filter(p=>p.lost>0).sort((a,b)=>b.lost-a.lost).slice(0,3);
+  const thin = !state.invoices.length && !state.finance.transactions.length;
+  return {score, parts, raise, thin};
+}
+function otScoreWord(s){ return s>=85 ? "Strong" : s>=70 ? "Good" : s>=50 ? "Fair" : "Needs attention"; }
+function otHealthSection(){
+  const h = otHealth();
+  return `<div class="ot-box">
+      <div class="ot-score">
+        ${h.thin ? `<div class="ot-dial" style="--ot-p:0;" role="img" aria-label="No health score yet"><span>—</span></div>
+        <div><h3 style="margin:0;">No score yet</h3>
+          <p class="sub" style="margin:4px 0 0;">Record a few sales, bills and invoices and your score out of 100 appears here. It's seven checks on your own records: getting paid, profit, bills, follow-ups, repeat customers, backups and tax.</p></div>`
+        : `<div class="ot-dial" style="--ot-p:${h.score};--ot-c:${h.score>=70?"var(--teal)":h.score>=50?"var(--amber)":"var(--error)"};" role="img" aria-label="Health score ${h.score} out of 100"><span>${h.score}</span></div>
+        <div><h3 style="margin:0;">${otScoreWord(h.score)}: ${h.score} out of 100</h3>
+          <p class="sub" style="margin:4px 0 0;">Seven checks on your own records: getting paid, profit, bills, follow-ups, repeat customers, backups and tax. It changes as you work.</p></div>`}
+      </div>
+    </div>
+    ${h.raise.length ? `<div class="ot-box"><h3>Top ${h.raise.length===1?"way":h.raise.length+" ways"} to raise it</h3><ol style="margin:0;padding-left:20px;">${h.raise.map(p=>`<li style="margin:0 0 8px;"><strong>${escapeHtml(p.label)} (+${p.lost} points):</strong> ${escapeHtml(p.tip)} <button type="button" class="link-btn" data-ot-go="${escapeHtml(p.section||"")}" data-ot-tab="${escapeHtml(p.tab)}">Go there</button></li>`).join("")}</ol></div>` : `<div class="ot-box"><h3>Full marks</h3><p class="sub" style="margin:0;">Every check is at its best. Keep it up.</p></div>`}
+    <div class="ot-box"><h3>How the score is made</h3><ul class="ot-parts">${h.parts.map(p=>`<li><span><strong>${escapeHtml(p.label)}</strong><br><span class="sub">${escapeHtml(p.note)}</span></span><span>${p.pts} / ${p.max}</span><span class="ot-bar"><i style="width:${Math.round(p.pts/p.max*100)}%"></i></span></li>`).join("")}</ul></div>`;
+}
+function otDashStrip(){
+  try{
+    ensureOwnerTools();
+    const h = otHealth();
+    const r = otTaxRate();
+    const month = todayStr().slice(0,7);
+    const inMonth = [];
+    state.invoices.forEach(inv=>otPays(inv).forEach(p=>{ if(String(p.date||"").slice(0,7)===month) inMonth.push(p); }));
+    const keep = round2(inMonth.reduce((s,p)=>s+otSetAsideFor(p, r).total,0));
+    const next = otSeasonNext();
+    return `<div class="fun-strip" id="otStrip">
+      <button type="button" class="card card-link" data-ot-go="health" data-ot-tab="owner"><div class="k">Health score</div><div class="v">${h.thin ? "Not yet" : `${h.score} / 100`}</div><div class="sub" style="font-size:.78rem;">${h.thin ? "record a few sales first" : `${escapeHtml(otScoreWord(h.score))}${h.raise[0] ? `: ${escapeHtml(h.raise[0].label.toLowerCase())} next` : ""}`}</div></button>
+      <button type="button" class="card card-link" data-ot-go="tax" data-ot-tab="owner"><div class="k">Tax to put away this month</div><div class="v">${money(keep)}</div><div class="sub" style="font-size:.78rem;">from ${inMonth.length} payment${inMonth.length===1?"":"s"}</div></button>
+      <button type="button" class="card card-link" data-ot-go="season" data-ot-tab="owner"><div class="k">Next busy or slow month</div><div class="v" style="font-size:1.1rem;">${next ? escapeHtml(next.title) : "Not enough sales yet"}</div><div class="sub" style="font-size:.78rem;">${next ? escapeHtml(next.sub) : "needs 6 months of sales"}</div></button>
+    </div>`;
+  }catch(e){ console.error(e); return ""; }
+}
+
+/* ---------- 3. Busy-season planner ---------- */
+const OT_MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+// Sales (before GST/HST) in each of the 12 months before this one.
+function otSeason(){
+  const now = new Date();
+  const months = [];
+  for(let k=12;k>=1;k--){ const d = new Date(now.getFullYear(), now.getMonth()-k, 1); months.push({y:d.getFullYear(), m:d.getMonth(), key:todayStr(d).slice(0,7), total:0}); }
+  const first = state.finance.transactions.filter(t=>t.type==="income" && otDay(t.date)).map(t=>otDay(t.date)).sort()[0] || "";
+  state.finance.transactions.forEach(t=>{ if(t.type!=="income") return; const mk = otDay(t.date).slice(0,7); const row = months.find(x=>x.key===mk); if(row) row.total += txNet(t); });
+  months.forEach(x=>{ x.total = round2(x.total); x.active = !!first && x.key >= first.slice(0,7); });
+  const active = months.filter(x=>x.active);
+  const avg = active.length ? active.reduce((s,x)=>s+x.total,0)/active.length : 0;
+  months.forEach(x=>{ x.kind = !x.active || avg<=0 ? "none" : x.total >= avg*1.25 ? "busy" : x.total <= avg*0.75 ? "slow" : "norm"; x.vsAvg = avg>0 ? x.total/avg - 1 : 0; });
+  return {months, avg: round2(avg), enough: active.filter(x=>x.total>0).length >= 6};
+}
+// What the next three months looked like last year.
+function otSeasonAhead(s){
+  s = s || otSeason();
+  const now = new Date();
+  const out = [];
+  for(let k=0;k<3;k++){
+    const d = new Date(now.getFullYear(), now.getMonth()+k, 1);
+    const last = s.months.find(x=>x.m===d.getMonth());
+    if(last && last.active) out.push({when: k===0 ? "this month" : k===1 ? "next month" : "in two months", month: OT_MONTHS[d.getMonth()], last});
+  }
+  return out;
+}
+function otSeasonNext(){
+  const s = otSeason();
+  if(!s.enough) return null;
+  const hit = otSeasonAhead(s).find(x=>x.last.kind==="busy" || x.last.kind==="slow");
+  if(!hit) return {title:"Steady ahead", sub:"no big swing in the next 3 months"};
+  return {title:`${hit.month} ${hit.last.kind==="busy"?"busy":"slow"}`, sub:`${otPct(Math.abs(hit.last.vsAvg))} ${hit.last.kind==="busy"?"above":"below"} average last year`};
+}
+function otSeasonSection(){
+  const s = otSeason();
+  const max = Math.max(1, ...s.months.map(x=>x.total));
+  const ahead = otSeasonAhead(s);
+  const tips = {busy:"Stock up on supplies a few weeks early, line up extra help on the staff schedule, and don't book time off then.",
+    slow:"Start marketing a month before, send service reminders to past customers, and plan time off or training for then."};
+  return `<div class="ot-box">
+      <h3>Your last 12 months of sales</h3>
+      <p class="sub" style="margin:0;">Sales before GST/HST, by month. A month 25% or more above your average is marked busy; 25% or more below is slow.${s.avg ? ` Your average month: ${money(s.avg)}.` : ""}</p>
+      <div class="ot-months" role="img" aria-label="Sales by month for the last 12 months">${s.months.map(x=>`<div title="${OT_MONTHS[x.m]} ${x.y}: ${money(x.total)}"><b class="${x.kind}" style="height:${Math.round(x.total/max*100)}%"></b>${OT_MONTHS[x.m].slice(0,3)}</div>`).join("")}</div>
+      <p class="sub" style="margin:0;font-size:.78rem;"><span style="color:var(--amber);">■</span> busy · <span style="color:#5B7FA6;">■</span> slow · <span style="color:var(--teal);">■</span> about average</p>
+    </div>
+    <div class="ot-box">
+      <h3>The next three months</h3>
+      ${!s.enough ? `<p class="sub" style="margin:0;">Foreman needs at least 6 months with sales recorded to spot your busy and slow seasons. Keep recording sales and invoice payments and this fills in by itself.</p>`
+      : ahead.map(a=>`<p style="margin:0 0 10px;"><strong>${escapeHtml(a.month)} (${a.when}):</strong> last year you made ${money(a.last.total)}, ${a.last.kind==="busy"||a.last.kind==="slow" ? `${otPct(Math.abs(a.last.vsAvg))} ${a.last.vsAvg>0?"above":"below"} your average. ${a.last.kind==="busy" ? "A busy month." : "A slow month."} ${tips[a.last.kind]}` : "about average."}</p>`).join("") || `<p class="sub" style="margin:0;">No sales on record for these months last year.</p>`}
+    </div>`;
+}
+
+/* ---------- 4 & 5. Review requests and service reminders ---------- */
+function otReviewMail(inv, cust){
+  const link = otSafeLink(state.ownerTools.reviewLink);
+  const body = `Hi ${otFirstName(cust.name||inv.customer)},\n\nThank you for choosing ${otBizName()}. If you were happy with the work, would you mind leaving us a quick Google review? It only takes a minute and it really helps a small business like ours.\n\n${link}\n\nThanks again,\n${otSignOff()}`;
+  return otMailto(cust.email, `Thank you from ${otBizName()}`, body);
+}
+function otReviewCandidates(){
+  const from = otAddDays(todayStr(), -60);
+  return state.invoices.filter(i=>i.status==="Paid").map(i=>{
+    const last = invoicePayments(i).map(p=>otDay(p.date)).filter(Boolean).sort().pop() || otDay(invoiceIssued(i));
+    return {inv:i, paidOn:last, cust:otCustomer(i.customer)};
+  }).filter(x=>x.paidOn && x.paidOn >= from && !state.ownerTools.reviewAsked[x.inv.id])
+    .sort((a,b)=>b.paidOn.localeCompare(a.paidOn));
+}
+// Past jobs that match a reminder rule, and when the next one is due.
+function otRemindersDue(){
+  const o = state.ownerTools, today = todayStr(), soon = otAddDays(today, 30), out = [];
+  o.rules.forEach(rule=>{
+    const kw = rule.keyword.toLowerCase();
+    const last = {};
+    state.invoices.forEach(i=>{
+      if(!otWasPaid(i)) return;
+      if(!(i.items||[]).some(it=>String(it.desc||"").toLowerCase().includes(kw))) return;
+      const day = otDay(invoiceIssued(i)); const k = String(i.customer||"").trim().toLowerCase();
+      if(day && k && (!last[k] || day > last[k].day)) last[k] = {day, name:i.customer};
+    });
+    Object.entries(last).forEach(([k, v])=>{
+      const due = otAddMonths(v.day, rule.months);
+      const key = k+"|"+rule.id;
+      if(due <= soon && !(o.reminded[key] && o.reminded[key] >= v.day)) out.push({rule, name:v.name, jobDay:v.day, due, key, cust:otCustomer(v.name)});
+    });
+  });
+  return out.sort((a,b)=>a.due.localeCompare(b.due));
+}
+function otReminderMail(x){
+  const body = `Hi ${otFirstName(x.name)},\n\nIt's been about ${x.rule.months} month${x.rule.months===1?"":"s"} since your ${x.rule.label.toLowerCase()} on ${x.jobDay}, so it's a good time to book the next one. Would you like me to set up a time? Just reply to this email with a day that suits you.\n\nThanks,\n${otSignOff()}`;
+  return otMailto(x.cust && x.cust.email, `Time for your next ${x.rule.label.toLowerCase()}`, body);
+}
+function otReviewsSection(){
+  const o = state.ownerTools;
+  const link = otSafeLink(o.reviewLink);
+  const cands = otReviewCandidates();
+  const due = otRemindersDue();
+  const mailBtn = (href, attr, label, email)=> email ? `<a class="btn ghost small" href="${escapeHtml(href)}" ${attr}>${label}</a>` : `<span class="sub" style="font-size:.78rem;">No email on file for this customer</span>`;
+  return `<div class="ot-box">
+      <h3>Ask happy customers for a Google review</h3>
+      <p class="sub" style="margin:0 0 8px;">After an invoice is paid, Foreman writes a short, friendly email asking for a review. It opens in your own email app so you can read it and press Send yourself. Foreman never sends anything.</p>
+      <form class="inline-form" id="otReviewForm">
+        <div class="field"><label for="ot_reviewlink">Your Google review link</label><input id="ot_reviewlink" type="url" inputmode="url" value="${escapeHtml(o.reviewLink)}" placeholder="https://g.page/r/..."></div>
+        <p class="sub" style="margin:0 0 8px;font-size:.78rem;">To find it, open your Google Business Profile, choose "Ask for reviews" (some screens say "Get more reviews") and copy the link.</p>
+        <div><button class="btn primary" type="submit">Save link</button> <span id="otReviewMsg" role="status" style="font-size:.82rem;color:var(--error);"></span></div>
+      </form>
+      ${!link ? `<p class="sub" style="margin:10px 0 0;">Add your link above and the paid invoices below get a ready-made email.</p>` : ""}
+      ${cands.length ? `<table style="margin-top:10px;"><tbody>${cands.map(x=>`<tr><td>${escapeHtml(x.inv.customer)}<br><span class="sub" style="font-size:.78rem;">${escapeHtml(invoiceNo(x.inv))}, paid ${escapeHtml(x.paidOn)}</span></td>
+        <td style="text-align:right;">${link ? mailBtn(x.cust ? otReviewMail(x.inv, x.cust) : "", `data-ot-asked="${escapeHtml(x.inv.id)}"`, "Draft the email", x.cust && x.cust.email) : ""} <button type="button" class="btn ghost small" data-ot-skipreview="${escapeHtml(x.inv.id)}">Skip</button></td></tr>`).join("")}</tbody></table>`
+      : `<div class="empty" style="margin-top:10px;">No invoices paid in the last 60 days are waiting for a review request.</div>`}
+    </div>
+    <div class="ot-box">
+      <h3>Service reminders</h3>
+      <p class="sub" style="margin:0 0 8px;">Tell Foreman which jobs come round again, like "Furnace tune-up every 12 months". It looks for them on paid invoices and lists the customers who are due in the next 30 days, with a reminder email ready for your email app.</p>
+      <form class="inline-form" id="otRuleForm">
+        <div class="row" style="display:grid;grid-template-columns:2fr 2fr 1fr;gap:10px;">
+          <div class="field"><label for="ot_rule_label">Job name</label><input id="ot_rule_label" required maxlength="80" placeholder="e.g. Furnace tune-up"></div>
+          <div class="field"><label for="ot_rule_kw">Words on the invoice line</label><input id="ot_rule_kw" required maxlength="60" placeholder="e.g. tune-up"></div>
+          <div class="field"><label for="ot_rule_months">Every (months)</label><input id="ot_rule_months" type="number" min="1" max="60" value="12" required></div>
+        </div>
+        <div><button class="btn primary" type="submit">Add reminder</button></div>
+      </form>
+      ${o.rules.length ? `<ul style="margin:10px 0 0;padding-left:18px;">${o.rules.map(r=>`<li>${escapeHtml(r.label)}: invoice lines with "${escapeHtml(r.keyword)}", every ${r.months} month${r.months===1?"":"s"} <button type="button" class="btn ghost small" data-ot-delrule="${escapeHtml(r.id)}">Remove</button></li>`).join("")}</ul>` : ""}
+      ${due.length ? `<table style="margin-top:10px;"><tbody>${due.map(x=>`<tr><td>${escapeHtml(x.name)}<br><span class="sub" style="font-size:.78rem;">${escapeHtml(x.rule.label)} last done ${escapeHtml(x.jobDay)}, due ${escapeHtml(x.due)}${x.due < todayStr() ? " (past due)" : ""}</span></td>
+        <td style="text-align:right;">${mailBtn(otReminderMail(x), `data-ot-reminded="${escapeHtml(x.key)}"`, "Draft the reminder", x.cust && x.cust.email)} <button type="button" class="btn ghost small" data-ot-skipremind="${escapeHtml(x.key)}">Skip</button></td></tr>`).join("")}</tbody></table>`
+      : `<div class="empty" style="margin-top:10px;">${o.rules.length ? "Nobody is due in the next 30 days." : "Add a reminder above to get started, or pick a starter pack for your trade."}</div>`}
+    </div>`;
+}
+
+/* ---------- 6. Staff schedule ---------- */
+let otWeek = "";
+function otMonday(s){ const d = parseDay(s||todayStr()); const back = (d.getDay()+6)%7; d.setDate(d.getDate()-back); return todayStr(d); }
+function otShiftHours(sh){ const [a,b] = [sh.start, sh.end].map(t=>{ const [h,m] = t.split(":").map(Number); return h*60+m; }); let m = b - a; if(m<=0) m += 1440; return m/60; }
+function otWeekShifts(mon){ const end = otAddDays(mon, 6); return state.ownerTools.shifts.filter(s=>s.date>=mon && s.date<=end); }
+function otClashes(list){
+  const bad = new Set();
+  list.forEach((a,i)=>list.slice(i+1).forEach(b=>{
+    if(a.name.toLowerCase()!==b.name.toLowerCase() || a.date!==b.date) return;
+    const span = s=>{ const [h,m] = s.start.split(":").map(Number); const st = h*60+m; return [st, st+otShiftHours(s)*60]; };
+    const [a1,a2] = span(a), [b1,b2] = span(b);
+    if(a1 < b2 && b1 < a2){ bad.add(a.id); bad.add(b.id); }
+  }));
+  return bad;
+}
+function otScheduleText(mon){
+  const list = otWeekShifts(mon).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+  const lines = [`Staff schedule, week of ${mon}${state.business.name ? ` (${state.business.name})` : ""}`];
+  for(let i=0;i<7;i++){
+    const day = otAddDays(mon, i); const d = parseDay(day);
+    const todays = list.filter(s=>s.date===day);
+    lines.push(`${FUN_DAYS[d.getDay()]} ${day}: ${todays.length ? todays.map(s=>`${s.name} ${s.start}-${s.end}${s.note?` (${s.note})`:""}`).join("; ") : "no shifts"}`);
+  }
+  return lines.join("\n");
+}
+function otScheduleSection(){
+  const mon = otWeek || (otWeek = otMonday());
+  const list = otWeekShifts(mon);
+  const clash = otClashes(list);
+  const names = [...new Set([...state.employees.map(e=>e.name), ...list.map(s=>s.name)].filter(Boolean))];
+  const days = Array.from({length:7}, (_,i)=>otAddDays(mon, i));
+  const hours = {}; list.forEach(s=>{ hours[s.name] = (hours[s.name]||0) + otShiftHours(s); });
+  const wage = n=>{ const e = state.employees.find(x=>x.name===n); return e && e.payType==="hourly" && Number(e.rate)>0 ? (hours[n]||0)*Number(e.rate) : 0; };
+  const totalWage = names.reduce((s,n)=>s+wage(n),0);
+  const lastWeek = otWeekShifts(otAddDays(mon, -7)).length;
+  return `<div class="ot-box">
+      <div class="toprow ot-noprint" style="gap:8px;flex-wrap:wrap;">
+        <div><button type="button" class="btn ghost small" data-ot-week="-7" aria-label="Previous week">‹ Week before</button> <strong style="margin:0 8px;">Week of ${escapeHtml(mon)}</strong> <button type="button" class="btn ghost small" data-ot-week="7" aria-label="Next week">Next week ›</button></div>
+        <div><button type="button" class="btn ghost small" id="otCopyWeek" ${lastWeek?"":"disabled"}>Copy last week</button> <button type="button" class="btn ghost small" id="otShareWeek" ${list.length?"":"disabled"}>Copy as text</button> <button type="button" class="btn ghost small" id="otPrintWeek" ${list.length?"":"disabled"}>Print</button></div>
+      </div>
+      <form class="inline-form ot-noprint" id="otShiftForm" style="margin-top:10px;">
+        <div class="row" style="display:grid;grid-template-columns:2fr 2fr 1fr 1fr 2fr;gap:10px;">
+          <div class="field"><label for="ot_sh_name">Who</label><input id="ot_sh_name" list="ot_staff" required maxlength="60" value="${escapeHtml(names[0]||"")}"><datalist id="ot_staff">${names.map(n=>`<option value="${escapeHtml(n)}">`).join("")}</datalist></div>
+          <div class="field"><label for="ot_sh_day">Day</label><select id="ot_sh_day">${days.map(d=>`<option value="${d}">${FUN_DAYS[parseDay(d).getDay()]} ${d}</option>`).join("")}</select></div>
+          <div class="field"><label for="ot_sh_start">Start</label><input id="ot_sh_start" type="time" value="09:00" required></div>
+          <div class="field"><label for="ot_sh_end">End</label><input id="ot_sh_end" type="time" value="17:00" required></div>
+          <div class="field"><label for="ot_sh_note">Note (optional)</label><input id="ot_sh_note" maxlength="80" placeholder="e.g. café till"></div>
+        </div>
+        <div><button class="btn primary" type="submit">Add shift</button> <span id="otShiftMsg" role="status" style="font-size:.82rem;color:var(--error);"></span></div>
+      </form>
+      ${clash.size ? `<p class="ot-flag" style="margin:10px 0 0;">Two shifts for the same person overlap. They're outlined in red.</p>` : ""}
+      <div class="ot-scroll" style="margin-top:10px;"><table class="ot-week"><thead><tr><th>Who</th>${days.map(d=>`<th>${FUN_DAYS[parseDay(d).getDay()].slice(0,3)} ${d.slice(5)}</th>`).join("")}<th>Hours</th></tr></thead><tbody>
+        ${names.length ? names.map(n=>`<tr><th scope="row">${escapeHtml(n)}</th>${days.map(d=>`<td>${list.filter(s=>s.name===n && s.date===d).sort((a,b)=>a.start.localeCompare(b.start)).map(s=>`<span class="ot-shift ${clash.has(s.id)?"clash":""}">${escapeHtml(s.start)}–${escapeHtml(s.end)}${s.note?`<br><small>${escapeHtml(s.note)}</small>`:""} <button type="button" class="link-btn ot-noprint" data-ot-delshift="${escapeHtml(s.id)}" aria-label="Remove ${escapeHtml(n)}'s shift on ${escapeHtml(d)}">✕</button></span>`).join("")}</td>`).join("")}<td>${Math.round((hours[n]||0)*100)/100}</td></tr>`).join("")
+        : `<tr><td colspan="9"><div class="empty">Add your staff in Employees & Payroll, or type a name above to add their first shift.</div></td></tr>`}
+      </tbody></table></div>
+      <p class="sub" style="margin:8px 0 0;">${list.length} shift${list.length===1?"":"s"}, ${Math.round(Object.values(hours).reduce((s,h)=>s+h,0)*100)/100} hours this week.${totalWage>0 ? ` Wages for hourly staff: about ${money(round2(totalWage))} before payroll deductions and vacation pay.` : ""} A shift that ends before it starts runs past midnight.</p>
+    </div>`;
+}
+
+/* ---------- 7 & 8. Price raise and supplier price watch ---------- */
+function otRound(n, mode){
+  if(mode==="05") return Math.round(n*20)/20;
+  if(mode==="1") return Math.round(n);
+  if(mode==="99") return Math.max(0.99, Math.ceil(n) - 0.01);
+  return round2(n);
+}
+function otRaisePreview(pct, mode){
+  return [...state.catalog].sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(c=>{
+    const old = Number(c.price)||0;
+    return {c, old, next: old>0 ? otRound(old*(1+pct/100), mode) : old};
+  });
+}
+function otBillNet(b){ return round2((Number(b.amount)||0) - (Number(b.tax)||0)); }
+// Bills: the newest bill from a supplier (same category) against the middle of
+// their earlier bills in the 18 months before it.
+function otBillWatch(){
+  const groups = {};
+  state.bills.forEach(b=>{ const v = String(b.vendor||"").trim(); const d = otDay(b.billDate) || otDay(b.created); if(!v || !d || !(otBillNet(b) > 0)) return;
+    const k = v.toLowerCase()+"|"+String(b.category||"").toLowerCase(); (groups[k] = groups[k] || {vendor:v, category:b.category||"", bills:[]}).bills.push({b, d}); });
+  const out = [];
+  Object.values(groups).forEach(g=>{
+    g.bills.sort((a,b)=>a.d.localeCompare(b.d));
+    const last = g.bills[g.bills.length-1];
+    const from = otAddMonths(last.d, -18);
+    const earlier = g.bills.slice(0,-1).filter(x=>x.d >= from).map(x=>otBillNet(x.b)).sort((a,b)=>a-b);
+    if(earlier.length < 2) return;
+    const mid = earlier.length%2 ? earlier[(earlier.length-1)/2] : (earlier[earlier.length/2-1]+earlier[earlier.length/2])/2;
+    const now = otBillNet(last.b), up = mid>0 ? now/mid - 1 : 0;
+    if(up >= 0.08 && now - mid >= 5) out.push({vendor:g.vendor, category:g.category, date:last.d, now, usual:round2(mid), up, count:earlier.length});
+  });
+  return out.sort((a,b)=>b.up-a.up);
+}
+// Prices the owner records (per kg, per case...): newest against the earliest
+// in the last two years, for the same item from the same supplier.
+function otPriceWatch(){
+  const groups = {};
+  state.ownerTools.priceChecks.forEach(p=>{ const k = String(p.vendor||"").trim().toLowerCase()+"|"+String(p.item).trim().toLowerCase()+"|"+String(p.unit||"").trim().toLowerCase(); (groups[k] = groups[k] || []).push(p); });
+  return Object.values(groups).map(list=>{
+    list.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+    const last = list[list.length-1];
+    const from = otAddMonths(otDay(last.date)||todayStr(), -24);
+    const first = list.find(p=>String(p.date) >= from) || list[0];
+    const up = first !== last && Number(first.price)>0 ? Number(last.price)/Number(first.price) - 1 : 0;
+    return {item:last.item, vendor:last.vendor||"", unit:last.unit||"", first, last, up, count:list.length, flag: up >= 0.03};
+  }).sort((a,b)=>b.up-a.up);
+}
+let otRaise = {pct:"", mode:"none"};
+function otPricesSection(){
+  const o = state.ownerTools;
+  const pct = parseFloat(otRaise.pct);
+  const ok = !isNaN(pct) && pct>0 && pct<=50;
+  const prev = ok ? otRaisePreview(pct, otRaise.mode) : [];
+  const bills = otBillWatch(), checks = otPriceWatch();
+  const vendors = [...new Set(state.vendors.map(v=>v.name).concat(state.bills.map(b=>b.vendor)).filter(Boolean))];
+  return `<div class="ot-box">
+      <h3>Raise all your prices</h3>
+      <p class="sub" style="margin:0 0 8px;">Lifts every price in your Catalog by the same percent. Look at the preview first. Invoices and estimates you've already made keep their prices. You can put the old prices back afterwards.</p>
+      <form class="inline-form" id="otRaiseForm">
+        <div class="row" style="display:grid;grid-template-columns:1fr 2fr;gap:10px;">
+          <div class="field"><label for="ot_raise">Raise by (%)</label><input id="ot_raise" type="number" step="0.1" min="0.1" max="50" value="${escapeHtml(otRaise.pct)}" required></div>
+          <div class="field"><label for="ot_round">Round the new prices</label><select id="ot_round">${[["none","To the cent"],["05","To the nearest 5 cents"],["1","To the nearest dollar"],["99","To end in .99"]].map(([v,l])=>`<option value="${v}" ${otRaise.mode===v?"selected":""}>${l}</option>`).join("")}</select></div>
+        </div>
+        <div><button class="btn ghost" type="submit">Show the new prices</button></div>
+      </form>
+      ${ok ? (prev.length ? `<table style="margin-top:10px;"><thead><tr><th>Item</th><th style="text-align:right;">Now</th><th style="text-align:right;">New</th></tr></thead><tbody>${prev.map(p=>`<tr><td>${escapeHtml(p.c.name)}</td><td style="text-align:right;">${money(p.old)}</td><td style="text-align:right;font-weight:600;">${money(p.next)}</td></tr>`).join("")}</tbody></table>
+          <p><button type="button" class="btn primary" id="otApplyRaise">Raise ${prev.filter(p=>p.next!==p.old).length} price${prev.filter(p=>p.next!==p.old).length===1?"":"s"} by ${escapeHtml(String(pct))}%</button></p>`
+        : `<div class="empty" style="margin-top:10px;">Your Catalog is empty. Add items there, or pick a starter pack.</div>`) : ""}
+      ${o.priceUndo ? `<p class="sub" style="margin:10px 0 0;">Prices were raised ${escapeHtml(String(o.priceUndo.pct))}% on ${escapeHtml(o.priceUndo.date)}. <button type="button" class="btn ghost small" id="otUndoRaise">Put the old prices back</button></p>` : ""}
+    </div>
+    <div class="ot-box">
+      <h3>Supplier price watch</h3>
+      <p class="sub" style="margin:0 0 8px;">Foreman compares each supplier's newest bill with their usual bill in the same category, and flags one that's 8% or more higher. A bigger bill can just mean you bought more, so check the bill before you call.</p>
+      ${bills.length ? `<ul style="margin:0 0 10px;padding-left:18px;">${bills.map(w=>`<li><span class="ot-flag">${escapeHtml(w.vendor)}${w.category?` (${escapeHtml(w.category)})`:""}: up ${otPct(w.up)}</span>. The bill on ${escapeHtml(w.date)} was ${money(w.now)} before tax; their usual is ${money(w.usual)} (from ${w.count} earlier bills).</li>`).join("")}</ul>`
+        : `<p class="sub" style="margin:0 0 10px;">${state.bills.length ? "No supplier's latest bill is running high." : "No bills recorded yet. Add them in Bills to Pay."} A supplier needs 3 bills in the same category before Foreman can compare.</p>`}
+      <p class="sub" style="margin:0 0 8px;">For exact prices, note what you pay per unit when a bill comes in. Foreman flags any item that's gone up 3% or more.</p>
+      <form class="inline-form" id="otCheckForm">
+        <div class="row" style="display:grid;grid-template-columns:2fr 2fr 1fr 1fr 1fr;gap:10px;">
+          <div class="field"><label for="ot_ck_vendor">Supplier</label><input id="ot_ck_vendor" list="ot_vendors" maxlength="60"><datalist id="ot_vendors">${vendors.map(v=>`<option value="${escapeHtml(v)}">`).join("")}</datalist></div>
+          <div class="field"><label for="ot_ck_item">Item</label><input id="ot_ck_item" required maxlength="60" placeholder="e.g. copper pipe"></div>
+          <div class="field"><label for="ot_ck_unit">Per</label><input id="ot_ck_unit" maxlength="20" placeholder="e.g. metre"></div>
+          <div class="field"><label for="ot_ck_price">Price</label><input id="ot_ck_price" type="number" step="0.01" min="0.01" required></div>
+          <div class="field"><label for="ot_ck_date">Date</label><input id="ot_ck_date" type="date" value="${todayStr()}"></div>
+        </div>
+        <div><button class="btn primary" type="submit">Record price</button></div>
+      </form>
+      ${checks.length ? `<table style="margin-top:10px;"><thead><tr><th>Item</th><th style="text-align:right;">First</th><th style="text-align:right;">Latest</th><th style="text-align:right;">Change</th></tr></thead><tbody>${checks.map(c=>`<tr><td>${escapeHtml(c.item)}${c.unit?` per ${escapeHtml(c.unit)}`:""}<br><span class="sub" style="font-size:.78rem;">${escapeHtml(c.vendor||"any supplier")}, ${c.count} price${c.count===1?"":"s"} recorded</span></td><td style="text-align:right;">${money(c.first.price)}<br><span class="sub" style="font-size:.78rem;">${escapeHtml(c.first.date||"")}</span></td><td style="text-align:right;">${money(c.last.price)}<br><span class="sub" style="font-size:.78rem;">${escapeHtml(c.last.date||"")}</span></td><td style="text-align:right;" class="${c.flag?"ot-flag":""}">${c.count>1 ? (c.up>=0?"+":"")+otPct(c.up) : "—"}</td></tr>`).join("")}</tbody></table>` : ""}
+    </div>`;
+}
+
+/* ---------- 9. Trade starter packs ----------
+   Prices are examples to start from, not market rates. */
+const OT_PACKS = [
+  {id:"plumbing", name:"Plumbing", items:[["Service call (first hour)",125,"Travel and the first hour on site"],["Extra hour of labour",95,""],["Drain clearing",185,"One drain, standard snake"],["Hot water tank flush",140,"Drain, flush and refill"],["Faucet replacement (labour)",120,"Customer supplies the faucet"]],
+    templates:[{name:"Kitchen faucet swap", lines:[["Service call (first hour)",1],["Faucet replacement (labour)",1]]}], rules:[["Hot water tank flush","tank flush",12]]},
+  {id:"electrical", name:"Electrical", items:[["Service call (first hour)",130,""],["Extra hour of labour",100,""],["Outlet or switch replacement",85,"Per device"],["Light fixture install",120,"Customer supplies the fixture"],["Panel inspection",180,"Visual check and report"]],
+    templates:[{name:"Three new light fixtures", lines:[["Service call (first hour)",1],["Light fixture install",3]]}], rules:[["Panel inspection","panel inspection",24]]},
+  {id:"hvac", name:"Heating & cooling", items:[["Furnace tune-up",159,"Clean, check and test"],["Heat pump service",179,"Filters, coils and test run"],["Filter change",49,""],["Service call (first hour)",135,""],["Duct cleaning",399,"Whole house"]],
+    templates:[{name:"Fall heating check", lines:[["Furnace tune-up",1],["Filter change",1]]}], rules:[["Furnace tune-up","tune-up",12],["Heat pump service","heat pump service",12]]},
+  {id:"cleaning", name:"House cleaning", items:[["Standard clean (2 bedroom)",140,""],["Deep clean",280,"Inside cupboards, baseboards, fixtures"],["Move-out clean",350,""],["Oven cleaning",60,""],["Inside windows",75,""]],
+    templates:[{name:"Move-out package", lines:[["Move-out clean",1],["Oven cleaning",1],["Inside windows",1]]}], rules:[["Deep clean","deep clean",6]]},
+  {id:"landscaping", name:"Landscaping & lawn care", items:[["Lawn mowing (standard lot)",50,"Mow, trim and blow"],["Spring clean-up",250,""],["Fall clean-up",275,"Leaves and beds"],["Hedge trimming (per hour)",65,""],["Mulch, supplied and spread (per yard)",110,""]],
+    templates:[{name:"Spring start-up", lines:[["Spring clean-up",1],["Mulch, supplied and spread (per yard)",3]]}], rules:[["Spring clean-up","spring clean-up",12],["Fall clean-up","fall clean-up",12]]},
+  {id:"snow", name:"Snow removal", items:[["Driveway plowing (per visit)",45,""],["Seasonal driveway contract",650,"November to April"],["Walkway shovelling",25,""],["Salt or sand",20,"Per application"]],
+    templates:[{name:"Winter season", lines:[["Seasonal driveway contract",1],["Salt or sand",4]]}], rules:[["Seasonal snow contract","seasonal driveway",12]]},
+  {id:"painting", name:"Painting", items:[["Interior room, walls",450,"Two coats, standard room"],["Ceiling",200,""],["Trim and doors (per room)",150,""],["Exterior painting (per hour)",60,""],["Colour consultation",75,""]],
+    templates:[{name:"One room refresh", lines:[["Interior room, walls",1],["Ceiling",1],["Trim and doors (per room)",1]]}], rules:[]},
+  {id:"handyman", name:"Handyman & small repairs", items:[["Labour (per hour)",75,""],["Minimum visit",95,"Up to one hour"],["Drywall patch",120,"Patch, sand and prime"],["Door adjustment",85,""],["Gutter cleaning",160,"Standard house"]],
+    templates:[{name:"Fall house check", lines:[["Gutter cleaning",1],["Labour (per hour)",2]]}], rules:[["Gutter cleaning","gutter",12]]}
+];
+function otPackPlan(pack){
+  const have = new Set(state.catalog.map(c=>String(c.name).trim().toLowerCase()));
+  const rulesHave = new Set(state.ownerTools.rules.map(r=>r.label.trim().toLowerCase()));
+  const tplHave = new Set(state.ownerTools.templates.map(t=>t.name.trim().toLowerCase()));
+  return {items: pack.items.filter(i=>!have.has(i[0].toLowerCase())), rules: pack.rules.filter(r=>!rulesHave.has(r[0].toLowerCase())), templates: pack.templates.filter(t=>!tplHave.has(t.name.toLowerCase()))};
+}
+function otApplyPack(pack){
+  const plan = otPackPlan(pack);
+  plan.items.forEach(([name, price, desc])=>state.catalog.push({id:uid(), name, price, description: desc ? desc+" (example price, change it to yours)" : "Example price, change it to yours"}));
+  plan.rules.forEach(([label, keyword, months])=>state.ownerTools.rules.push({id:uid(), label, keyword, months}));
+  plan.templates.forEach(t=>state.ownerTools.templates.push({id:uid(), name:t.name, pack:pack.name, lines:t.lines.map(([n,q])=>({name:n, qty:q}))}));
+  if(!state.ownerTools.packs.includes(pack.id)) state.ownerTools.packs.push(pack.id);
+  logAudit("Owner Toolkit", `Added the ${pack.name} starter pack: ${plan.items.length} catalog item${plan.items.length===1?"":"s"}, ${plan.templates.length} estimate template${plan.templates.length===1?"":"s"}, ${plan.rules.length} service reminder${plan.rules.length===1?"":"s"}`);
+  return plan;
+}
+function otEstimateFromTemplate(tpl, customer){
+  const pack = OT_PACKS.find(p=>p.name===tpl.pack);
+  const items = tpl.lines.map(l=>{
+    const c = state.catalog.find(x=>String(x.name).trim().toLowerCase()===String(l.name).trim().toLowerCase());
+    const fallback = pack && pack.items.find(i=>i[0]===l.name);
+    const unit = c ? Number(c.price)||0 : fallback ? fallback[1] : 0;
+    const qty = Number(l.qty)||1;
+    return {id:uid(), desc:l.name, qty, unit, amount: round2(qty*unit)};
+  });
+  const e = createEstimate({customer, items, notes:""});
+  logAudit("Estimates", `Started estimate ${estimateNo(e)} for ${customer} from the "${tpl.name}" template`);
+  return e;
+}
+let otPackOpen = "";
+function otPacksSection(){
+  const o = state.ownerTools;
+  const open = OT_PACKS.find(p=>p.id===otPackOpen);
+  const custs = state.customers.map(c=>c.name).filter(Boolean);
+  return `<div class="ot-box">
+      <h3>Start faster with a pack for your trade</h3>
+      <p class="sub" style="margin:0 0 10px;">Each pack adds common jobs to your Catalog, ready-made estimate templates and service reminders. <strong>The prices are examples only, not market rates for your area. Change them to your own before you quote.</strong> Nothing you already have is changed.</p>
+      <div class="ot-nav" style="margin:0;">${OT_PACKS.map(p=>`<button type="button" class="btn ghost small" data-ot-pack="${p.id}" aria-pressed="${p.id===otPackOpen?"true":"false"}">${escapeHtml(p.name)}${o.packs.includes(p.id)?" ✓":""}</button>`).join("")}</div>
+    </div>
+    ${open ? (()=>{ const plan = otPackPlan(open); return `<div class="ot-box" id="otPackBox">
+      <h3>${escapeHtml(open.name)}</h3>
+      <table><thead><tr><th>Catalog item</th><th style="text-align:right;">Example price</th></tr></thead><tbody>${open.items.map(i=>`<tr><td>${escapeHtml(i[0])}${plan.items.includes(i)?"":` <span class="sub">(already in your Catalog)</span>`}</td><td style="text-align:right;">${money(i[1])}</td></tr>`).join("")}</tbody></table>
+      <p class="sub" style="margin:8px 0 0;">Estimate templates: ${open.templates.map(t=>escapeHtml(t.name)).join(", ")}. ${open.rules.length ? `Service reminders: ${open.rules.map(r=>`${escapeHtml(r[0])} every ${r[2]} months`).join(", ")}.` : ""}</p>
+      <p><button type="button" class="btn primary" id="otApplyPack" ${plan.items.length+plan.rules.length+plan.templates.length ? "" : "disabled"}>${plan.items.length+plan.rules.length+plan.templates.length ? `Add the ${escapeHtml(open.name)} pack` : "Already added"}</button></p>
+    </div>`; })() : ""}
+    <div class="ot-box">
+      <h3>Your estimate templates</h3>
+      ${o.templates.length ? `<div class="field" style="max-width:360px;"><label for="ot_tpl_cust">Customer for the new estimate</label><input id="ot_tpl_cust" list="ot_custs" maxlength="80" value="${escapeHtml(custs[0]||"")}"><datalist id="ot_custs">${custs.map(n=>`<option value="${escapeHtml(n)}">`).join("")}</datalist></div>
+        <ul style="margin:8px 0 0;padding-left:18px;">${o.templates.map(t=>`<li style="margin:0 0 6px;">${escapeHtml(t.name)} <span class="sub">(${t.lines.map(l=>`${l.qty} × ${escapeHtml(l.name)}`).join(", ")})</span> <button type="button" class="btn ghost small" data-ot-tpl="${escapeHtml(t.id)}">Start an estimate</button> <button type="button" class="btn ghost small" data-ot-deltpl="${escapeHtml(t.id)}">Remove</button></li>`).join("")}</ul>
+        <p class="sub" style="margin:6px 0 0;"><span id="otTplMsg" role="status"></span></p>`
+      : `<p class="sub" style="margin:0;">None yet. Add a starter pack above to get some.</p>`}
+    </div>`;
+}
+
+/* ---------- The tab ---------- */
+function renderOwnerTools(panel){
+  const o = ensureOwnerTools();
+  const sec = o.section;
+  const body = sec==="tax" ? otTaxSection() : sec==="season" ? otSeasonSection() : sec==="reviews" ? otReviewsSection()
+    : sec==="schedule" ? otScheduleSection() : sec==="prices" ? otPricesSection() : sec==="packs" ? otPacksSection() : otHealthSection();
+  panel.innerHTML = `
+    <div class="toprow"><div><h2 class="title" style="margin-bottom:2px;">Owner Toolkit</h2><p class="sub" style="margin:0;">Nine everyday tools worked out from your own records, on this device. Anything for a customer opens in your email app for you to send.</p></div></div>
+    <div class="ot-nav" role="group" aria-label="Owner Toolkit sections">${OT_SECTIONS.map(([id,l])=>`<button type="button" class="btn ghost small" data-ot-sec="${id}" aria-pressed="${id===sec?"true":"false"}">${l}</button>`).join("")}</div>
+    <div id="otBody">${body}</div>`;
+  otWire(panel);
+}
+function otGo(section){
+  ensureOwnerTools();
+  if(section && OT_SECTIONS.some(s=>s[0]===section)) state.ownerTools.section = section;
+  goTab("owner");
+}
+function otWire(panel){
+  const o = state.ownerTools;
+  const again = ()=>renderOwnerTools(panel);
+  const on = (id, ev, fn)=>{ const el = document.getElementById(id); if(el) el[ev] = fn; };
+  panel.querySelectorAll("[data-ot-sec]").forEach(b=>b.onclick = ()=>{ o.section = b.dataset.otSec; saveState(); again(); });
+  on("otTaxForm","onsubmit", e=>{ e.preventDefault();
+    const r = val("ot_rate"), p = val("ot_profit");
+    const rn = parseFloat(r), pn = parseFloat(p);
+    o.taxRate = r==="" || isNaN(rn) ? "" : String(Math.min(60, Math.max(0, rn)));
+    o.expectedProfit = p==="" || isNaN(pn) ? "" : String(Math.max(0, Math.round(pn)));
+    logAudit("Owner Toolkit", `Tax set-aside: rate ${o.taxRate ? o.taxRate+"%" : "estimated by Foreman"}, yearly profit ${o.expectedProfit ? money(o.expectedProfit) : "from the last 12 months"}`);
+    saveState(); again(); });
+  on("ot_taxyear","onchange", e=>{ otTaxYear = parseInt(e.target.value)||0; again(); });
+  panel.querySelectorAll("[data-ot-moved]").forEach(c=>c.onchange = ()=>{ if(c.checked) o.setAsideDone[c.dataset.otMoved] = todayStr(); else delete o.setAsideDone[c.dataset.otMoved]; saveState(); again(); });
+  on("otReviewForm","onsubmit", e=>{ e.preventDefault();
+    const raw = val("ot_reviewlink");
+    if(raw && !otSafeLink(raw)){ document.getElementById("otReviewMsg").textContent = "That doesn't look like a web link. It should start with https://"; return; }
+    o.reviewLink = raw ? otSafeLink(raw) : "";
+    logAudit("Owner Toolkit", o.reviewLink ? "Saved the Google review link" : "Removed the Google review link");
+    saveState(); again(); });
+  panel.querySelectorAll("[data-ot-skipreview]").forEach(b=>b.onclick = ()=>{ o.reviewAsked[b.dataset.otSkipreview] = todayStr(); saveState(); again(); });
+  on("otRuleForm","onsubmit", e=>{ e.preventDefault();
+    const label = val("ot_rule_label"), keyword = val("ot_rule_kw"), months = Math.min(60, Math.max(1, parseInt(val("ot_rule_months"))||12));
+    if(!label || !keyword) return;
+    o.rules.push({id:uid(), label:label.slice(0,80), keyword:keyword.slice(0,60), months});
+    logAudit("Owner Toolkit", `Added service reminder: ${label} every ${months} months`);
+    saveState(); again(); });
+  panel.querySelectorAll("[data-ot-delrule]").forEach(b=>b.onclick = ()=>{ const r = o.rules.find(x=>x.id===b.dataset.otDelrule); if(!r) return; rememberUndo(`Removed the ${r.label} reminder`); o.rules = o.rules.filter(x=>x!==r); logAudit("Owner Toolkit", `Removed service reminder: ${r.label}`); saveState(); again(); });
+  panel.querySelectorAll("[data-ot-skipremind]").forEach(b=>b.onclick = ()=>{ o.reminded[b.dataset.otSkipremind] = todayStr(); saveState(); again(); });
+  panel.querySelectorAll("[data-ot-week]").forEach(b=>b.onclick = ()=>{ otWeek = otAddDays(otWeek || otMonday(), parseInt(b.dataset.otWeek)); again(); });
+  on("otShiftForm","onsubmit", e=>{ e.preventDefault();
+    const name = val("ot_sh_name"), date = document.getElementById("ot_sh_day").value, start = val("ot_sh_start"), end = val("ot_sh_end");
+    const msg = document.getElementById("otShiftMsg");
+    if(!name){ msg.textContent = "Enter who's working."; return; }
+    if(!OT_TIME_RE.test(start) || !OT_TIME_RE.test(end)){ msg.textContent = "Enter a start and end time."; return; }
+    if(start===end){ msg.textContent = "The shift starts and ends at the same time."; return; }
+    o.shifts.push({id:uid(), name:name.slice(0,60), date, start, end, note:val("ot_sh_note").slice(0,80)});
+    logAudit("Owner Toolkit", `Added shift: ${name} ${date} ${start}-${end}`);
+    saveState(); again(); });
+  panel.querySelectorAll("[data-ot-delshift]").forEach(b=>b.onclick = ()=>{ const s = o.shifts.find(x=>x.id===b.dataset.otDelshift); if(!s) return; rememberUndo(`Removed ${s.name}'s shift on ${s.date}`); o.shifts = o.shifts.filter(x=>x!==s); logAudit("Owner Toolkit", `Removed shift: ${s.name} ${s.date}`); saveState(); again(); });
+  on("otCopyWeek","onclick", ()=>{ const mon = otWeek || otMonday(); const prev = otWeekShifts(otAddDays(mon,-7));
+    const have = new Set(otWeekShifts(mon).map(s=>[s.name.toLowerCase(), s.date, s.start, s.end].join("|")));
+    let n = 0;
+    prev.forEach(s=>{ const date = otAddDays(s.date, 7); const k = [s.name.toLowerCase(), date, s.start, s.end].join("|"); if(have.has(k)) return; o.shifts.push({id:uid(), name:s.name, date, start:s.start, end:s.end, note:s.note||""}); n++; });
+    logAudit("Owner Toolkit", `Copied ${n} shift${n===1?"":"s"} from the week of ${otAddDays(mon,-7)}`);
+    saveState(); again(); flashSaved(n ? `Copied ${n} shift${n===1?"":"s"}` : "Those shifts are already here"); });
+  on("otShareWeek","onclick", async ()=>{ const t = otScheduleText(otWeek || otMonday()); try{ await navigator.clipboard.writeText(t); flashSaved("Schedule copied. Paste it in a text or email to your staff."); }catch(e){ flashSaveError("Couldn't copy. Use Print instead."); } });
+  on("otPrintWeek","onclick", ()=>window.print());
+  on("otRaiseForm","onsubmit", e=>{ e.preventDefault(); otRaise = {pct: val("ot_raise"), mode: document.getElementById("ot_round").value}; again(); });
+  on("otApplyRaise","onclick", ()=>{
+    const pct = parseFloat(otRaise.pct); if(isNaN(pct) || pct<=0 || pct>50) return;
+    const prev = otRaisePreview(pct, otRaise.mode).filter(p=>p.next!==p.old);
+    if(!prev.length) return;
+    rememberUndo(`Raised ${prev.length} catalog price${prev.length===1?"":"s"} by ${pct}%`);
+    const prices = {};
+    prev.forEach(p=>{ prices[p.c.id] = {old:p.old, next:p.next}; p.c.price = p.next; });
+    o.priceUndo = {date: todayStr(), pct, prices};
+    logAudit("Catalog", `Raised ${prev.length} catalog price${prev.length===1?"":"s"} by ${pct}%`);
+    otRaise = {pct:"", mode:otRaise.mode};
+    saveState(); again(); flashSaved(`Raised ${prev.length} price${prev.length===1?"":"s"}`); });
+  on("otUndoRaise","onclick", ()=>{
+    const u = o.priceUndo; if(!u) return;
+    let n = 0, kept = 0;
+    Object.entries(u.prices).forEach(([id, p])=>{ const c = state.catalog.find(x=>x.id===id); if(!c) return; if(Number(c.price)===Number(p.next)){ c.price = p.old; n++; } else kept++; });
+    o.priceUndo = null;
+    logAudit("Catalog", `Put back ${n} catalog price${n===1?"":"s"} from before the ${u.pct}% raise${kept?` (${kept} changed since, left as they are)`:""}`);
+    saveState(); again(); flashSaved(`Put back ${n} price${n===1?"":"s"}${kept?`; ${kept} you changed since were left`:""}`); });
+  on("otCheckForm","onsubmit", e=>{ e.preventDefault();
+    const item = val("ot_ck_item"), price = parseFloat(val("ot_ck_price"));
+    if(!item || !(price>0)) return;
+    o.priceChecks.push({id:uid(), vendor:val("ot_ck_vendor").slice(0,60), item:item.slice(0,60), unit:val("ot_ck_unit").slice(0,20), price:round2(price), date: val("ot_ck_date") || todayStr()});
+    logAudit("Owner Toolkit", `Recorded price: ${item} ${money(price)}`);
+    saveState(); again(); });
+  panel.querySelectorAll("[data-ot-pack]").forEach(b=>b.onclick = ()=>{ otPackOpen = otPackOpen===b.dataset.otPack ? "" : b.dataset.otPack; again(); });
+  on("otApplyPack","onclick", ()=>{ const p = OT_PACKS.find(x=>x.id===otPackOpen); if(!p) return; rememberUndo(`Added the ${p.name} starter pack`); const plan = otApplyPack(p); saveState(); again();
+    flashSaved(`Added ${plan.items.length} item${plan.items.length===1?"":"s"}, ${plan.templates.length} template${plan.templates.length===1?"":"s"} and ${plan.rules.length} reminder${plan.rules.length===1?"":"s"}`); });
+  panel.querySelectorAll("[data-ot-tpl]").forEach(b=>b.onclick = ()=>{
+    const t = o.templates.find(x=>x.id===b.dataset.otTpl); if(!t) return;
+    const cust = val("ot_tpl_cust");
+    if(!cust){ document.getElementById("otTplMsg").textContent = "Enter the customer's name first."; return; }
+    const e = otEstimateFromTemplate(t, cust.slice(0,80));
+    saveState(); activeEstimateId = e.id; editingEstItemId = null; goTab("estimates"); });
+  panel.querySelectorAll("[data-ot-deltpl]").forEach(b=>b.onclick = ()=>{ const t = o.templates.find(x=>x.id===b.dataset.otDeltpl); if(!t) return; rememberUndo(`Removed the ${t.name} template`); o.templates = o.templates.filter(x=>x!==t); saveState(); again(); });
+}
+// Links into the toolkit from anywhere (dashboard cards, invoices), and the
+// "I opened the email" marks, work through one listener.
+document.addEventListener("click", e=>{
+  const t = e.target && e.target.closest ? e.target.closest("[data-ot-go],[data-ot-asked],[data-ot-reminded]") : null;
+  if(!t || !state || !state.ownerTools) return;
+  if(t.dataset.otAsked){ state.ownerTools.reviewAsked[t.dataset.otAsked] = todayStr(); logAudit("Owner Toolkit", "Drafted a review request email"); saveState(); setTimeout(()=>render(), 400); return; }
+  if(t.dataset.otReminded){ state.ownerTools.reminded[t.dataset.otReminded] = todayStr(); logAudit("Owner Toolkit", "Drafted a service reminder email"); saveState(); setTimeout(()=>render(), 400); return; }
+  e.preventDefault(); e.stopPropagation();
+  const tab = t.dataset.otTab || "owner";
+  if(tab==="owner") otGo(t.dataset.otGo); else goTab(tab);
+}, true);
+// The sample company gets a few shifts, prices and a reminder so every tool has something to show.
+function ownerDemoSeed(){
+  const d = ownerDefaults();
+  const mon = otMonday();
+  d.shifts = [
+    {id:"d-sh1", name:"Mara Josephs", date:mon, start:"07:00", end:"15:00", note:"Roasting"},
+    {id:"d-sh2", name:"Mara Josephs", date:otAddDays(mon,2), start:"07:00", end:"15:00", note:"Roasting"},
+    {id:"d-sh3", name:"Tomas Lund", date:otAddDays(mon,1), start:"08:00", end:"16:00", note:"Café"},
+    {id:"d-sh4", name:"Tomas Lund", date:otAddDays(mon,3), start:"08:00", end:"16:00", note:"Café"},
+    {id:"d-sh5", name:"Tomas Lund", date:otAddDays(mon,4), start:"08:00", end:"16:00", note:"Café"}
+  ];
+  d.priceChecks = [
+    {id:"d-pc1", vendor:"Cornerstone Green Coffee Importers", item:"Green coffee beans", unit:"kg", price:9.80, date:otAddMonths(todayStr(),-9)},
+    {id:"d-pc2", vendor:"Cornerstone Green Coffee Importers", item:"Green coffee beans", unit:"kg", price:10.45, date:otAddMonths(todayStr(),-4)},
+    {id:"d-pc3", vendor:"Cornerstone Green Coffee Importers", item:"Green coffee beans", unit:"kg", price:11.20, date:otAddDays(todayStr(),-6)}
+  ];
+  d.rules = [{id:"d-rule1", label:"Wholesale restock", keyword:"wholesale", months:1}];
+  d.reviewLink = "https://g.page/r/example-review-link";
+  return d;
+}
+/* OWNER-JS-END */
 
 function render(){
   cleanStoredValues();
@@ -13043,6 +13897,7 @@ function render(){
   else if(activeTab==="payrollpro") renderPayrollPro(panel);
   else if(activeTab==="addons") renderAddons(panel);
   else if(activeTab==="wins") renderWins(panel);
+  else if(activeTab==="owner") renderOwnerTools(panel);
   funAfterRender();
 }
 
