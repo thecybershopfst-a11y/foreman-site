@@ -34,6 +34,9 @@ button{width:100%;min-height:48px;background:#080D18;color:#fff;border:0;border-
    before. The passphrase is remembered in this browser only. */
 const DELIVERY_URL = 'https://foreman-downloads.netlify.app';
 const KEY_NAME = 'foreman-owner-access';
+// The owner asked for Foreman's emails to use the Foreman address: the app
+// puts this in Business Setup once (it never changes the e-Transfer address).
+window.__FOREMAN_OWNER_DEFAULTS__ = { email: 'roger@foreman-os.ca', id: '2027-01-02-foreman-email' };
 const gate = document.getElementById('gate'), wait = document.getElementById('wait'), err = document.getElementById('e');
 
 function startApp(html){
