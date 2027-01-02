@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2mcdVPOXDxWO5N7aDlx66myqnIgv26b7TX3OzYUPYk4=' 'sha256-45FjIfcivueRT85g8vwcAIxPIyFvTmF9/qL+OZJBZjI=' 'sha256-tB1oK/emzssb4NCeCmweWxJ9ZS1KqV+tQNPmkqHePBU=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src blob: https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src data: blob:; connect-src https: data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2mcdVPOXDxWO5N7aDlx66myqnIgv26b7TX3OzYUPYk4=' 'sha256-OPET9rFI0wVTWKnG2c6Mqh/PQYJWbGVTv3edLZu9wXM=' 'sha256-tB1oK/emzssb4NCeCmweWxJ9ZS1KqV+tQNPmkqHePBU=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src blob: https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src data: blob:; connect-src https: data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -423,6 +423,54 @@
     body.printing-receipt .pos-receipt{border:none;max-width:80mm;margin:0;}
   }
   /* ADDON-CSS-END */
+/* FUN-HOOKS */
+  /* FUN-CSS-START — Wins: paid celebration, badges, Foreman Wrapped, Talk to Foreman */
+  .fun-celebrate{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:1202;width:min(420px,calc(100vw - 24px));background:var(--panel);color:var(--ink);border:1px solid var(--line);border-top:4px solid var(--amber);border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.28);padding:16px 18px 14px;animation:funPop .35s ease-out;}
+  .fun-celebrate .fun-big{font-family:var(--serif);font-size:1.35rem;line-height:1.2;margin:0 0 4px;}
+  .fun-celebrate .fun-amt{font-size:1.6rem;font-weight:700;color:var(--teal);margin:2px 0 4px;}
+  .fun-celebrate .fun-month{font-size:.88rem;color:var(--text-dim);margin:0 0 10px;}
+  .fun-celebrate .fun-row{display:flex;gap:8px;flex-wrap:wrap;}
+  .fun-celebrate.fun-badge-toast{border-top-color:var(--teal);}
+  .fun-celebrate.fun-badge-toast .fun-big{font-size:1.1rem;}
+  @keyframes funPop{from{opacity:0;transform:translate(-50%,-12px) scale(.96);}to{opacity:1;transform:translate(-50%,0) scale(1);}}
+  #funConfetti{position:fixed;inset:0;pointer-events:none;z-index:1201;overflow:hidden;}
+  .fun-strip{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 24px;}
+  .fun-strip .card{flex:1 1 160px;}
+  .badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin:0 0 24px;}
+  .badge-tile{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--card-bg,var(--panel));}
+  .badge-tile .b-ico{font-size:1.6rem;line-height:1;}
+  .badge-tile .b-name{font-weight:700;font-size:.9rem;margin:6px 0 2px;}
+  .badge-tile .b-how{font-size:.78rem;color:var(--text-dim);margin:0 0 8px;}
+  .badge-tile.locked .b-ico{filter:grayscale(1);opacity:.45;}
+  .badge-tile.earned{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal);}
+  .badge-tile .b-bar{background:var(--line);border-radius:4px;height:6px;overflow:hidden;}
+  .badge-tile .b-bar span{display:block;height:100%;background:var(--teal);}
+  .badge-tile .b-meta{font-size:.74rem;color:var(--text-dim);margin-top:4px;}
+  .wrapped-card{background:linear-gradient(160deg,#0B1220 0%,#18223A 60%,#2A2414 100%);color:#F5F3EE;border-radius:16px;padding:26px 24px;max-width:560px;border-top:4px solid #C9A86A;margin:0 0 14px;}
+  .wrapped-card .w-kicker{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#C9A86A;font-weight:700;}
+  .wrapped-card h3{font-family:var(--serif);font-size:1.7rem;font-weight:400;margin:6px 0 18px;color:#fff;}
+  .wrapped-card .w-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px;}
+  .wrapped-card .w-k{font-size:.74rem;color:#C9C3B6;text-transform:uppercase;letter-spacing:.06em;}
+  .wrapped-card .w-v{font-size:1.25rem;font-weight:700;color:#fff;margin-top:2px;overflow-wrap:anywhere;}
+  .wrapped-card .w-s{font-size:.78rem;color:#C9C3B6;}
+  .wrapped-card .w-foot{margin-top:20px;font-size:.78rem;color:#C9A86A;}
+  .talk-mic{display:flex;align-items:center;justify-content:center;width:84px;height:84px;margin:6px auto 8px;border-radius:50%;border:none;background:var(--teal);color:#fff;font-size:2.2rem;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.2);}
+  .talk-mic:focus-visible{outline:3px solid var(--amber);outline-offset:3px;}
+  .talk-mic.listening{background:var(--amber-btn);animation:funPulse 1.2s ease-in-out infinite;}
+  @keyframes funPulse{0%,100%{box-shadow:0 0 0 0 rgba(173,122,46,.45);}50%{box-shadow:0 0 0 14px rgba(173,122,46,0);}}
+  .talk-state{text-align:center;font-size:.88rem;color:var(--text-dim);min-height:1.3em;margin:0 0 10px;}
+  .search-btn.talk-btn{margin-top:0;}
+  @media screen and (max-width:820px){ .search-btn.talk-btn{margin-left:0;} }
+  .bot-mic{min-width:44px;}
+  @media (prefers-reduced-motion: reduce){
+    .fun-celebrate,.talk-mic.listening{animation:none !important;}
+  }
+  @media print{
+    body.printing-wrapped *{visibility:hidden !important;}
+    body.printing-wrapped #wrappedCard, body.printing-wrapped #wrappedCard *{visibility:visible !important;}
+    body.printing-wrapped #wrappedCard{position:absolute;left:0;top:0;width:100%;max-width:none;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  }
+  /* FUN-CSS-END */
 
 </style>
 </head>
@@ -497,6 +545,7 @@ Once something is connected, you can act on it for real — check a real balance
       <span class="save-flash" id="saveFlash">Saved</span>
     </div>
     <button type="button" class="search-btn" id="searchBtn" aria-haspopup="dialog" aria-label="Search everything (Ctrl+K)"><span aria-hidden="true">⌕</span><span class="search-btn-label">Search</span><kbd class="search-btn-kbd">Ctrl K</kbd></button>
+    <button type="button" class="search-btn talk-btn" id="talkBtn" aria-haspopup="dialog"><span aria-hidden="true">🎤</span><span class="search-btn-label">Talk to Foreman</span></button>
     <nav class="tabs" id="tabs"></nav>
   </aside>
   <main class="mainarea">
@@ -568,7 +617,8 @@ function defaultState(){
     taxForms:{map:{}, method:"", quickKind:"services", province:"", home:{}, inventory:{}},
     addons:{code:"", added:""},
     pos:posDefaults(),
-    payrollPro:ppDefaults()
+    payrollPro:ppDefaults(),
+    fun:funDefaults()
   };
 }
 function logAudit(action, detail){
@@ -620,6 +670,7 @@ function normalizeState(){
   ensurePos();
   ensurePayrollPro();
   autopilotState();
+  ensureFun();
   cleanStoredValues();
 }
 /* Safety net for everything saved or imported. Dates, statuses and counts
@@ -710,6 +761,7 @@ function maybeAutoBackup(){
 
 let saveTimer;
 async function saveState(){
+  try{ funCheckBadges(); }catch(e){}
   // No debounce: every call site is an explicit user action (a button
   // click), never live typing — so there's no rapid-fire case to protect
   // against, and a delay here only creates a window where closing the tab
@@ -975,6 +1027,7 @@ const TABS = [
   {id:"morning", label:"Morning Page"},
   {id:"setup", label:"Business Setup"},
   {id:"help", label:"Help & Manual"},
+  {id:"wins", label:"Wins & Wrapped"},
   {id:"finance", label:"Finance"},
   {id:"accounting", label:"Accounting"},
   {id:"invoices", label:"Invoices"},
@@ -1008,7 +1061,7 @@ const TABS = [
   {id:"addons", label:"Add-ons"}
 ];
 const NAV_GROUPS = [
-  {label:"Overview", tabs:["dashboard","morning","setup","help"]},
+  {label:"Overview", tabs:["dashboard","morning","wins","setup","help"]},
   {label:"Run the business", tabs:["finance","accounting","invoices","pos","time","bills","estimates","recurring","payroll","payrollpro","crm","pipeline","catalog","tasks","marketing","vendors","inventory","locations","vehicle","documents"]},
   {label:"Intelligence", tabs:["bots","supervisor","automations"]},
   {label:"Connect", tabs:["connectors"]},
@@ -1053,7 +1106,8 @@ const QUICK_ADD = [
   {id:"income", label:"Income", tab:"finance", focus:"tx_amount", set:{tx_type:"income"}},
   {id:"invoice", label:"Invoice", tab:"invoices", focus:"inv_customer"},
   {id:"customer", label:"Customer", tab:"crm", focus:"c_name"},
-  {id:"task", label:"Task", tab:"tasks", focus:"t_title"}
+  {id:"task", label:"Task", tab:"tasks", focus:"t_title"},
+  {id:"talk", label:"🎤 Talk to Foreman"}
 ];
 let sheetReturnFocus = null;
 function goTab(id){ activeTab = id; render(); window.scrollTo(0,0); }
@@ -1095,6 +1149,7 @@ function openQuickAdd(opener){
 }
 function quickAdd(id){
   const q = QUICK_ADD.find(x=>x.id===id); if(!q) return;
+  if(id==="talk"){ openTalk(document.getElementById("quickAddBtn"), !!funSpeechCtor()); return; }
   goTab(q.tab);
   Object.entries(q.set||{}).forEach(([k,v])=>{ const el=document.getElementById(k); if(el){ el.value=v; el.dispatchEvent(new Event("change",{bubbles:true})); } });
   const f = document.getElementById(q.focus);
@@ -1548,6 +1603,8 @@ function renderDashboard(panel){
     ${botOffersHtml()}
 
     <div id="botDesk"></div>
+
+    ${funDashStrip()}
 
     <div class="grid cols-4" style="margin-bottom:24px;">
       <div class="card"><div class="k">Revenue (all time)</div><div class="v pos">${money(f.income)}</div></div>
@@ -2602,7 +2659,7 @@ function recordInvoicePayment(inv, {amount, date, method, note}){
   });
   if(!Array.isArray(inv.payments)) inv.payments = [];
   inv.payments.push(pay);
-  if(clears){ inv.status = "Paid"; inv.financeLogged = true; }
+  if(clears){ inv.status = "Paid"; inv.financeLogged = true; funNotePaid(inv); }
   else if(inv.status!=="Sent") inv.status = "Sent";
   return pay;
 }
@@ -12272,6 +12329,676 @@ EXTRA_CSV.payrollpro = ()=>["payroll-pro-pay-runs.csv", toCSV(["Employee","Pay d
   state.payRuns.filter(r=>r.pro).map(r=>[csvSafe(r.employeeName), ppPayDate(r), r.periodStart, r.periodEnd, r.hours||"", r.grossPay, r.vacationPaid, r.cpp, r.cpp2, r.ei, r.incomeTax, r.otherDeductions, r.netPay, r.erCpp, r.erCpp2, r.erEi]))];
 
 /* ADDON-JS-END */
+/* FUN-JS-START */
+/* ========================= WINS =========================
+   Four small things that make running the business feel good, all on this
+   device and free:
+   - Paid celebration: confetti and a "cha-ching" when an invoice is paid in
+     full, with the running total paid this month. Sound can be muted, the
+     whole thing switched off, and confetti is skipped when the device asks
+     for reduced motion.
+   - Badges and streaks: awards worked out from the owner's real records
+     (nothing is counted that didn't happen), plus a time-tracking streak and
+     a weeks-with-money-in streak.
+   - Foreman Wrapped: a year in review (best month, top client, hours) to
+     look at, save as a picture or PDF, or share. Dollar amounts can be hidden
+     before sharing.
+   - Talk to Foreman: say or type "new invoice for Smith, 3 hours" and
+     Foreman shows exactly what it will do before it does it. Speech uses the
+     browser's built-in voice typing where there is one; typing always works.
+   Nothing here sends anything to anyone. */
+function funDefaults(){ return {celebrate:true, sound:true, badges:{}, seeded:false}; }
+function funBadgeList(){
+  return [
+    {id:"first-invoice", icon:"📨", label:"First invoice sent", how:"Send, or mark as sent, your first invoice.", goal:1, val:s=>s.sent},
+    {id:"first-paid", icon:"💰", label:"First invoice paid", how:"Get paid in full on an invoice.", goal:1, val:s=>s.paid},
+    {id:"paid-10", icon:"🔟", label:"Ten invoices paid", how:"Ten invoices paid in full.", goal:10, val:s=>s.paid},
+    {id:"on-time-5", icon:"⏰", label:"Paid on time, five times", how:"Five invoices paid in full by their due date.", goal:5, val:s=>s.onTime},
+    {id:"collected-10k", icon:"🏦", label:"$10,000 collected", how:"Collect $10,000 in invoice payments.", goal:10000, money:true, val:s=>s.collected},
+    {id:"collected-50k", icon:"🏆", label:"$50,000 collected", how:"Collect $50,000 in invoice payments.", goal:50000, money:true, val:s=>s.collected},
+    {id:"customers-10", icon:"🤝", label:"Ten customers", how:"Have ten customers in Customers.", goal:10, val:s=>s.customers},
+    {id:"estimate-won", icon:"✅", label:"First estimate won", how:"Have an estimate accepted.", goal:1, val:s=>s.won},
+    {id:"streak-7", icon:"🔥", label:"7-day time streak", how:"Track time 7 days in a row. Weekends don't break it.", goal:7, val:s=>s.streakBest},
+    {id:"streak-30", icon:"🌟", label:"30-day time streak", how:"Track time 30 days in a row. Weekends don't break it.", goal:30, val:s=>s.streakBest},
+    {id:"hours-100", icon:"🛠️", label:"100 hours tracked", how:"Track 100 hours in Time Tracking.", goal:100, val:s=>s.hours},
+    {id:"receipts-10", icon:"🧾", label:"Receipt keeper", how:"Attach 10 receipt photos to expenses.", goal:10, val:s=>s.receipts},
+    {id:"trips-10", icon:"🚚", label:"Road warrior", how:"Log 10 trips in the Vehicle Log.", goal:10, val:s=>s.trips},
+    {id:"backed-up", icon:"🛟", label:"Backed up", how:"Save a backup of your data (Data & Backup).", goal:1, val:s=>s.backup}
+  ];
+}
+function ensureFun(){
+  const d = funDefaults();
+  if(!state.fun || typeof state.fun!=="object" || Array.isArray(state.fun)) state.fun = d;
+  ["celebrate","sound","seeded"].forEach(k=>{ if(typeof state.fun[k]!=="boolean") state.fun[k] = d[k]; });
+  if(!state.fun.badges || typeof state.fun.badges!=="object" || Array.isArray(state.fun.badges)) state.fun.badges = {};
+  const ids = new Set(funBadgeList().map(b=>b.id));
+  Object.keys(state.fun.badges).forEach(k=>{ if(!ids.has(k) || !SAFE_DATE_RE.test(String(state.fun.badges[k]||""))) delete state.fun.badges[k]; });
+}
+function funReducedMotion(){ try{ return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }catch(e){ return false; } }
+function funIsDate(s){ return /^\d{4}-\d{2}-\d{2}/.test(String(s||"")); }
+
+/* ---- Numbers the wins are worked out from ---- */
+function funInvoiceIncome(){ return state.finance.transactions.filter(t=>t.type==="income" && t.invoiceId); }
+function funPaidInMonth(key){
+  key = key || todayStr().slice(0,7);
+  return round2(funInvoiceIncome().filter(t=>String(t.date||"").slice(0,7)===key).reduce((s,t)=>s+(Number(t.amount)||0),0));
+}
+function funTimeDays(entries){
+  return new Set((entries||state.timeEntries).filter(t=>Number(t.minutes)>0 && funIsDate(t.date)).map(t=>String(t.date).slice(0,10)));
+}
+function funWeekend(d){ const g = d.getDay(); return g===0 || g===6; }
+// Only weekend days between a and b (exclusive)?
+function funOnlyWeekendBetween(a, b){
+  const x = new Date(a); x.setDate(x.getDate()+1);
+  while(x < b){ if(!funWeekend(x)) return false; x.setDate(x.getDate()+1); }
+  return true;
+}
+// Days in a row with time tracked. A Saturday or Sunday with nothing tracked
+// doesn't break a streak (one tracked on a weekend still counts). Today with
+// nothing tracked yet doesn't break it either: there's still time to log.
+function funStreaks(days, today){
+  const sorted = [...days].sort();
+  if(!sorted.length) return {current:0, best:0, bestEnd:"", today:false};
+  let best = 0, bestEnd = "", run = 0, prev = null;
+  sorted.forEach(ds=>{
+    const d = parseDay(ds);
+    run = prev && funOnlyWeekendBetween(prev, d) ? run+1 : 1;
+    if(run > best){ best = run; bestEnd = ds; }
+    prev = d;
+  });
+  const t = today ? parseDay(today) : startOfToday();
+  const last = parseDay(sorted[sorted.length-1]);
+  const alive = last >= t || funOnlyWeekendBetween(last, t);
+  return {current: alive ? run : 0, best, bestEnd, today: days.has(todayStr(t))};
+}
+function funWeekKey(d){ const x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate() - ((x.getDay()+6)%7)); return todayStr(x); }
+// Weeks in a row (Monday to Sunday) with money coming in. This week with
+// nothing yet doesn't break it.
+function funIncomeWeeks(today){
+  const weeks = new Set(state.finance.transactions.filter(t=>t.type==="income" && Number(t.amount)>0 && funIsDate(t.date)).map(t=>funWeekKey(parseDay(String(t.date).slice(0,10)))));
+  const t = today ? parseDay(today) : startOfToday();
+  let wk = parseDay(funWeekKey(t));
+  if(!weeks.has(todayStr(wk))) wk.setDate(wk.getDate()-7);
+  let n = 0;
+  while(weeks.has(todayStr(wk)) && n < 1000){ n++; wk.setDate(wk.getDate()-7); }
+  return n;
+}
+function funStats(){
+  const paidInv = state.invoices.filter(i=>i.status==="Paid");
+  const onTime = paidInv.filter(i=>{
+    const p = invoicePayments(i); const last = p.length ? p.map(x=>String(x.date||"")).sort().pop() : "";
+    return i.dueDate && last && last.slice(0,10) <= i.dueDate;
+  }).length;
+  const st = funStreaks(funTimeDays());
+  return {
+    sent: state.invoices.filter(i=>i.status && i.status!=="Draft").length,
+    paid: paidInv.length,
+    collected: round2(funInvoiceIncome().reduce((s,t)=>s+(Number(t.amount)||0),0)),
+    onTime,
+    customers: state.customers.length,
+    won: state.estimates.filter(e=>e.status==="Accepted" || e.status==="Invoiced").length,
+    streakBest: st.best, streakNow: st.current, streakToday: st.today,
+    hours: round2(state.timeEntries.reduce((s,t)=>s+(Number(t.minutes)||0),0)/60),
+    receipts: state.finance.transactions.filter(t=>t.receiptId).length,
+    trips: ((state.vehicle && state.vehicle.trips) || []).length,
+    backup: (state.lastAutoBackup || state.auditLog.some(a=>a.action==="Data Export" || a.action==="Automatic Backup")) ? 1 : 0
+  };
+}
+function funBadgeStatus(stats){
+  stats = stats || funStats();
+  return funBadgeList().map(b=>{
+    const v = Number(b.val(stats))||0;
+    return Object.assign({}, b, {value:v, done: v >= b.goal, earnedOn: state.fun.badges[b.id] || "", pct: Math.max(0, Math.min(100, Math.round(v/b.goal*100)))});
+  });
+}
+// Runs just before every save, so a badge is recorded with the change that
+// earned it. The first time (after updating Foreman) it records what's
+// already earned quietly instead of popping up a pile of them.
+let funBooted = false;
+function funCheckBadges(){
+  ensureFun();
+  const fresh = funBadgeStatus().filter(b=>b.done && !state.fun.badges[b.id]);
+  if(!fresh.length){ state.fun.seeded = true; return []; }
+  const today = todayStr();
+  fresh.forEach(b=>{ state.fun.badges[b.id] = today; });
+  if(!state.fun.seeded){ state.fun.seeded = true; return []; }
+  if(funBooted){ funQueuedBadges.push(...fresh); clearTimeout(funQueuedBadges._t); funQueuedBadges._t = setTimeout(funFlushBadges, 160); }
+  return fresh;
+}
+
+// A badge earned by the same payment joins that payment's celebration
+// instead of replacing it.
+const funQueuedBadges = [];
+function funFlushBadges(){
+  const list = funQueuedBadges.splice(0);
+  if(!list.length || !state.fun.celebrate) return;
+  const paid = document.querySelector("#funCelebrate.fun-paid [data-funbadges]");
+  if(paid){ paid.innerHTML += list.map(b=>`<div>🏅 Badge earned: ${b.icon} ${escapeHtml(b.label)}</div>`).join(""); return; }
+  funBadgeToast(list);
+}
+
+/* ---- Paid celebration ---- */
+let funPending = [], funPendingTimer = null;
+function funNotePaid(inv){
+  if(!funBooted || !inv) return;
+  funPending.push({no: invoiceNo(inv), customer: inv.customer||"", total: invoiceTotal(inv)});
+  clearTimeout(funPendingTimer);
+  funPendingTimer = setTimeout(funCelebrate, 80);
+}
+function funCloseCard(){ const old = document.getElementById("funCelebrate"); if(old) old.remove(); clearTimeout(funCloseCard._t); }
+function funShowCard(html, cls, ms){
+  funCloseCard();
+  const el = document.createElement("div");
+  el.id = "funCelebrate"; el.className = "fun-celebrate no-print" + (cls ? " "+cls : "");
+  el.setAttribute("role","status"); el.setAttribute("aria-live","polite");
+  el.innerHTML = html;
+  document.body.appendChild(el);
+  const arm = ()=>{ clearTimeout(funCloseCard._t); funCloseCard._t = setTimeout(funCloseCard, ms||6500); };
+  el.addEventListener("mouseenter", ()=>clearTimeout(funCloseCard._t));
+  el.addEventListener("focusin", ()=>clearTimeout(funCloseCard._t));
+  el.addEventListener("mouseleave", arm);
+  const c = el.querySelector("[data-funclose]"); if(c) c.onclick = funCloseCard;
+  arm();
+  return el;
+}
+function funSoundButton(){ return `<button type="button" class="btn ghost small" data-funsound aria-pressed="${state.fun.sound?"false":"true"}">${state.fun.sound?"🔇 Mute sound":"🔊 Sound on"}</button>`; }
+function funWireSound(el){
+  const b = el.querySelector("[data-funsound]");
+  if(b) b.onclick = ()=>{ state.fun.sound = !state.fun.sound; saveState(); b.outerHTML = funSoundButton(); funWireSound(el); flashSaved(state.fun.sound ? "Sound on" : "Sound muted"); };
+}
+function funCelebrate(preview){
+  const list = preview ? [preview] : funPending.splice(0);
+  if(!list.length || !state.fun || !state.fun.celebrate) return;
+  const sum = round2(list.reduce((s,x)=>s+(Number(x.total)||0),0));
+  const title = list.length===1 ? `Paid! Invoice ${escapeHtml(list[0].no)}${list[0].customer?` from ${escapeHtml(list[0].customer)}`:""}` : `${list.length} invoices paid!`;
+  const el = funShowCard(`<div class="fun-big">${title}</div>
+    <div class="fun-amt">${money(sum)}</div>
+    <p class="fun-month" data-funmonth>Paid this month: <strong>${money(funPaidInMonth())}</strong>${preview?" (this was a preview)":""}</p>
+    <div data-funbadges style="font-size:.88rem;margin:0 0 10px;"></div>
+    <div class="fun-row">${funSoundButton()}<button type="button" class="btn ghost small" data-funclose>Close</button></div>`, "fun-paid");
+  funWireSound(el);
+  if(!funReducedMotion()) funConfetti();
+  if(state.fun.sound) funChaChing();
+}
+function funBadgeToast(list){
+  if(!list.length) return;
+  const names = list.map(b=>`${b.icon} ${escapeHtml(b.label)}`).join("<br>");
+  const el = funShowCard(`<div class="fun-big">${list.length===1?"Badge earned!":`${list.length} badges earned!`}</div>
+    <p class="fun-month" style="color:var(--ink);font-size:.95rem;">${names}</p>
+    <div class="fun-row"><button type="button" class="btn small" data-funwins>See your wins</button><button type="button" class="btn ghost small" data-funclose>Close</button></div>`, "fun-badge-toast", 6500);
+  el.querySelector("[data-funwins]").onclick = ()=>{ funCloseCard(); goTab("wins"); };
+  if(!funReducedMotion()) funConfetti(60);
+  if(state.fun.sound) funChime();
+}
+// Confetti made of plain page elements moved by the browser's own animation
+// engine: no canvas, no library. Skipped where the browser can't animate.
+function funConfetti(count){
+  try{
+    if(!document.body.animate) return;
+    const old = document.getElementById("funConfetti"); if(old) old.remove();
+    const box = document.createElement("div");
+    box.id = "funConfetti"; box.className = "no-print"; box.setAttribute("aria-hidden","true");
+    document.body.appendChild(box);
+    const H = window.innerHeight || 700, W = window.innerWidth || 1000;
+    const colours = ["#C9A86A","#1F6E5C","#AD7A2E","#5FC2A6","#F5F3EE","#1D5F8A","#E8C27F"];
+    for(let i=0;i<(count||120);i++){
+      const p = document.createElement("span");
+      const w = 6+Math.random()*7;
+      p.style.cssText = `position:absolute;top:-24px;left:${Math.random()*100}%;width:${w}px;height:${w*1.5}px;background:${colours[i%colours.length]};border-radius:${Math.random()<0.3?"50%":"2px"};`;
+      box.appendChild(p);
+      p.animate([
+        {transform:"translate(0,0) rotate(0deg)", opacity:1},
+        {transform:`translate(${(Math.random()-0.5)*W*0.35}px, ${H*0.55}px) rotate(${Math.random()*540}deg)`, opacity:1, offset:0.6},
+        {transform:`translate(${(Math.random()-0.5)*W*0.5}px, ${H+40}px) rotate(${Math.random()*900}deg)`, opacity:0.7}
+      ], {duration:1900+Math.random()*1300, delay:Math.random()*350, easing:"cubic-bezier(.25,.55,.45,1)", fill:"forwards"});
+    }
+    setTimeout(()=>box.remove(), 3800);
+  }catch(e){}
+}
+let funAudio = null;
+function funAudioCtx(){
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return null;
+    if(!funAudio) funAudio = new AC();
+    if(funAudio.state==="suspended" && funAudio.resume) funAudio.resume();
+    return funAudio;
+  }catch(e){ return null; }
+}
+// Phones only let a page make sound after a tap, so the first tap anywhere
+// wakes the sound up (silently) for later.
+document.addEventListener("pointerdown", ()=>{ if(state && state.fun && state.fun.sound && state.fun.celebrate && (!funAudio || funAudio.state==="suspended")) funAudioCtx(); }, true);
+function funTone(ac, hz, start, peak, len, type){
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type||"sine"; o.frequency.value = hz;
+  g.gain.setValueAtTime(0.0001, start);
+  g.gain.exponentialRampToValueAtTime(peak, start+0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, start+len);
+  o.connect(g); g.connect(ac.destination);
+  o.start(start); o.stop(start+len+0.05);
+}
+// Made up in code, no sound file: two short "cha" bursts of filtered noise,
+// then a bright cash-register "ching".
+function funChaChing(){
+  const ac = funAudioCtx(); if(!ac) return;
+  try{
+    const t = ac.currentTime + 0.03;
+    const burst = (at, freq)=>{
+      const len = Math.floor(ac.sampleRate*0.07), buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+      for(let i=0;i<len;i++) d[i] = (Math.random()*2-1)*(1-i/len);
+      const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+      src.buffer = buf; f.type = "bandpass"; f.frequency.value = freq; f.Q.value = 0.9; g.gain.value = 0.5;
+      src.connect(f); f.connect(g); g.connect(ac.destination); src.start(at);
+    };
+    burst(t, 2800); burst(t+0.1, 3600);
+    [[1568,0.28],[2093,0.2],[3136,0.1],[4186,0.05]].forEach(([hz,v])=>funTone(ac, hz, t+0.22, v, 1.1));
+  }catch(e){}
+}
+function funChime(){ const ac = funAudioCtx(); if(!ac) return; try{ const t = ac.currentTime+0.03; funTone(ac, 1319, t, 0.18, 0.5); funTone(ac, 1760, t+0.12, 0.16, 0.7); }catch(e){} }
+
+/* ---- Dashboard line ---- */
+function funDashStrip(){
+  ensureFun();
+  const s = funStats();
+  const earned = funBadgeStatus(s).filter(b=>b.earnedOn || b.done).length;
+  const weeks = funIncomeWeeks();
+  return `<div class="fun-strip" id="funStrip">
+    <button type="button" class="card card-link" data-gotab="wins"><div class="k">Paid this month</div><div class="v pos">${money(funPaidInMonth())}</div><div class="sub" style="font-size:.78rem;">from invoices</div></button>
+    <button type="button" class="card card-link" data-gotab="wins"><div class="k">Time streak</div><div class="v">${s.streakNow} day${s.streakNow===1?"":"s"}</div><div class="sub" style="font-size:.78rem;">${s.streakNow && !s.streakToday ? "Track time today to keep it going" : `Best: ${s.streakBest}`}</div></button>
+    <button type="button" class="card card-link" data-gotab="wins"><div class="k">Badges</div><div class="v">${earned} of ${funBadgeList().length}</div><div class="sub" style="font-size:.78rem;">${weeks ? `${weeks} week${weeks===1?"":"s"} in a row with money in` : "See what's next"}</div></button>
+  </div>`;
+}
+
+/* ---- Foreman Wrapped ---- */
+let funWrapYear = null, funWrapHide = false;
+function funYears(){
+  const ys = new Set([new Date().getFullYear()]);
+  const add = d=>{ if(funIsDate(d)) ys.add(Number(String(d).slice(0,4))); };
+  state.finance.transactions.forEach(t=>add(t.date));
+  state.timeEntries.forEach(t=>add(t.date));
+  state.invoices.forEach(i=>add(i.issueDate));
+  return [...ys].filter(y=>y>1990 && y<3000).sort((a,b)=>b-a);
+}
+function funDefaultYear(years){
+  const now = new Date(), y = now.getFullYear();
+  // Early in the year, last year is the one worth looking back on.
+  if(now.getMonth() <= 1 && years.includes(y-1)) return y-1;
+  return y;
+}
+const FUN_MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const FUN_DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+function funWrapped(year){
+  const ys = String(year);
+  const inYear = d=>String(d||"").slice(0,4)===ys;
+  const tx = state.finance.transactions.filter(t=>inYear(t.date));
+  const income = tx.filter(t=>t.type==="income"), expense = tx.filter(t=>t.type==="expense");
+  const moneyIn = round2(income.reduce((s,t)=>s+txNet(t),0));
+  const moneyOut = round2(expense.reduce((s,t)=>s+txNet(t),0));
+  const byMonth = Array(12).fill(0);
+  income.forEach(t=>{ const m = Number(String(t.date).slice(5,7))-1; if(m>=0 && m<12) byMonth[m] += txNet(t); });
+  const bestIdx = byMonth.reduce((bi,v,i)=>v>byMonth[bi]?i:bi, 0);
+  const clients = {};
+  income.filter(t=>t.invoiceId).forEach(t=>{ const inv = state.invoices.find(i=>i.id===t.invoiceId); const who = inv && inv.customer; if(who) clients[who] = (clients[who]||0) + (Number(t.amount)||0); });
+  const top = Object.entries(clients).sort((a,b)=>b[1]-a[1])[0] || null;
+  const entries = state.timeEntries.filter(t=>inYear(t.date) && Number(t.minutes)>0);
+  const minutes = entries.reduce((s,t)=>s+(Number(t.minutes)||0),0);
+  const byDay = Array(7).fill(0);
+  entries.forEach(t=>{ byDay[parseDay(String(t.date).slice(0,10)).getDay()] += Number(t.minutes)||0; });
+  const busyIdx = byDay.reduce((bi,v,i)=>v>byDay[bi]?i:bi, 0);
+  const paidInvoices = new Set(income.filter(t=>t.invoiceId).map(t=>t.invoiceId)).size;
+  return {
+    year, moneyIn, moneyOut, profit: round2(moneyIn-moneyOut),
+    bestMonth: byMonth[bestIdx] > 0 ? {name: FUN_MONTHS[bestIdx], amount: round2(byMonth[bestIdx])} : null,
+    topClient: top ? {name: top[0], amount: round2(top[1])} : null,
+    hours: round2(minutes/60), busiestDay: minutes ? FUN_DAYS[busyIdx] : "",
+    invoicesSent: state.invoices.filter(i=>inYear(i.issueDate) && i.status && i.status!=="Draft").length,
+    invoicesPaid: paidInvoices,
+    newCustomers: state.customers.filter(c=>inYear(c._added)).length,
+    bestStreak: funStreaks(funTimeDays(entries)).best,
+    badges: Object.entries(state.fun.badges).filter(([,d])=>inYear(d)).map(([id])=>funBadgeList().find(b=>b.id===id)).filter(Boolean),
+    km: round2(((state.vehicle && state.vehicle.trips)||[]).filter(t=>inYear(t.date)).reduce((s,t)=>s+(Number(t.km)||0),0))
+  };
+}
+function funWrapItems(w, hide){
+  const amt = n=> hide ? "" : money(n);
+  const items = [];
+  items.push({k:"Money in", v: hide ? `${w.invoicesPaid} invoice${w.invoicesPaid===1?"":"s"} paid` : money(w.moneyIn), s: hide ? "" : `${w.invoicesPaid} invoice${w.invoicesPaid===1?"":"s"} paid`});
+  if(!hide) items.push({k:"After costs", v: money(w.profit), s:`${money(w.moneyOut)} spent`});
+  items.push({k:"Best month", v: w.bestMonth ? w.bestMonth.name : "Still to come", s: w.bestMonth ? amt(w.bestMonth.amount) : ""});
+  items.push({k:"Top client", v: w.topClient ? w.topClient.name : "Still to come", s: w.topClient ? amt(w.topClient.amount) : ""});
+  items.push({k:"Hours worked", v: `${w.hours.toLocaleString(undefined,{maximumFractionDigits:1})} h`, s: w.busiestDay ? `Busiest day: ${w.busiestDay}` : "Track time to see this"});
+  items.push({k:"Invoices sent", v: String(w.invoicesSent), s: `${w.newCustomers} new customer${w.newCustomers===1?"":"s"}`});
+  items.push({k:"Longest time streak", v: `${w.bestStreak} day${w.bestStreak===1?"":"s"}`, s: `${w.badges.length} badge${w.badges.length===1?"":"s"} earned`});
+  if(w.km) items.push({k:"On the road", v: `${w.km.toLocaleString()} km`, s:"from the Vehicle Log"});
+  return items;
+}
+function funPossessive(n){ n = String(n||"Your business"); return /s$/i.test(n) ? n+"'" : n+"'s"; }
+function funWrappedHtml(w, hide){
+  const name = state.business.name || "Your business";
+  return `<div class="wrapped-card" id="wrappedCard">
+    <div class="w-kicker">Foreman Wrapped ${w.year}</div>
+    <h3>${escapeHtml(funPossessive(name))} year</h3>
+    <div class="w-grid">${funWrapItems(w, hide).map(it=>`<div><div class="w-k">${escapeHtml(it.k)}</div><div class="w-v">${escapeHtml(it.v)}</div>${it.s?`<div class="w-s">${escapeHtml(it.s)}</div>`:""}</div>`).join("")}</div>
+    ${w.badges.length ? `<div class="w-s" style="margin-top:16px;">${w.badges.map(b=>`${b.icon} ${escapeHtml(b.label)}`).join(" · ")}</div>` : ""}
+    <div class="w-foot">Every workplace needs a Foreman. · foreman-os.ca</div>
+  </div>`;
+}
+// A 1080 × 1350 picture of the Wrapped card, drawn in code.
+function funWrappedCanvas(w, hide){
+  const c = document.createElement("canvas");
+  const ctx = c.getContext && c.getContext("2d");
+  if(!ctx) return null;
+  c.width = 1080; c.height = 1350;
+  const g = ctx.createLinearGradient(0,0,1080,1350);
+  g.addColorStop(0,"#0B1220"); g.addColorStop(0.6,"#18223A"); g.addColorStop(1,"#2A2414");
+  ctx.fillStyle = g; ctx.fillRect(0,0,1080,1350);
+  ctx.fillStyle = "#C9A86A"; ctx.fillRect(0,0,1080,14);
+  const sans = "-apple-system, 'Segoe UI', Roboto, Arial, sans-serif", serif = "Georgia, 'Times New Roman', serif";
+  const fit = (text, font, max)=>{ ctx.font = font; let t = String(text); while(t.length>3 && ctx.measureText(t).width > max) t = t.slice(0,-2); return t===String(text) ? t : t.replace(/\s*\S?$/,"")+"…"; };
+  ctx.textBaseline = "top";
+  ctx.fillStyle = "#C9A86A"; ctx.font = `700 30px ${sans}`; ctx.fillText(`FOREMAN WRAPPED ${w.year}`, 80, 90);
+  const titleText = `${funPossessive(state.business.name)} year`;
+  let size = 72; ctx.font = `400 ${size}px ${serif}`;
+  while(size > 44 && ctx.measureText(titleText).width > 920){ size -= 4; ctx.font = `400 ${size}px ${serif}`; }
+  ctx.fillStyle = "#FFFFFF"; const title = fit(titleText, `400 ${size}px ${serif}`, 920); ctx.font = `400 ${size}px ${serif}`; ctx.fillText(title, 80, 140 + (72-size)/2);
+  const items = funWrapItems(w, hide).slice(0,8);
+  items.forEach((it,i)=>{
+    const col = i%2, row = Math.floor(i/2), x = 80 + col*470, y = 300 + row*210;
+    ctx.fillStyle = "#C9C3B6"; ctx.font = `600 26px ${sans}`; ctx.fillText(it.k.toUpperCase(), x, y);
+    ctx.fillStyle = "#FFFFFF"; const v = fit(it.v, `700 50px ${sans}`, 430); ctx.font = `700 50px ${sans}`; ctx.fillText(v, x, y+38);
+    if(it.s){ ctx.fillStyle = "#C9C3B6"; const s = fit(it.s, `400 26px ${sans}`, 430); ctx.font = `400 26px ${sans}`; ctx.fillText(s, x, y+102); }
+  });
+  ctx.fillStyle = "#C9A86A"; ctx.font = `600 30px ${sans}`; ctx.fillText("Every workplace needs a Foreman.", 80, 1230);
+  ctx.fillStyle = "#C9C3B6"; ctx.font = `400 26px ${sans}`; ctx.fillText("foreman-os.ca", 80, 1275);
+  return c;
+}
+function funWrappedFileName(w){ return `foreman-wrapped-${w.year}-${(state.business.name||"business").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"business"}.png`; }
+function funCanvasBlob(c){ return new Promise(res=>{ try{ c.toBlob(b=>res(b), "image/png"); }catch(e){ res(null); } }); }
+
+/* ---- Wins & Wrapped screen ---- */
+function renderWins(panel){
+  ensureFun();
+  const stats = funStats();
+  const badges = funBadgeStatus(stats);
+  const earned = badges.filter(b=>b.earnedOn || b.done);
+  const weeks = funIncomeWeeks();
+  const years = funYears();
+  if(!years.includes(funWrapYear)) funWrapYear = funDefaultYear(years);
+  const w = funWrapped(funWrapYear);
+  const canShare = !!(navigator.share && navigator.canShare);
+  panel.innerHTML = `
+    <h2 class="title">Wins &amp; Wrapped</h2>
+    <p class="sub">Your streaks, badges and year in review, worked out from what you've actually entered. Nothing here leaves this device unless you save or share it.</p>
+    <div class="grid cols-3" style="margin-bottom:24px;">
+      <div class="card"><div class="k">Paid this month</div><div class="v pos">${money(funPaidInMonth())}</div><div class="sub" style="font-size:.78rem;">invoice payments in ${FUN_MONTHS[new Date().getMonth()]}</div></div>
+      <div class="card"><div class="k">Time tracking streak</div><div class="v">${stats.streakNow} day${stats.streakNow===1?"":"s"}</div><div class="sub" style="font-size:.78rem;">${stats.streakNow && !stats.streakToday ? "Track time today to keep it going. " : ""}Best ever: ${stats.streakBest}. Weekends don't break it.</div></div>
+      <div class="card"><div class="k">Money-in streak</div><div class="v">${weeks} week${weeks===1?"":"s"}</div><div class="sub" style="font-size:.78rem;">weeks in a row with income logged</div></div>
+    </div>
+
+    <div class="card" style="margin-bottom:24px;">
+      <h3 style="font-size:.95rem;margin:0 0 8px;">Celebrations</h3>
+      <label style="display:flex;gap:8px;align-items:center;margin:0 0 6px;"><input type="checkbox" id="funCelebrateOn" ${state.fun.celebrate?"checked":""}> Celebrate invoices paid in full and new badges with confetti and a message</label>
+      <label style="display:flex;gap:8px;align-items:center;margin:0 0 10px;"><input type="checkbox" id="funSoundOn" ${state.fun.sound?"checked":""} ${state.fun.celebrate?"":"disabled"}> Play the cha-ching sound</label>
+      <button type="button" class="btn ghost small" id="funTry" ${state.fun.celebrate?"":"disabled"}>Try it</button>
+      <p class="sub" style="font-size:.78rem;margin:8px 0 0;">If your device is set to reduce motion, Foreman shows the message without confetti.</p>
+    </div>
+
+    <h3 style="font-size:.95rem;margin:0 0 4px;">Badges <span class="sub" style="font-weight:400;">${earned.length} of ${badges.length} earned</span></h3>
+    <p class="sub" style="font-size:.82rem;margin:0 0 10px;">Each one is counted from your real records. Once earned, a badge stays yours.</p>
+    <div class="badge-grid" id="badgeGrid">${badges.map(b=>{
+      const got = b.earnedOn || b.done;
+      const shown = b.money ? money(Math.min(b.value,b.goal)) + " of " + money(b.goal) : `${Math.min(Math.floor(b.value), b.goal).toLocaleString()} of ${b.goal.toLocaleString()}`;
+      return `<div class="badge-tile ${got?"earned":"locked"}" data-badge="${b.id}">
+        <div class="b-ico" aria-hidden="true">${b.icon}</div>
+        <div class="b-name">${escapeHtml(b.label)}</div>
+        <p class="b-how">${escapeHtml(b.how)}</p>
+        ${got ? `<div class="b-meta">✓ Earned${b.earnedOn?` ${escapeHtml(b.earnedOn)}`:""}</div>`
+              : `<div class="b-bar" role="progressbar" aria-label="${escapeHtml(b.label)}: ${b.pct}%" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${b.pct}"><span style="width:${b.pct}%"></span></div><div class="b-meta">${shown}</div>`}
+      </div>`; }).join("")}</div>
+
+    <h3 style="font-size:.95rem;margin:0 0 4px;">Foreman Wrapped</h3>
+    <p class="sub" style="font-size:.82rem;margin:0 0 10px;">Your year in review. Save it as a picture or a PDF, or share it. Hide the dollar amounts first if you'd rather keep them to yourself.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 12px;">
+      <label>Year <select id="funYear">${years.map(y=>`<option value="${y}" ${y===funWrapYear?"selected":""}>${y}</option>`).join("")}</select></label>
+      <label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" id="funHide" ${funWrapHide?"checked":""}> Hide dollar amounts</label>
+    </div>
+    ${funWrappedHtml(w, funWrapHide)}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn primary small" id="funWrapPng">Save as picture</button>
+      <button type="button" class="btn ghost small" id="funWrapPdf">Save as PDF</button>
+      ${canShare ? `<button type="button" class="btn ghost small" id="funWrapShare">Share</button>` : ""}
+    </div>
+    <div id="funWrapMsg" class="sub" style="font-size:.82rem;margin-top:8px;" aria-live="polite"></div>`;
+  const msg = t=>{ document.getElementById("funWrapMsg").textContent = t; };
+  document.getElementById("funCelebrateOn").onchange = e=>{ state.fun.celebrate = e.target.checked; logAudit("Wins", `Paid celebration turned ${state.fun.celebrate?"on":"off"}`); saveState(); renderWins(panel); };
+  document.getElementById("funSoundOn").onchange = e=>{ state.fun.sound = e.target.checked; if(state.fun.sound) funAudioCtx(); saveState(); flashSaved(state.fun.sound?"Sound on":"Sound muted"); };
+  document.getElementById("funTry").onclick = ()=>{ funAudioCtx(); funCelebrate({no:"#1234", customer:"A happy customer", total:450}); };
+  document.getElementById("funYear").onchange = e=>{ funWrapYear = Number(e.target.value); renderWins(panel); };
+  document.getElementById("funHide").onchange = e=>{ funWrapHide = e.target.checked; renderWins(panel); };
+  document.getElementById("funWrapPng").onclick = async ()=>{
+    const c = funWrappedCanvas(w, funWrapHide);
+    const blob = c && await funCanvasBlob(c);
+    if(!blob){ msg("This browser can't make the picture. Use Save as PDF instead."); return; }
+    const url = URL.createObjectURL(blob); const a = document.createElement("a");
+    a.href = url; a.download = funWrappedFileName(w); document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 1000);
+    logAudit("Wins", `Saved Foreman Wrapped ${w.year} as a picture`); msg("Saved the picture to your downloads.");
+  };
+  document.getElementById("funWrapPdf").onclick = ()=>{
+    document.body.classList.add("printing-wrapped");
+    const done = ()=>{ document.body.classList.remove("printing-wrapped"); window.removeEventListener("afterprint", done); };
+    window.addEventListener("afterprint", done);
+    try{ window.print(); }finally{ setTimeout(done, 1500); }
+    msg("In the print window, pick \"Save as PDF\" to keep a copy.");
+  };
+  const sh = document.getElementById("funWrapShare");
+  if(sh) sh.onclick = async ()=>{
+    const c = funWrappedCanvas(w, funWrapHide);
+    const blob = c && await funCanvasBlob(c);
+    const title = `Foreman Wrapped ${w.year}`;
+    try{
+      if(blob && typeof File==="function"){
+        const file = new File([blob], funWrappedFileName(w), {type:"image/png"});
+        if(navigator.canShare({files:[file]})){ await navigator.share({files:[file], title, text:"My year in business, made with Foreman OS. foreman-os.ca"}); msg("Shared."); return; }
+      }
+      msg("This browser can't share pictures. Use Save as picture, then share the file.");
+    }catch(e){ if(e && e.name!=="AbortError") msg("Sharing didn't work here. Use Save as picture, then share the file."); }
+  };
+}
+
+/* ---- Talk to Foreman ---- */
+const FUN_NUMWORDS = {zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+const FUN_NUM_RE = new RegExp("\\b(?:"+Object.keys(FUN_NUMWORDS).join("|")+"|hundred|thousand)(?:[\\s-]+(?:and[\\s-]+)?(?:"+Object.keys(FUN_NUMWORDS).join("|")+"|hundred|thousand))*\\b","gi");
+function funWordsToNumbers(s){
+  return s.replace(FUN_NUM_RE, m=>{
+    let total = 0, cur = 0;
+    m.toLowerCase().split(/[\s-]+/).forEach(w=>{
+      if(w==="and") return;
+      if(w==="hundred") cur = (cur||1)*100;
+      else if(w==="thousand"){ total += (cur||1)*1000; cur = 0; }
+      else cur += FUN_NUMWORDS[w]||0;
+    });
+    return String(total+cur);
+  });
+}
+// Speech comes out the way people talk: "new invoice for Smith, three hours",
+// "forty five dollars on gas". Turn it into the plain commands Foreman reads.
+function funNormalizeSpoken(raw){
+  let s = String(raw||"").trim();
+  s = s.replace(/^(?:ok(?:ay)?|hey|hi|so)?[\s,]*foreman\b[\s,:]*/i,"").replace(/[.!?]+$/,"").trim();
+  s = funWordsToNumbers(s);
+  s = s.replace(/\$\s*(\d[\d,]*(?:\.\d+)?)\s*(?:dollars?|bucks)\b/gi,"$$1")
+       .replace(/\b(\d[\d,]*(?:\.\d+)?)\s*(?:dollars?|bucks)(?:\s+and\s+(\d{1,2})\s*cents?)?/gi,(m,d,c)=>"$"+d+(c?"."+String(c).padStart(2,"0"):""));
+  s = s.replace(/(\$\d[\d,]*(?:\.\d+)?)\s*(?:an|a|per|\/)\s*(?:hour|hr)\b/gi,"$1/hr");
+  s = s.replace(/\bhalf an? hour\b|\bhalf hour\b/gi,"0.5 hours")
+       .replace(/\ban? hour and a half\b/gi,"1.5 hours")
+       .replace(/\b(\d+(?:\.\d+)?)\s+and\s+a\s+half\b/gi,(m,n)=>String(Number(n)+0.5))
+       .replace(/\b(?:an?|one) hour\b/gi,"1 hour");
+  s = s.replace(/,(?!\d{3}\b)/g," ").replace(/\s+/g," ").trim();
+  s = s.replace(/^(?:please\s+)?(?:can you\s+|could you\s+)?(?:make|create|start|do|write|add|send)?\s*(?:me\s+)?(?:an?\s+)?(?:new\s+)?invoice\s+(?:for|to)\s+/i,"invoice ");
+  s = s.replace(/^(?:please\s+)?(?:new|create|make)\s+(?:an?\s+)?invoice\s+/i,"invoice ");
+  return s;
+}
+function funRateFor(customer){
+  const mine = state.timeEntries.filter(t=>lc(t.customer)===lc(customer) && Number(t.rate)>0).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+  if(mine.length) return Number(mine[0].rate);
+  return Number(state.business.hourlyRate)||0;
+}
+const FUN_RATE_RE = "(?:\\s+(?:at|@)\\s*\\$?\\s?(\\d[\\d,]*(?:\\.\\d{1,2})?)(?:\\s*(?:an|a|per|\\/)\\s*(?:hour|hr))?)?";
+function funParseTalk(raw){
+  const text = funNormalizeSpoken(raw);
+  if(!text) return null;
+  let m;
+  // "invoice Smith 3 hours", "invoice Smith for 2.5 hours at $90 an hour for deck repair"
+  if((m = new RegExp("^(?:invoice|bill)\\s+(.+?)\\s+(?:for\\s+)?(\\d+(?:\\.\\d+)?)\\s*(?:hours?|hrs?|h)\\b"+FUN_RATE_RE+"(?:\\s+(?:for|of|doing|on)\\s+(.+))?$","i").exec(text))){
+    const found = findCustomer(m[1]); const customer = found ? found.name : m[1].trim();
+    const hours = round2(Number(m[2]));
+    const rate = m[3] ? parseMoney(m[3]) : funRateFor(customer);
+    if(!(hours>0)) return {error:"I couldn't read the hours. Try: new invoice for Smith, 3 hours.", text};
+    if(!(rate>0)) return {error:`What's your hourly rate? Say it, like "invoice ${customer} ${hours} hours at $85 an hour", or set your rate in Time Tracking.`, text};
+    const what = m[4] ? m[4].charAt(0).toUpperCase()+m[4].slice(1) : "Labour";
+    const item = {id:uid(), desc:`${what}: ${hours} hour${hours===1?"":"s"} at ${money(rate)} per hour`, qty:hours, unit:rate, amount:round2(hours*rate)};
+    const preview = {items:[item], taxes: defaultInvoiceTaxes()};
+    return {dept:"finance", text, summary:`Create a draft invoice for ${customer}${found?"":" (not in Customers yet)"}: ${hours} hour${hours===1?"":"s"} at ${money(rate)} = ${money(item.amount)}${preview.taxes.length?` plus ${preview.taxes.map(x=>x.label).join(" and ")} (total ${money(invoiceTotal(preview))})`:""}. It stays a draft until you send it.`, run(){
+      const inv = createInvoice({customer, status:"Draft", items:[item]});
+      return {done:`Created draft invoice ${invoiceNo(inv)} for ${customer} (${money(invoiceTotal(inv))}).`, open:{tab:"invoices", invoiceId:inv.id}};
+    }};
+  }
+  // "log 2 hours for Smith", "worked 45 minutes on Harbourview Inn for menu planning"
+  if((m = /^(?:log|track|record|add|enter|worked|did)\s+(\d+(?:\.\d+)?)\s*(hours?|hrs?|h|minutes?|mins?)\s+(?:of\s+work\s+)?(?:for|with|on|at|to)\s+(.+?)(?:\s+(?:for|doing|on)\s+(.+))?$/i.exec(text))){
+    const found = findCustomer(m[3]); const customer = found ? found.name : m[3].trim();
+    const minutes = Math.round(Number(m[1]) * (/^m/i.test(m[2]) ? 1 : 60));
+    if(!(minutes>0)) return {error:"I couldn't read how long. Try: log 2 hours for Smith.", text};
+    const rate = funRateFor(customer);
+    const desc = m[4] ? m[4].charAt(0).toUpperCase()+m[4].slice(1) : "";
+    const h = round2(minutes/60);
+    const howLong = minutes < 60 ? `${minutes} minutes` : `${h} hour${h===1?"":"s"}`;
+    return {dept:"operations", text, summary:`Log ${howLong} today for ${customer}${found?"":" (not in Customers yet)"}${desc?`: ${desc}`:""}${rate>0?` at ${money(rate)} per hour`:""}, ready to bill.`, run(){
+      state.timeEntries.push({id:uid(), date: todayStr(), customer, desc, minutes, rate, billable:true, created:new Date().toISOString()});
+      return {done:`Logged ${howLong} for ${customer}.`, open:{tab:"time"}};
+    }};
+  }
+  let job = parseBotRequest(text);
+  // "remind me to call the bank" is a task when the bank isn't a customer.
+  if(job && job.error && /^remind me to\s+/i.test(text)){
+    const task = parseBotRequest(text.replace(/^remind me to\s+/i, "add a task to "));
+    if(task && !task.error) job = task;
+  }
+  if(job) job.text = text;
+  return job;
+}
+const TALK_EXAMPLES = [
+  "New invoice for Smith, 3 hours",
+  "Invoice Harbourview Inn 250 dollars for catering",
+  "Log 2 hours for Smith for deck repair",
+  "Spent 45 dollars on gas",
+  "Remind me to call the bank tomorrow",
+  "Add customer Jane Doe",
+  "Mark invoice 1003 paid"
+];
+function funSpeechCtor(){ return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
+let funRec = null;
+function funStopListening(){ if(funRec){ funRec._stopped = true; try{ funRec.abort(); }catch(e){} funRec = null; } const mic = document.getElementById("talkMic"); if(mic){ mic.classList.remove("listening"); mic.setAttribute("aria-label","Start listening"); } }
+function openTalk(opener, listen){
+  const speech = !!funSpeechCtor();
+  openSheet(`<button type="button" class="sheet-close" aria-label="Close">×</button><h3 id="sheetTitle">Talk to Foreman</h3>
+    <p class="sub" style="margin:0 0 8px;font-size:.85rem;">Say or type what you need. Foreman shows you exactly what it will do first, and never sends anything to anyone.</p>
+    ${speech ? `<button type="button" class="talk-mic" id="talkMic" aria-label="Start listening">🎤</button><div class="talk-state" id="talkState" aria-live="polite">Tap the microphone and speak.</div>`
+             : `<div class="warn-box" style="margin:0 0 10px;font-size:.85rem;" id="talkNoSpeech">This browser doesn't have voice typing built in. Type it below. On a phone, the microphone key on your keyboard lets you say it instead.</div>`}
+    <form id="talkForm" style="display:flex;gap:8px;flex-wrap:wrap;">
+      <input id="talkText" style="flex:1;min-width:200px;" autocomplete="off" aria-label="What do you need?" placeholder="e.g. ${escapeHtml(TALK_EXAMPLES[0])}">
+      <button class="btn primary small" type="submit">Preview</button>
+    </form>
+    <div id="talkPreview" style="margin-top:10px;" aria-live="polite"></div>
+    <div class="sheet-group">Things you can say</div>
+    <div class="sheet-grid" id="talkExamples">${TALK_EXAMPLES.map(x=>`<button type="button" data-talkex="${escapeHtml(x)}">${escapeHtml(x)}</button>`).join("")}</div>
+    ${speech ? `<p class="sub" style="font-size:.75rem;margin:12px 0 0;">Voice typing uses your browser's own speech service. Depending on the browser, your voice may go to Google or Apple to be turned into words; nothing else from Foreman goes with it. Typing works without it.</p>` : ""}`, opener);
+  document.getElementById("sheet").classList.add("sheet-search");
+  const input = document.getElementById("talkText");
+  const out = document.getElementById("talkPreview");
+  const preview = (said)=>{
+    const job = funParseTalk(said);
+    if(!job){ out.innerHTML = ""; return; }
+    if(job.error){ out.innerHTML = `<div class="warn-box" style="margin:0;">${escapeHtml(job.error)}${job.text && lc(job.text)!==lc(said)?`<div style="margin-top:4px;font-size:.8rem;">I heard: "${escapeHtml(job.text)}"</div>`:""}</div>`; return; }
+    out.innerHTML = `<div style="border:1px solid var(--line);border-radius:8px;padding:10px 12px;">
+      <div style="font-weight:700;font-size:.85rem;margin-bottom:4px;">Foreman will:</div>
+      <div style="margin-bottom:10px;" id="talkSummary">${escapeHtml(job.summary)}</div>
+      <button class="btn primary small" type="button" id="talkDo">Do it</button>
+      <button class="btn ghost small" type="button" id="talkCancel">Cancel</button></div>`;
+    document.getElementById("talkCancel").onclick = ()=>{ out.innerHTML = ""; input.focus(); };
+    document.getElementById("talkDo").onclick = ()=>{
+      const res = job.run();
+      logAudit("Talk to Foreman", `${res.done} (said: "${String(said).trim().slice(0,120)}")`);
+      saveState(); runAutomations();
+      input.value = "";
+      out.innerHTML = `<div style="color:var(--teal,#1F6E5C);font-weight:600;" id="talkDone">✓ ${escapeHtml(res.done)} ${res.open?`<button class="btn ghost small" type="button" id="talkOpen" style="margin-left:6px;">Open it</button>`:""}</div>`;
+      const ob = document.getElementById("talkOpen");
+      if(ob) ob.onclick = ()=>{ closeSheet(); sheetReturnFocus = null; if(res.open.invoiceId){ activeInvoiceId = res.open.invoiceId; editingItemId = null; } goTab(res.open.tab); };
+      if(!["invoices","time"].includes(activeTab)) render();
+    };
+    const d = document.getElementById("talkDo"); if(d) d.focus();
+  };
+  document.getElementById("talkForm").onsubmit = e=>{ e.preventDefault(); funStopListening(); preview(input.value); };
+  document.querySelectorAll("[data-talkex]").forEach(b=>{ b.onclick = ()=>{ input.value = b.dataset.talkex; preview(input.value); }; });
+  const mic = document.getElementById("talkMic");
+  if(mic){
+    const stateEl = document.getElementById("talkState");
+    mic.onclick = ()=>{
+      if(funRec){ funStopListening(); stateEl.textContent = "Stopped. Tap the microphone to try again."; return; }
+      const Rec = funSpeechCtor();
+      let rec;
+      try{ rec = new Rec(); }catch(e){ stateEl.textContent = "Voice typing isn't available here. Type it instead."; return; }
+      funRec = rec;
+      rec.lang = navigator.language || "en-CA"; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+      let finalText = "";
+      rec.onresult = ev=>{
+        let interim = "";
+        for(let i=ev.resultIndex;i<ev.results.length;i++){ const r = ev.results[i]; if(r.isFinal) finalText += r[0].transcript; else interim += r[0].transcript; }
+        input.value = (finalText + interim).trim();
+      };
+      rec.onerror = ev=>{
+        const why = {
+          "not-allowed":"Microphone access was turned down. Allow it in your browser's settings, or type instead.",
+          "service-not-allowed":"Voice typing isn't allowed here. It may be turned off in your device settings (on an iPhone, turn on Dictation), or blocked in an app saved to the home screen. Type instead, or open Foreman in the browser.",
+          "no-speech":"I didn't hear anything. Tap the microphone and try again.",
+          "audio-capture":"No microphone was found. Type instead.",
+          "network":"Voice typing needs an internet connection in this browser. Type instead, or use your keyboard's microphone key.",
+          "aborted":""
+        }[ev && ev.error];
+        if(rec._stopped) return;
+        rec._failed = true;
+        stateEl.textContent = why!=null ? why : "Voice typing stopped. Type instead, or try again.";
+      };
+      rec.onend = ()=>{
+        if(rec._stopped) return;
+        const said = (finalText || input.value).trim();
+        funRec = null; mic.classList.remove("listening"); mic.setAttribute("aria-label","Start listening");
+        if(said && !rec._failed){ stateEl.textContent = `I heard: "${said}"`; preview(said); }
+      };
+      try{ rec.start(); mic.classList.add("listening"); mic.setAttribute("aria-label","Stop listening"); stateEl.textContent = "Listening… say it now."; }
+      catch(e){ funRec = null; stateEl.textContent = "Voice typing couldn't start. Type instead."; }
+    };
+    if(listen) mic.click(); else input.focus();
+  } else input.focus();
+}
+// Talk to Foreman is reachable from the sidebar, the phone's + menu, and a
+// mic next to the "give a bot a job" box on the Dashboard.
+function funAfterRender(){
+  if(!funBooted) setTimeout(()=>{ funBooted = true; }, 0);
+  const form = document.getElementById("botJobForm");
+  if(form && !form.querySelector("[data-botmic]")){
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "btn ghost small bot-mic"; b.dataset.botmic = "1";
+    b.setAttribute("aria-label","Talk to Foreman"); b.title = "Talk to Foreman"; b.textContent = "🎤";
+    b.onclick = ()=>openTalk(b, !!funSpeechCtor());
+    form.appendChild(b);
+  }
+}
+function wireTalk(){
+  const btn = document.getElementById("talkBtn");
+  if(btn) btn.onclick = ()=>openTalk(btn, false);
+}
+/* FUN-JS-END */
 
 function render(){
   cleanStoredValues();
@@ -12315,6 +13042,8 @@ function render(){
   else if(activeTab==="pos") renderPos(panel);
   else if(activeTab==="payrollpro") renderPayrollPro(panel);
   else if(activeTab==="addons") renderAddons(panel);
+  else if(activeTab==="wins") renderWins(panel);
+  funAfterRender();
 }
 
 (async function init(){
@@ -12324,6 +13053,7 @@ function render(){
   });
   wireMobileChrome();
   wireSearch();
+  wireTalk();
   wireUndoKeys();
   watchControlNames();
   wireBotOffers();
