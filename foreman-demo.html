@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2mcdVPOXDxWO5N7aDlx66myqnIgv26b7TX3OzYUPYk4=' 'sha256-50PMMas0P56RtJJPPkh0zJbsfNRjTl/exUinPGkjTi8=' 'sha256-tB1oK/emzssb4NCeCmweWxJ9ZS1KqV+tQNPmkqHePBU=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src blob: https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src data: blob:; connect-src https: data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2mcdVPOXDxWO5N7aDlx66myqnIgv26b7TX3OzYUPYk4=' 'sha256-bIzgKdBhjCxxyXfX8xzJOVq75Ott5j6swdc0Lvbno5U=' 'sha256-tB1oK/emzssb4NCeCmweWxJ9ZS1KqV+tQNPmkqHePBU=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src blob: https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src data: blob:; connect-src https: data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -534,6 +534,32 @@
   @media (max-width:760px){ .ot-months{height:110px;} .ot-week{font-size:.75rem;} }
   @media print{ .ot-nav,.ot-noprint{display:none !important;} }
   /* OWNER-CSS-END */
+  /* CASH-CSS-START — Receipt reader, Job Profit, Cash Forecast, pay-me QR code */
+  .cash-ocr{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:-4px 0 10px;}
+  .cash-ocr #cashOcrMsg{flex:1 1 100%;font-size:.85rem;}
+  .cash-readbox{border:1px solid var(--teal);background:var(--teal-dim);color:var(--ok-ink);border-radius:8px;padding:10px 12px;margin-top:6px;}
+  .cash-read{margin:6px 0 0;padding-left:18px;}
+  .cash-read li{margin:2px 0;}
+  .cash-miss{color:var(--error);}
+  .cash-chk{display:inline-block;margin-left:6px;padding:0 7px;border-radius:9px;background:var(--amber-dim);color:var(--warn-ink);font-size:.74rem;font-weight:600;line-height:1.6;}
+  input.cash-check,select.cash-check{border-color:var(--amber) !important;box-shadow:0 0 0 2px var(--amber-dim);}
+  .cash-jobrow{max-width:420px;}
+  .cash-split{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line);margin:4px 0 0;}
+  .cash-split span{display:block;height:100%;}
+  .cash-cands{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;max-height:420px;overflow:auto;padding:2px;}
+  .cash-cand{display:flex;gap:8px;align-items:flex-start;font-weight:normal;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--card-bg,var(--panel));min-height:44px;}
+  .cash-cand input{width:auto;margin-top:3px;}
+  .cash-cand .sub{font-size:.76rem;}
+  tr.cash-active td{background:var(--teal-dim);}
+  tr.cash-neg td{background:var(--error-dim);}
+  .cash-chart{display:block;width:100%;height:auto;max-height:320px;}
+  .cash-key{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:-1px;}
+  .cash-key:first-child{margin-left:0;}
+  .cash-qrbox{display:flex;gap:12px;align-items:flex-start;margin:0 0 10px;padding:10px;border:1px solid var(--line);border-radius:10px;max-width:520px;}
+  .cash-qrbox .cash-qr{flex:0 0 auto;border-radius:4px;background:#fff;}
+  @media (max-width:560px){ .cash-qrbox{flex-direction:column;} }
+  @media print{ .cash-qrbox .btn{display:none !important;} }
+  /* CASH-CSS-END */
 
 </style>
 </head>
@@ -683,7 +709,9 @@ function defaultState(){
     pos:posDefaults(),
     payrollPro:ppDefaults(),
     fun:funDefaults(),
-    ownerTools:ownerDefaults()
+    ownerTools:ownerDefaults(),
+    jobs:[],
+    cash:cashDefaults()
   };
 }
 function logAudit(action, detail){
@@ -737,6 +765,7 @@ function normalizeState(){
   autopilotState();
   ensureFun();
   ensureOwnerTools();
+  ensureCashTools();
   syncState();
   cleanStoredValues();
 }
@@ -1093,6 +1122,7 @@ function downloadText(filename, text, mime){
 const TABS = [
   {id:"dashboard", label:"Dashboard"},
   {id:"morning", label:"Morning Page"},
+  {id:"forecast", label:"Cash Forecast", short:"Forecast"},
   {id:"setup", label:"Business Setup"},
   {id:"help", label:"Help & Manual"},
   {id:"wins", label:"Wins & Wrapped"},
@@ -1104,6 +1134,7 @@ const TABS = [
   {id:"time", label:"Time Tracking"},
   {id:"bills", label:"Bills to Pay"},
   {id:"estimates", label:"Estimates"},
+  {id:"jobs", label:"Job Profit", short:"Jobs"},
   {id:"recurring", label:"Recurring Revenue"},
   {id:"payroll", label:"Employees & Payroll"},
   {id:"payrollpro", label:"Payroll Pro"},
@@ -1130,8 +1161,8 @@ const TABS = [
   {id:"addons", label:"Add-ons"}
 ];
 const NAV_GROUPS = [
-  {label:"Overview", tabs:["dashboard","morning","wins","owner","setup","help"]},
-  {label:"Run the business", tabs:["finance","accounting","invoices","pos","time","bills","estimates","recurring","payroll","payrollpro","crm","pipeline","catalog","tasks","marketing","vendors","inventory","locations","vehicle","documents"]},
+  {label:"Overview", tabs:["dashboard","morning","forecast","wins","owner","setup","help"]},
+  {label:"Run the business", tabs:["finance","accounting","invoices","pos","time","bills","estimates","jobs","recurring","payroll","payrollpro","crm","pipeline","catalog","tasks","marketing","vendors","inventory","locations","vehicle","documents"]},
   {label:"Intelligence", tabs:["bots","supervisor","automations"]},
   {label:"Connect", tabs:["connectors"]},
   {label:"Records", tabs:["reports","taxprep","taxforms","craguide","audit","backend","addons"]}
@@ -1172,6 +1203,7 @@ const MOBILE_PRIMARY = [
 ];
 const QUICK_ADD = [
   {id:"expense", label:"Expense", tab:"finance", focus:"tx_amount", set:{tx_type:"expense"}},
+  {id:"receipt", label:"📷 Receipt"},
   {id:"income", label:"Income", tab:"finance", focus:"tx_amount", set:{tx_type:"income"}},
   {id:"invoice", label:"Invoice", tab:"invoices", focus:"inv_customer"},
   {id:"customer", label:"Customer", tab:"crm", focus:"c_name"},
@@ -1218,6 +1250,7 @@ function openQuickAdd(opener){
 }
 function quickAdd(id){
   const q = QUICK_ADD.find(x=>x.id===id); if(!q) return;
+  if(id==="receipt"){ cashSnapReceipt(); return; }
   if(id==="talk"){ openTalk(document.getElementById("quickAddBtn"), !!funSpeechCtor()); return; }
   goTab(q.tab);
   Object.entries(q.set||{}).forEach(([k,v])=>{ const el=document.getElementById(k); if(el){ el.value=v; el.dispatchEvent(new Event("change",{bubbles:true})); } });
@@ -1898,7 +1931,7 @@ function buildDemoData(){
   };
 }
 function loadDemoData(){
-  const demo = buildDemoData();
+  const demo = cashDemo(buildDemoData());
   state = Object.assign(defaultState(), demo);
   normalizeState();
   logAudit("Demo", "Loaded sample company: Tidewater Coffee Roasters");
@@ -2552,6 +2585,7 @@ function renderFinance(panel){
     if(tax<0 || tax>amount){ taxInput.setCustomValidity("GST/HST can't be more than the amount."); taxInput.reportValidity(); taxInput.setCustomValidity(""); return; }
     const t = {id:uid(), type, category, amount, date:val("tx_date")||todayStr(), notes:val("tx_notes")};
     if(tax>0) t.tax = tax;
+    if(cashJobValue("tx_job")) t.jobId = cashJobValue("tx_job");
     const rf = document.getElementById("tx_receipt"), file = rf && rf.files && rf.files[0];
     const done = (msg)=>{
       state.finance.transactions.push(t);
@@ -3107,9 +3141,15 @@ function invoicePdf(inv, opts={}){
   const etl = est ? "" : lang==="fr" ? etransferLineFr(inv) : etransferLine(inv);
   if(etl){
     y += 14;
-    const el = pdfWrap(etl, "F2", 10, W-2*M);
-    room(el.length*14 + 6);
+    // The pay-me QR code sits to the right of the e-Transfer line.
+    const qs = cashPayUrl(inv, lang) ? 84 : 0;
+    const el = pdfWrap(etl, "F2", 10, W-2*M-(qs?qs+18:0));
+    const hint = qs ? pdfWrap(lang==="fr" ? "Balayez le code avec l’appareil photo de votre téléphone : une page s’ouvre avec le courriel du virement Interac, le montant et le numéro de facture, prêts à copier dans votre application bancaire." : "Scan the code with your phone's camera to open a page with the e-Transfer email, amount and invoice number ready to copy into your banking app.", "F1", 8.5, W-2*M-qs-18) : [];
+    room(Math.max(el.length*14 + hint.length*11 + 6, qs ? qs+20 : 0));
+    const qTop = y - 10;
     el.forEach(l=>{ room(14); text(M, y, l, {size:10, font:"F2"}); y += 14; });
+    hint.forEach(l=>{ text(M, y, l, {size:8.5, color:DIM}); y += 11; });
+    if(qs && cashPdfQr(inv, rect, text, W-M-qs, qTop, qs, lang)) y = Math.max(y, qTop + qs + 20);
   }
   // --- Payment terms / note from Business Setup ---
   const terms = (est ? (inv.notes || "") : (b.invoiceTerms || "")).trim();
@@ -3256,6 +3296,7 @@ function renderInvoices(panel){
     const customer = val("inv_customer");
     if(!customer) return;
     const inv = createInvoice({customer, dueDate:val("inv_due"), status:document.getElementById("inv_status").value});
+    if(cashJobValue("inv_job")) inv.jobId = cashJobValue("inv_job");
     logAudit("Invoices", `Created invoice ${invoiceNo(inv)} for ${customer}`);
     activeInvoiceId = inv.id;
     editingItemId = null;
@@ -5814,7 +5855,7 @@ function renderTime(panel){
     const date = val("te_date");
     if(!date){ msg.textContent = "Pick the date you did the work."; return; }
     state.timeEntries.push({id:uid(), date, customer: val("te_customer"), desc: val("te_desc"), minutes, rate: Number(val("te_rate"))||0,
-      billable: document.getElementById("te_billable").checked, created:new Date().toISOString()});
+      billable: document.getElementById("te_billable").checked, created:new Date().toISOString(), ...(cashJobValue("te_job")?{jobId:cashJobValue("te_job")}:{})});
     logAudit("Time Tracking", `Added ${fmtMinutes(minutes)}${val("te_customer")?` for ${val("te_customer")}`:""}`);
     saveState(); renderTime(panel);
     const f = document.getElementById("te_desc"); if(f) f.focus();
@@ -5958,7 +5999,7 @@ function renderBills(panel){
     if(!(amount>0)){ msg.textContent = "Enter the bill's total."; return; }
     if(tax<0 || tax>=amount){ msg.textContent = "The GST/HST has to be less than the bill's total."; return; }
     const vendor = val("bl_vendor");
-    state.bills.push({id:uid(), vendor, number: val("bl_number"), billDate: val("bl_date"), dueDate: val("bl_due"), amount, tax, category: val("bl_category"), notes: val("bl_notes"), status:"Unpaid", created:new Date().toISOString()});
+    state.bills.push({id:uid(), vendor, number: val("bl_number"), billDate: val("bl_date"), dueDate: val("bl_due"), amount, tax, category: val("bl_category"), notes: val("bl_notes"), status:"Unpaid", created:new Date().toISOString(), ...(cashJobValue("bl_job")?{jobId:cashJobValue("bl_job")}:{})});
     logAudit("Bills", `Added ${vendor} bill: ${money(amount)} due ${val("bl_due")}`);
     saveState(); renderBills(panel);
   };
@@ -9766,6 +9807,9 @@ function renderHelp(panel){
     ["What if I clear my browser's data?", "That also deletes Foreman's data on this device. Import your latest backup file in Data & Backup to get everything back."],
     ["It says \u201cNot saved: Foreman was changed in another tab\u201d.", "Foreman is open twice. Close the other tab or window, then press Reload now. This stops one tab from writing over the other."],
     ["What does the Supervisor's autopilot do?", "Each day, the first time Foreman opens, the Supervisor reads the Morning Page and gives each line to the bot whose job it is. The bots finish what stays inside Foreman by themselves: they bill recurring customers, invoice won deals, record bank deposits that match an invoice to the cent, sort bank lines, draft estimates and open deals for leads. Each of those shows in the report with an Undo button. Reminders, check-ins, order requests and anything else that goes to someone else are written out and wait for your OK; approving one opens it in your own email app. It only runs while Foreman is open. Turn it off, or switch off single jobs, in Supervisor."],
+    ["How does the receipt reader work?", "In Finance, press 📷 Read a receipt photo and pick or take the photo (on a phone, the + button has 📷 Receipt). Foreman reads it on this device with the free Tesseract reader and fills in the vendor, date, total and GST/HST. Check the fields marked in amber, then press Add transaction. The first time, the reader downloads once (about 7 MB); after that it works offline. The photo is never sent anywhere."],
+    ["What does the QR code on my invoices do?", "When an invoice has money owing and you've set an e-Transfer email in Business Setup, the invoice shows a QR code. The customer scans it with their phone camera and a page opens with your e-Transfer email, the amount and the invoice number, each with a Copy button, to paste into their banking app. Banks don't offer a QR code that fills in an e-Transfer by itself, so that last step is theirs. No money or data goes through Foreman."],
+    ["How do Job Profit and the Cash Forecast work?", "Job Profit: start a job, then put its invoices, expenses, bills and hours on it (from the job, or from each form's Job box). Foreman shows what it made after materials and hours. Cash Forecast: type what's in the bank once; Foreman lays out the next 90 days from invoices owed, recurring revenue, bills due, and your everyday money in and out over the last 90 days."],
     ["Does Foreman file my taxes or send email?", "No. The tax sections are worksheets and guides for you or your accountant; nothing is filed with the CRA. Emails open in your own email app, and nothing goes out until you press Send there."]
   ];
   panel.innerHTML = `
@@ -15094,6 +15138,3131 @@ function ownerDemoSeed(){
   return d;
 }
 /* OWNER-JS-END */
+/* CASH-JS-START — Receipt reader, Job Profit, 90-day Cash Forecast, pay-me QR code
+   Four tools that work from what is already in Foreman, in this browser:
+   1. Receipt reader: a photo of a receipt is read on this device (the free,
+      open-source Tesseract OCR engine) and fills in the vendor, date, total
+      and GST/HST on the expense form. The owner checks it and presses Add.
+      The photo is never uploaded anywhere.
+   2. Job Profit: invoices, expenses, bills and hours gathered under a job,
+      so the owner sees what each job really made after materials and time.
+   3. Cash Forecast: the next 90 days of money in (invoices owed, recurring
+      revenue, everyday sales) and out (bills, payroll, everyday spending),
+      week by week, with the lowest point called out.
+   4. Pay-me QR code: on every invoice that still has money owing and an
+      e-Transfer email set, a code the customer scans to open a pay page with
+      the e-Transfer email, amount and invoice number ready to copy. */
+
+/* ---------- shared ---------- */
+function cashDefaults(){ return {labourCost:"", startBalance:"", startDate:"", includeTypical:true, includeLate:true}; }
+function ensureCashTools(){
+  if(!Array.isArray(state.jobs)) state.jobs = [];
+  state.jobs = state.jobs.filter(j=>j && typeof j==="object" && typeof j.id==="string" && j.id);
+  state.jobs.forEach(j=>{
+    j.name = String(j.name||"Job").slice(0,120);
+    j.customer = String(j.customer||"").slice(0,120);
+    if(j.status!=="Done") j.status = "Open";
+  });
+  const d = cashDefaults();
+  if(!state.cash || typeof state.cash!=="object" || Array.isArray(state.cash)) state.cash = {};
+  state.cash = Object.assign({}, d, state.cash);
+  ["labourCost","startBalance"].forEach(k=>{ const n = Number(state.cash[k]); state.cash[k] = (state.cash[k]==="" || !isFinite(n)) ? "" : String(round2(n)); });
+  if(!SAFE_DATE_RE.test(String(state.cash.startDate||""))) state.cash.startDate = "";
+  state.cash.includeTypical = state.cash.includeTypical!==false;
+  state.cash.includeLate = state.cash.includeLate!==false;
+}
+const cashSum = (list, f)=>round2(list.reduce((s,x)=>s+(Number(f(x))||0),0));
+// Money on an invoice the way the rest of Foreman counts it: a Paid invoice is
+// paid in full, and only a Sent one is still owed.
+function cashInvPaid(inv){ return inv.status==="Paid" ? invoiceTotal(inv) : invoicePaidAmount(inv); }
+function cashInvOwed(inv){ return inv.status==="Sent" ? invoiceBalance(inv) : 0; }
+function cashJobById(id){ return id ? state.jobs.find(j=>j.id===id) || null : null; }
+function cashOpenJobs(){ return state.jobs.filter(j=>j.status!=="Done"); }
+function cashShortDate(s){
+  const d = parseDay(s); if(isNaN(d)) return s||"";
+  return d.toLocaleDateString(appLang()==="fr" ? "fr-CA" : undefined, {month:"short", day:"numeric"});
+}
+// Words that carry a name or a date: written in the owner's language here,
+// because the screen translator keeps names and dates as they are.
+function cL(en, fr){ return appLang()==="fr" ? fr : en; }
+function cFr(s){ return appLang()==="fr" && typeof i18nText==="function" ? i18nText(String(s==null?"":s), "fr") : String(s==null?"":s); }
+
+/* ---------- Job Profit ---------- */
+// What belongs to a job. An invoice payment, a paid bill's expense and time
+// that was billed on an invoice follow the job of the invoice or bill they
+// came from, unless the owner put them on a job of their own.
+function jobParts(job){
+  const id = job.id;
+  const bills = new Map(state.bills.map(b=>[b.id,b]));
+  const invs = new Map(state.invoices.map(i=>[i.id,i]));
+  const ofTx = (t)=> t.jobId ? t.jobId : (t.billId && bills.get(t.billId) ? bills.get(t.billId).jobId : "");
+  const invoices = state.invoices.filter(i=>i.jobId===id);
+  const costs = state.finance.transactions.filter(t=>t.type==="expense" && ofTx(t)===id);
+  const unpaidBills = state.bills.filter(b=>b.jobId===id && b.status!=="Paid");
+  const otherIncome = state.finance.transactions.filter(t=>t.type==="income" && !t.invoiceId && t.jobId===id);
+  const time = state.timeEntries.filter(t=>(t.jobId || (t.invoiceId && invs.get(t.invoiceId) ? invs.get(t.invoiceId).jobId : ""))===id);
+  return {invoices, costs, unpaidBills, otherIncome, time};
+}
+function jobNumbers(job){
+  const p = jobParts(job);
+  const invoiced = cashSum(p.invoices, invoiceSubtotal);
+  const other = cashSum(p.otherIncome, txNet);
+  const revenue = round2(invoiced + other);
+  const collected = round2(cashSum(p.invoices, cashInvPaid) + cashSum(p.otherIncome, t=>t.amount));
+  const owed = cashSum(p.invoices, cashInvOwed);
+  const materials = round2(cashSum(p.costs, txNet) + cashSum(p.unpaidBills, b=>(Number(b.amount)||0) - Math.min(Number(b.tax)||0, Number(b.amount)||0)));
+  const minutes = p.time.reduce((s,t)=>s+(Number(t.minutes)||0),0);
+  const hours = Math.round(minutes/60*100)/100;
+  const rate = Number(state.cash.labourCost)||0;
+  const labour = round2(hours*rate);
+  const profit = round2(revenue - materials - labour);
+  const margin = revenue>0 ? profit/revenue : null;
+  const perHour = hours>0 ? round2((revenue - materials)/hours) : null;
+  const unbilled = cashSum(p.time.filter(t=>!t.invoiceId), timeEntryAmount);
+  return {parts:p, invoiced, other, revenue, collected, owed, materials, minutes, hours, rate, labour, profit, margin, perHour, unbilled};
+}
+// Things not on any job yet that could be added to this one. Ones for the
+// job's customer come first.
+function jobCandidates(job){
+  const cust = String(job.customer||"").trim().toLowerCase();
+  const mine = (c)=> cust && String(c||"").trim().toLowerCase()===cust;
+  const bills = new Map(state.bills.map(b=>[b.id,b]));
+  const invs = new Map(state.invoices.map(i=>[i.id,i]));
+  const out = [];
+  state.invoices.filter(i=>!i.jobId).forEach(i=>out.push({kind:"invoice", id:i.id, date:invoiceIssued(i), label:cL(`Invoice ${invoiceNo(i)}, ${i.customer||"no customer"}`, `Facture ${invoiceNo(i)}, ${i.customer||"aucun client"}`), amount:invoiceSubtotal(i), mine:mine(i.customer)}));
+  state.timeEntries.filter(t=>!t.jobId && !(t.invoiceId && invs.get(t.invoiceId) && invs.get(t.invoiceId).jobId)).forEach(t=>out.push({kind:"time", id:t.id, date:t.date, label:`${fmtMinutes(t.minutes)}${cL(": "," : ")}${t.desc||cL("time","temps")}${t.customer?`, ${t.customer}`:""}`, amount:null, mine:mine(t.customer)}));
+  state.finance.transactions.filter(t=>t.type==="expense" && !t.jobId && !(t.billId && bills.get(t.billId) && bills.get(t.billId).jobId) && t.category!=="Payroll").forEach(t=>out.push({kind:"expense", id:t.id, date:t.date, label:`${cFr(t.category)}${t.notes?cL(": "," : ")+t.notes:""}`, amount:txNet(t), mine:false}));
+  state.bills.filter(b=>!b.jobId && b.status!=="Paid").forEach(b=>out.push({kind:"bill", id:b.id, date:b.billDate||b.dueDate, label:cL(`Bill from ${b.vendor}${b.number?` #${b.number}`:""} (not paid yet)`, `Facture de ${b.vendor}${b.number?` nº ${b.number}`:""} (pas encore payée)`), amount:round2((Number(b.amount)||0)-(Number(b.tax)||0)), mine:false}));
+  state.finance.transactions.filter(t=>t.type==="income" && !t.invoiceId && !t.jobId).forEach(t=>out.push({kind:"income", id:t.id, date:t.date, label:cL("Money in: ","Argent reçu : ")+`${cFr(t.category)}${t.notes?`, ${t.notes}`:""}`, amount:txNet(t), mine:false}));
+  const order = {invoice:0, time:1, expense:2, bill:3, income:4};
+  return out.sort((a,b)=>(b.mine-a.mine) || (order[a.kind]-order[b.kind]) || String(b.date||"").localeCompare(String(a.date||"")));
+}
+function cashItemOf(kind, id){
+  if(kind==="invoice") return state.invoices.find(x=>x.id===id);
+  if(kind==="time") return state.timeEntries.find(x=>x.id===id);
+  if(kind==="bill") return state.bills.find(x=>x.id===id);
+  if(kind==="expense" || kind==="income") return state.finance.transactions.find(x=>x.id===id);
+  return null;
+}
+function cashSetJob(kind, id, jobId){
+  const it = cashItemOf(kind, id); if(!it) return false;
+  if(jobId) it.jobId = jobId; else delete it.jobId;
+  return true;
+}
+function createJob(name, customer){
+  const job = {id:"job-"+uid(), name:String(name||"").trim().slice(0,120) || "New job", customer:String(customer||"").trim().slice(0,120), status:"Open", created:new Date().toISOString()};
+  state.jobs.push(job);
+  return job;
+}
+function removeJob(id){
+  state.jobs = state.jobs.filter(j=>j.id!==id);
+  [state.invoices, state.timeEntries, state.bills, state.finance.transactions].forEach(list=>list.forEach(x=>{ if(x.jobId===id) delete x.jobId; }));
+}
+// The job picker added to the expense, time, bill and invoice forms.
+function cashJobValue(selId){
+  const el = document.getElementById(selId);
+  const v = el ? el.value : "";
+  return cashJobById(v) ? v : "";
+}
+function cashJobSelectHtml(selId, customer){
+  const open = cashOpenJobs();
+  return `<div class="field cash-jobfield"><label for="${selId}">Job (optional)</label><select id="${selId}"><option value="">Not for a job</option>${open.map(j=>`<option value="${escapeHtml(j.id)}">${escapeHtml(j.name)}${j.customer?` (${escapeHtml(j.customer)})`:""}</option>`).join("")}</select></div>`;
+}
+let activeJobId = null;
+function renderJobs(panel){
+  ensureCashTools();
+  const jobs = [...state.jobs].sort((a,b)=>(a.status==="Done")-(b.status==="Done") || String(b.created||"").localeCompare(String(a.created||"")));
+  const nums = new Map(jobs.map(j=>[j.id, jobNumbers(j)]));
+  const rate = Number(state.cash.labourCost)||0;
+  const total = cashSum(jobs, j=>nums.get(j.id).profit);
+  const best = jobs.filter(j=>nums.get(j.id).perHour!==null).sort((a,b)=>nums.get(b.id).perHour-nums.get(a.id).perHour)[0];
+  if(activeJobId && !cashJobById(activeJobId)) activeJobId = null;
+  panel.innerHTML = `
+    <div class="toprow">
+      <div><h2 class="title" style="margin-bottom:2px;">Job Profit</h2><p class="sub" style="margin:0;">What each job really made, after materials and hours. Put invoices, expenses, bills and time on a job, and Foreman does the math.</p></div>
+      <button class="btn ghost small" id="jobExport" ${jobs.length?"":"disabled"}>Export CSV</button>
+    </div>
+    <div class="grid cols-3" style="margin-bottom:18px;">
+      <div class="card"><div class="k">Open jobs</div><div class="v" id="jobOpenCount">${cashOpenJobs().length}</div></div>
+      <div class="card"><div class="k">Profit on all jobs${rate?"":", before labour"}</div><div class="v ${total>=0?"pos":"neg"}" id="jobTotalProfit">${money(total)}</div></div>
+      <div class="card"><div class="k">Best job per hour</div><div class="v" id="jobBest">${best?`${money(nums.get(best.id).perHour)}<div class="sub" style="margin:2px 0 0;font-size:.78rem;">${escapeHtml(best.name)}</div>`:"—"}</div></div>
+    </div>
+    <form class="inline-form" id="jobForm">
+      <h3 style="font-size:.9rem;margin:0 0 8px;">Start a job</h3>
+      <div class="row" style="display:grid;grid-template-columns:2fr 1.5fr auto;gap:10px;align-items:end;">
+        <div class="field"><label for="job_name">Job name</label><input id="job_name" required maxlength="120" placeholder="e.g. Smith kitchen reno"></div>
+        <div class="field"><label for="job_customer">Customer</label><input id="job_customer" list="jobCustList" maxlength="120">
+          <datalist id="jobCustList">${state.customers.map(c=>`<option value="${escapeHtml(c.name)}">`).join("")}</datalist></div>
+        <div class="field"><button class="btn primary" type="submit">Start job</button></div>
+      </div>
+    </form>
+    <div class="inline-form" style="padding:12px 14px;">
+      <div class="row" style="display:grid;grid-template-columns:minmax(0,260px) 1fr;gap:12px;align-items:center;">
+        <div class="field" style="margin:0;"><label for="job_labour">What an hour of work costs you</label><input id="job_labour" type="number" min="0" step="0.01" inputmode="decimal" value="${escapeHtml(state.cash.labourCost)}" placeholder="e.g. 35.00"></div>
+        <p class="sub" style="margin:0;font-size:.8rem;">Wages and benefits per hour, or what you want to pay yourself. Hours on a job are counted at this cost. Leave it blank to see profit before labour and what each hour earned.</p>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th>Job</th><th style="text-align:right;">Made</th><th style="text-align:right;">Materials & costs</th><th style="text-align:right;">Hours</th><th style="text-align:right;">Profit</th><th style="text-align:right;">Per hour</th><th></th></tr></thead>
+      <tbody id="jobBody">
+        ${jobs.length ? jobs.map(j=>{ const n = nums.get(j.id); return `<tr${j.id===activeJobId?' class="cash-active"':""}>
+          <td>${escapeHtml(j.name)}${j.customer?`<div style="color:var(--text-dim);font-size:.76rem;">${escapeHtml(j.customer)}</div>`:""}${j.status==="Done"?` <span class="pill ok">Done</span>`:""}</td>
+          <td style="text-align:right;">${money(n.revenue)}</td><td style="text-align:right;">${money(n.materials)}</td>
+          <td style="text-align:right;">${n.hours ? n.hours.toFixed(2) : "0"}</td>
+          <td style="text-align:right;" class="${n.profit>=0?"pos":"neg"}"><strong>${money(n.profit)}</strong>${n.margin!==null?`<div style="color:var(--text-dim);font-size:.76rem;">${Math.round(n.margin*100)}% of what it made</div>`:""}</td>
+          <td style="text-align:right;">${n.perHour!==null?money(n.perHour):"—"}</td>
+          <td><button class="btn ghost small" data-jobopen="${escapeHtml(j.id)}">Open</button> <button class="btn ghost small" data-deljob="${escapeHtml(j.id)}">Remove</button></td></tr>`; }).join("")
+          : `<tr><td colspan="7"><div class="empty">No jobs yet. Start one above, then add its invoices, materials and hours.</div></td></tr>`}
+      </tbody>
+    </table>
+    <div id="jobDetail" style="margin-top:20px;"></div>
+  `;
+  document.getElementById("jobForm").onsubmit = (e)=>{
+    e.preventDefault();
+    const name = val("job_name"); if(!name) return;
+    const job = createJob(name, val("job_customer"));
+    activeJobId = job.id;
+    logAudit("Job Profit", `Started job: ${job.name}${job.customer?` for ${job.customer}`:""}`);
+    saveState(); renderJobs(panel);
+    const d = document.getElementById("jobDetail"); if(d && d.scrollIntoView) d.scrollIntoView({block:"start"});
+  };
+  document.getElementById("job_labour").onchange = (e)=>{
+    const v = e.target.value.trim(); const n = Number(v);
+    state.cash.labourCost = v==="" || !(n>=0) ? "" : String(round2(n));
+    logAudit("Job Profit", state.cash.labourCost ? `Labour cost set to ${money(state.cash.labourCost)} an hour` : "Labour cost cleared");
+    saveState(); renderJobs(panel);
+  };
+  document.getElementById("jobExport").onclick = ()=>{
+    const csv = toCSV(["Job","Customer","Status","Made (before tax)","Materials and costs (before tax)","Hours","Labour cost","Profit","Made per hour after materials"],
+      jobs.map(j=>{ const n = nums.get(j.id); return [j.name, j.customer, j.status, n.revenue.toFixed(2), n.materials.toFixed(2), n.hours.toFixed(2), n.labour.toFixed(2), n.profit.toFixed(2), n.perHour!==null?n.perHour.toFixed(2):""]; }));
+    downloadText("job-profit.csv", csv);
+    logAudit("Job Profit", "Exported job profit CSV"); saveState();
+  };
+  panel.querySelectorAll("[data-jobopen]").forEach(b=>b.onclick = ()=>{ activeJobId = b.dataset.jobopen; renderJobs(panel); const d = document.getElementById("jobDetail"); if(d && d.scrollIntoView) d.scrollIntoView({block:"start"}); });
+  panel.querySelectorAll("[data-deljob]").forEach(b=>b.onclick = ()=>{
+    const j = cashJobById(b.dataset.deljob); if(!j) return;
+    rememberUndo(`Removed job: ${j.name}`);
+    removeJob(j.id);
+    logAudit("Job Profit", `Removed job: ${j.name} (its invoices, expenses and hours stay, just not on a job)`);
+    saveState(); renderJobs(panel);
+  });
+  const job = cashJobById(activeJobId);
+  if(job) renderJobDetail(panel, job, nums.get(job.id));
+}
+function renderJobDetail(panel, job, n){
+  const box = document.getElementById("jobDetail");
+  const p = n.parts;
+  const cands = jobCandidates(job);
+  const shownCands = cands.slice(0, 40);
+  const share = (x)=> n.revenue>0 ? Math.max(0, Math.min(100, x/n.revenue*100)) : 0;
+  const linked = [
+    ...p.invoices.map(i=>({kind:"invoice", id:i.id, date:invoiceIssued(i), label:cL(`Invoice ${invoiceNo(i)}, ${i.customer||""} (${invoiceStatusDisplay(i)})`, `Facture ${invoiceNo(i)}, ${i.customer||""} (${cFr(invoiceStatusDisplay(i))})`), amount:invoiceSubtotal(i), sign:+1})),
+    ...p.otherIncome.map(t=>({kind:"income", id:t.id, date:t.date, label:cL("Money in: ","Argent reçu : ")+cFr(t.category), amount:txNet(t), sign:+1})),
+    ...p.costs.map(t=>({kind:"expense", id:t.id, date:t.date, label:`${cFr(t.category)}${t.notes?cL(": "," : ")+t.notes:""}`, amount:txNet(t), sign:-1, via:!t.jobId})),
+    ...p.unpaidBills.map(b=>({kind:"bill", id:b.id, date:b.dueDate, label:cL(`Bill from ${b.vendor} (not paid yet)`, `Facture de ${b.vendor} (pas encore payée)`), amount:round2((Number(b.amount)||0)-Math.min(Number(b.tax)||0, Number(b.amount)||0)), sign:-1})),
+    ...p.time.map(t=>({kind:"time", id:t.id, date:t.date, label:`${fmtMinutes(t.minutes)}${cL(": "," : ")}${t.desc||cL("time","temps")}`, amount:null, sign:0, via:!t.jobId}))
+  ].sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+  box.innerHTML = `<div class="card" id="jobCard">
+    <div class="toprow" style="margin-bottom:8px;">
+      <div><h3 style="font-size:1.05rem;margin:0;">${escapeHtml(job.name)}</h3><p class="sub" style="margin:2px 0 0;">${job.customer?escapeHtml(job.customer)+" · ":""}${job.status==="Done"?cL("Done","Terminé"):cL("Open","En cours")}</p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn ghost small" id="jobToggle">${job.status==="Done"?"Reopen job":"Mark job done"}</button><button class="btn ghost small" id="jobClose">Close</button></div>
+    </div>
+    <div class="grid cols-3" style="margin:0 0 12px;">
+      <div class="card"><div class="k">Made, before tax</div><div class="v pos">${money(n.revenue)}</div><div class="sub" style="margin:2px 0 0;font-size:.78rem;">${money(n.collected)} collected${n.owed>0?`, ${money(n.owed)} still owed`:""}</div></div>
+      <div class="card"><div class="k">Materials & costs</div><div class="v neg">${money(n.materials)}</div><div class="sub" style="margin:2px 0 0;font-size:.78rem;">${n.hours.toFixed(2)} hours${n.rate?` × ${money(n.rate)} = ${money(n.labour)} labour`:""}</div></div>
+      <div class="card"><div class="k">Profit${n.rate?"":", before labour"}</div><div class="v ${n.profit>=0?"pos":"neg"}" id="jobProfit">${money(n.profit)}</div><div class="sub" style="margin:2px 0 0;font-size:.78rem;">${n.perHour!==null?`${money(n.perHour)} for each hour worked, after materials`:"No hours on this job yet"}</div></div>
+    </div>
+    ${n.revenue>0 ? `<div class="cash-split" role="img" aria-label="Of ${money(n.revenue)} made: ${money(n.materials)} materials, ${money(n.labour)} labour, ${money(n.profit)} profit">
+      <span style="width:${share(n.materials).toFixed(1)}%;background:var(--error);"></span><span style="width:${share(n.labour).toFixed(1)}%;background:var(--amber);"></span><span style="width:${share(Math.max(0,n.profit)).toFixed(1)}%;background:var(--teal);"></span></div>
+      <p class="sub" style="margin:4px 0 12px;font-size:.78rem;">Red: materials and costs. Amber: labour. Green: profit.</p>` : ""}
+    ${n.unbilled>0 ? `<div class="warn-box" id="jobUnbilled">${money(n.unbilled)} of billable time on this job isn't on an invoice yet. Time Tracking can turn it into an invoice.</div>` : ""}
+    <h4 style="font-size:.9rem;margin:10px 0 6px;">On this job</h4>
+    ${linked.length ? `<table><tbody id="jobLinked">${linked.map(x=>`<tr><td>${escapeHtml(x.date||"")}</td><td>${escapeHtml(x.label)}${x.via?`<div style="color:var(--text-dim);font-size:.74rem;">${x.kind==="time"?"billed on an invoice for this job":"paid bill for this job"}</div>`:""}</td><td style="text-align:right;">${x.amount===null?"":(x.sign<0?"−":"")+money(x.amount)}</td><td>${x.via?"":`<button class="btn ghost small" data-jobunlink="${x.kind}:${escapeHtml(x.id)}">Take off</button>`}</td></tr>`).join("")}</tbody></table>`
+      : `<p class="sub" id="jobLinked">Nothing on this job yet. Add its invoices, materials and hours below.</p>`}
+    <h4 style="font-size:.9rem;margin:16px 0 6px;">Add to this job</h4>
+    ${shownCands.length ? `<form id="jobAddForm"><div class="cash-cands">${shownCands.map(c=>`<label class="cash-cand"><input type="checkbox" value="${c.kind}:${escapeHtml(c.id)}" ${c.mine?"checked":""}> <span><strong>${escapeHtml(c.label)}</strong><br><span class="sub">${escapeHtml(c.date||"")}${c.amount!==null?` · ${money(c.amount)}`:""}${c.mine?cL(" · same customer"," · même client"):""}</span></span></label>`).join("")}</div>
+      ${cands.length>shownCands.length?`<p class="sub" style="font-size:.78rem;">Showing the newest 40 of ${cands.length}.</p>`:""}
+      <button class="btn primary small" type="submit" style="margin-top:8px;">Add ticked items to this job</button></form>`
+      : `<p class="sub">Everything is already on a job.</p>`}
+    <p class="sub" style="margin:12px 0 0;font-size:.78rem;">Amounts are before GST/HST, the same way Finance counts profit. New expenses, bills, time and invoices can go on a job straight from their own forms.</p>
+  </div>`;
+  document.getElementById("jobClose").onclick = ()=>{ activeJobId = null; renderJobs(panel); };
+  document.getElementById("jobToggle").onclick = ()=>{
+    job.status = job.status==="Done" ? "Open" : "Done";
+    logAudit("Job Profit", `${job.status==="Done"?"Marked done":"Reopened"}: ${job.name} (profit ${money(n.profit)})`);
+    saveState(); renderJobs(panel);
+  };
+  box.querySelectorAll("[data-jobunlink]").forEach(b=>b.onclick = ()=>{
+    const [kind, id] = [b.dataset.jobunlink.split(":")[0], b.dataset.jobunlink.slice(b.dataset.jobunlink.indexOf(":")+1)];
+    if(cashSetJob(kind, id, "")){ logAudit("Job Profit", `Took an item off ${job.name}`); saveState(); renderJobs(panel); }
+  });
+  const f = document.getElementById("jobAddForm");
+  if(f) f.onsubmit = (e)=>{
+    e.preventDefault();
+    const picks = [...f.querySelectorAll("input[type=checkbox]:checked")].map(c=>c.value);
+    let added = 0;
+    picks.forEach(v=>{ const i = v.indexOf(":"); if(cashSetJob(v.slice(0,i), v.slice(i+1), job.id)) added++; });
+    if(!added) return;
+    logAudit("Job Profit", `Added ${added} item${added===1?"":"s"} to ${job.name}`);
+    saveState(); renderJobs(panel); flashSaved(`Added ${added} item${added===1?"":"s"} to ${job.name}.`);
+  };
+}
+
+/* ---------- QR code drawing: qrcode-generator 2.0.4 ----------
+   Copyright (c) 2009 Kazuhiko Arase. Licensed under the MIT license:
+   http://www.opensource.org/licenses/mit-license.php
+   The word 'QR Code' is a registered trademark of DENSO WAVE INCORPORATED. */
+const cashQrLib = (function(){
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(col * cellSize, row * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+  return qrcode;
+})();
+
+/* ---------- 90-day Cash Forecast ---------- */
+// Money in: invoices still owed (sent ones; an overdue one is counted a week
+// from today, and can be left out), recurring revenue on its dates, and
+// everyday sales at the weekly pace of the last 90 days. Money out: unpaid
+// bills on their due dates, and payroll and everyday spending at the weekly
+// pace of the last 90 days. Bill payments and invoice payments are left out
+// of "everyday" so nothing is counted twice.
+const CASH_DAYS = 90;
+function cashBalanceToday(today){
+  const c = state.cash;
+  if(c.startBalance==="" || !SAFE_DATE_RE.test(String(c.startDate||""))) return null;
+  const since = state.finance.transactions.filter(t=>t.date>c.startDate && t.date<=today);
+  const moved = cashSum(since, t=>(t.type==="income"?1:-1)*(Number(t.amount)||0));
+  return {balance: round2(Number(c.startBalance) + moved), start:Number(c.startBalance), since:c.startDate, moved};
+}
+function cashTypical(today){
+  const from = addDays(-CASH_DAYS, today);
+  const past = state.finance.transactions.filter(t=>t.date>=from && t.date<today);
+  if(!past.length) return {weeks:0, sales:0, payroll:0, other:0};
+  const first = past.reduce((m,t)=>t.date<m?t.date:m, today);
+  // The days the entries cover: from the first one (plus half a week, since
+  // a weekly entry stands for the week around it) up to 90.
+  const days = Math.max(1, Math.round((parseDay(today)-parseDay(first))/86400000));
+  const weeks = Math.min(CASH_DAYS, Math.max(days + 3.5, 7))/7;
+  const sales = cashSum(past.filter(t=>t.type==="income" && !t.invoiceId && t.category!=="Recurring revenue"), t=>t.amount);
+  const payroll = cashSum(past.filter(t=>t.type==="expense" && !t.billId && t.category==="Payroll"), t=>t.amount);
+  const other = cashSum(past.filter(t=>t.type==="expense" && !t.billId && t.category!=="Payroll"), t=>t.amount);
+  return {weeks: Math.round(days/7*10)/10, days, sales:round2(sales/weeks), payroll:round2(payroll/weeks), other:round2(other/weeks)};
+}
+function cashForecast(today){
+  today = today || todayStr();
+  const end = addDays(CASH_DAYS, today);
+  const c = state.cash;
+  const events = [];
+  const add = (date, amount, kind, label)=>{ if(date>=today && date<=end && Math.abs(amount)>=0.005) events.push({date, amount:round2(amount), kind, label}); };
+  state.invoices.filter(i=>cashInvOwed(i)>0.005).forEach(inv=>{
+    let d = SAFE_DATE_RE.test(String(inv.dueDate||"")) ? inv.dueDate.slice(0,10) : addDays(invoiceTermsDays(), invoiceIssued(inv)||today);
+    const late = d < today;
+    if(late && !c.includeLate) return;
+    if(late) d = addDays(7, today);
+    add(d, cashInvOwed(inv), late?"late":"invoice", cL(`Invoice ${invoiceNo(inv)}, ${inv.customer||"customer"}${late?" (overdue, counted a week from today)":""}`, `Facture ${invoiceNo(inv)}, ${inv.customer||"client"}${late?" (en retard, comptée dans une semaine)":""}`));
+  });
+  state.recurring.filter(r=>r.status==="active" && Number(r.amount)>0).forEach(r=>{
+    let d = isSaneDateStr(r.nextDate) ? r.nextDate : today; if(d<today) d = today;
+    for(let n=0; d<=end && n<120; n++){ add(d, Number(r.amount), "recurring", cL(`Recurring: ${r.customer} (${r.frequency})`, `Récurrent : ${r.customer} (${({weekly:"hebdomadaire",monthly:"mensuel",quarterly:"trimestriel",yearly:"annuel"})[String(r.frequency).toLowerCase()]||r.frequency})`)); d = addInterval(d, r.frequency); }
+  });
+  state.bills.filter(b=>b.status!=="Paid" && Number(b.amount)>0).forEach(b=>{
+    let d = SAFE_DATE_RE.test(String(b.dueDate||"")) ? b.dueDate.slice(0,10) : today;
+    const late = d < today; if(late) d = today;
+    add(d, -Number(b.amount), "bill", cL(`Bill from ${b.vendor||"supplier"}${b.number?` #${b.number}`:""}${late?" (overdue)":""}`, `Facture de ${b.vendor||"fournisseur"}${b.number?` nº ${b.number}`:""}${late?" (en retard)":""}`));
+  });
+  const typ = cashTypical(today);
+  const useTyp = c.includeTypical && typ.days>=14;
+  const weeks = [];
+  for(let w=0; w<Math.ceil(CASH_DAYS/7); w++){
+    const s = addDays(w*7, today), e = w===Math.ceil(CASH_DAYS/7)-1 ? end : addDays(w*7+6, today);
+    const days = Math.round((parseDay(e)-parseDay(s))/86400000)+1;
+    const inWeek = events.filter(x=>x.date>=s && x.date<=e);
+    const f = days/7;
+    const typIn = useTyp ? round2(typ.sales*f) : 0, typOut = useTyp ? round2((typ.payroll+typ.other)*f) : 0;
+    const moneyIn = round2(cashSum(inWeek.filter(x=>x.amount>0), x=>x.amount) + typIn);
+    const moneyOut = round2(-cashSum(inWeek.filter(x=>x.amount<0), x=>x.amount) + typOut);
+    weeks.push({start:s, end:e, moneyIn, moneyOut, net:round2(moneyIn-moneyOut), typIn, typOut, events:inWeek});
+  }
+  const bal = cashBalanceToday(today);
+  let run = bal ? bal.balance : 0, low = {balance:run, date:today};
+  weeks.forEach(w=>{ run = round2(run + w.net); w.balance = run; if(run < low.balance) low = {balance:run, date:w.end}; });
+  const totalIn = cashSum(weeks, w=>w.moneyIn), totalOut = cashSum(weeks, w=>w.moneyOut);
+  const overdue = cashSum(state.invoices.filter(i=>cashInvOwed(i)>0.005 && SAFE_DATE_RE.test(String(i.dueDate||"")) && i.dueDate.slice(0,10)<today), cashInvOwed);
+  const drafts = cashSum(state.invoices.filter(i=>i.status==="Draft"), invoiceTotal);
+  return {today, end, weeks, events:events.sort((a,b)=>a.date.localeCompare(b.date)), typical:typ, useTyp, bal, low, totalIn, totalOut, endBalance:run, overdue, drafts};
+}
+function cashChartSvg(fc){
+  // A narrower drawing on a phone, so its labels stay readable when it shrinks to fit.
+  const narrow = (window.innerWidth||1024) < 600;
+  const W = narrow ? 380 : 720, H = narrow ? 230 : 250, L = narrow ? 52 : 64, R = 10, T = 14, B = 30;
+  const ws = fc.weeks, n = ws.length;
+  const start = fc.bal ? fc.bal.balance : 0;
+  const vals = [0, start, ...ws.map(w=>w.moneyIn), ...ws.map(w=>-w.moneyOut), ...ws.map(w=>w.balance)];
+  let max = Math.max(...vals), min = Math.min(...vals);
+  if(max===min){ max += 100; min -= 100; }
+  const pad = (max-min)*0.08; max += pad; min -= pad;
+  const y = (v)=> T + (max - v)/(max - min)*(H - T - B);
+  const slot = (W - L - R)/n, bw = Math.max(4, slot*0.32);
+  const x0 = (i)=> L + slot*i + slot/2;
+  const ticks = [max, (max+min)/2, min].map(v=>round2(v));
+  const fmtK = (v)=> Math.abs(v)>=1000 ? (v<0?"-$":"$")+(Math.abs(v)/1000).toFixed(Math.abs(v)>=10000?0:1)+"k" : money(v).replace(".00","");
+  const line = ws.map((w,i)=>`${i?"L":"M"}${x0(i).toFixed(1)} ${y(w.balance).toFixed(1)}`).join(" ");
+  const lowIdx = ws.findIndex(w=>w.end===fc.low.date);
+  return `<svg class="cash-chart" viewBox="0 0 ${W} ${H}" style="aspect-ratio:${W}/${H}" preserveAspectRatio="none" role="img" aria-labelledby="cashChartTitle" focusable="false">
+    <title id="cashChartTitle">${cL(`Money in and out each week for the next 90 days. ${fc.bal?`Bank balance starts at ${money(start)} and ends near ${money(fc.endBalance)}. Lowest point ${money(fc.low.balance)} around ${cashShortDate(fc.low.date)}.`:`Change from today ends at ${money(fc.endBalance)}.`}`, `Entrées et sorties d’argent chaque semaine pour les 90 prochains jours. ${fc.bal?`Le solde bancaire part de ${money(start)} et finit près de ${money(fc.endBalance)}. Point le plus bas : ${money(fc.low.balance)} vers le ${cashShortDate(fc.low.date)}.`:`L’écart par rapport à aujourd’hui finit à ${money(fc.endBalance)}.`}`)}</title>
+    ${ticks.map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" style="stroke:var(--line);stroke-width:1"/><text x="${L-6}" y="${(y(v)+4).toFixed(1)}" text-anchor="end" style="fill:var(--text-dim);font-size:11px">${escapeHtml(fmtK(v))}</text>`).join("")}
+    <line x1="${L}" x2="${W-R}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}" style="stroke:var(--ink);stroke-width:1;opacity:.5"/>
+    ${ws.map((w,i)=>`<rect x="${(x0(i)-bw-1).toFixed(1)}" y="${y(w.moneyIn).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0,y(0)-y(w.moneyIn)).toFixed(1)}" style="fill:var(--teal)"/><rect x="${(x0(i)+1).toFixed(1)}" y="${y(0).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0,y(-w.moneyOut)-y(0)).toFixed(1)}" style="fill:var(--error);opacity:.85"/>`).join("")}
+    <path d="${line}" style="fill:none;stroke:var(--amber);stroke-width:2.5"/>
+    ${ws.map((w,i)=>`<circle cx="${x0(i).toFixed(1)}" cy="${y(w.balance).toFixed(1)}" r="${i===lowIdx?5:2.5}" style="fill:${i===lowIdx?"var(--error)":"var(--amber)"}"/>`).join("")}
+    ${ws.map((w,i)=> i%(narrow?4:2)===0 ? `<text x="${x0(i).toFixed(1)}" y="${H-12}" text-anchor="middle" style="fill:var(--text-dim);font-size:11px">${escapeHtml(cashShortDate(w.start))}</text>` : "").join("")}
+  </svg>`;
+}
+function renderForecast(panel){
+  ensureCashTools();
+  const fc = cashForecast();
+  const c = state.cash, t = fc.typical;
+  const lowNeg = fc.bal && fc.low.balance < 0;
+  const bigOut = fc.events.filter(e=>e.amount<0).sort((a,b)=>a.amount-b.amount).slice(0,3);
+  panel.innerHTML = `
+    <div class="toprow">
+      <div><h2 class="title" style="margin-bottom:2px;">Cash Forecast</h2><p class="sub" style="margin:0;">The next 90 days of money coming in and going out, week by week, so a slow month isn't a surprise.</p></div>
+      <button class="btn ghost small" id="cashExport">Export CSV</button>
+    </div>
+    <form class="inline-form" id="cashBalForm" style="padding:12px 14px;">
+      <div class="row" style="display:grid;grid-template-columns:minmax(0,200px) minmax(0,180px) auto;gap:10px;align-items:end;">
+        <div class="field" style="margin:0;"><label for="cash_start">Money in the bank</label><input id="cash_start" type="number" step="0.01" inputmode="decimal" value="${escapeHtml(c.startBalance)}" placeholder="e.g. 4200.00"></div>
+        <div class="field" style="margin:0;"><label for="cash_date">On this date</label><input id="cash_date" type="date" value="${escapeHtml(c.startDate||todayStr())}"></div>
+        <div class="field" style="margin:0;"><button class="btn primary small" type="submit">Save balance</button></div>
+      </div>
+      <p class="sub" style="margin:6px 0 0;font-size:.78rem;">${fc.bal ? cL(`Foreman starts from ${money(fc.bal.start)} on ${escapeHtml(fc.bal.since)}${Math.abs(fc.bal.moved)>=0.005?`, ${fc.bal.moved>0?"plus":"minus"} ${money(Math.abs(fc.bal.moved))} you've logged in Finance since then, so today is about <strong id="cashToday">${money(fc.bal.balance)}</strong>`:`, so today is about <strong id="cashToday">${money(fc.bal.balance)}</strong>`}.`, `Foreman part de ${money(fc.bal.start)} au ${escapeHtml(fc.bal.since)}${Math.abs(fc.bal.moved)>=0.005?`, ${fc.bal.moved>0?"plus":"moins"} ${money(Math.abs(fc.bal.moved))} inscrits dans Finances depuis, donc aujourd’hui, vous avez environ <strong id="cashToday">${money(fc.bal.balance)}</strong>`:`, donc aujourd’hui, vous avez environ <strong id="cashToday">${money(fc.bal.balance)}</strong>`}.`) : `Type what's in your business bank account today to see the balance week by week. Without it, the chart shows the change from today.`}</p>
+    </form>
+    <div class="grid cols-3" style="margin:14px 0;">
+      <div class="card"><div class="k">Coming in, 90 days</div><div class="v pos" id="cashIn">${money(fc.totalIn)}</div></div>
+      <div class="card"><div class="k">Going out, 90 days</div><div class="v neg" id="cashOut">${money(fc.totalOut)}</div></div>
+      <div class="card"><div class="k">${fc.bal?"Lowest balance":"Lowest point vs today"}</div><div class="v ${fc.low.balance<0?"neg":""}" id="cashLow">${money(fc.low.balance)}</div><div class="sub" style="margin:2px 0 0;font-size:.78rem;">${fc.low.date===fc.today?cL("today","aujourd’hui"):cL("around ","vers le ")+escapeHtml(cashShortDate(fc.low.date))}</div></div>
+    </div>
+    ${lowNeg ? `<div class="warn-box" id="cashWarn" role="alert"><strong>Heads up:</strong> ${cL(`at this pace the bank balance goes below zero around ${escapeHtml(cashShortDate(fc.low.date))}.${fc.overdue>0?` Collecting the ${money(fc.overdue)} in overdue invoices would help first.`:""}${bigOut.length?` The biggest payments coming up: ${bigOut.map(e=>`${escapeHtml(e.label)} ${money(-e.amount)} on ${escapeHtml(cashShortDate(e.date))}`).join("; ")}.`:""}`, `à ce rythme, le solde bancaire passe sous zéro vers le ${escapeHtml(cashShortDate(fc.low.date))}.${fc.overdue>0?` Encaisser d’abord les ${money(fc.overdue)} de factures en retard aiderait.`:""}${bigOut.length?` Les plus gros paiements à venir : ${bigOut.map(e=>`${escapeHtml(e.label)} ${money(-e.amount)} le ${escapeHtml(cashShortDate(e.date))}`).join("; ")}.`:""}`)}</div>` : ""}
+    <div class="card" style="padding:12px;">${cashChartSvg(fc)}
+      <p class="sub" style="margin:6px 0 0;font-size:.78rem;"><span class="cash-key" style="background:var(--teal)"></span>Money in <span class="cash-key" style="background:var(--error)"></span>Money out <span class="cash-key" style="background:var(--amber)"></span>${fc.bal?"Bank balance":"Change from today"}</p></div>
+    <div class="inline-form" style="padding:12px 14px;margin-top:14px;">
+      <label style="display:flex;gap:8px;align-items:flex-start;font-weight:normal;margin:0 0 6px;"><input type="checkbox" id="cash_typ" style="width:auto;margin-top:3px;" ${c.includeTypical?"checked":""}> <span>${cL(`Count everyday money at the pace of the last 90 days${t.days>=14?`: about ${money(t.sales)} a week in sales, ${money(t.payroll)} payroll and ${money(t.other)} other spending`:" (needs at least two weeks of Finance entries)"}`, `Compter l’argent courant au rythme des 90 derniers jours${t.days>=14?` : environ ${money(t.sales)} par semaine en ventes, ${money(t.payroll)} en paie et ${money(t.other)} en autres dépenses`:" (il faut au moins deux semaines d’entrées dans Finances)"}`)}</span></label>
+      <label style="display:flex;gap:8px;align-items:flex-start;font-weight:normal;margin:0;"><input type="checkbox" id="cash_late" style="width:auto;margin-top:3px;" ${c.includeLate?"checked":""}> <span>${cL(`Count overdue invoices as paid a week from today${fc.overdue>0?` (${money(fc.overdue)} overdue now)`:""}`, `Compter les factures en retard comme payées dans une semaine${fc.overdue>0?` (${money(fc.overdue)} en retard en ce moment)`:""}`)}</span></label>
+    </div>
+    <h3 style="font-size:.95rem;margin:18px 0 8px;">Week by week</h3>
+    <table><thead><tr><th>Week of</th><th style="text-align:right;">In</th><th style="text-align:right;">Out</th><th style="text-align:right;">${fc.bal?"Balance":"Change from today"}</th><th>What's in it</th></tr></thead>
+    <tbody id="cashWeeks">${fc.weeks.map(w=>`<tr${w.balance<0&&fc.bal?' class="cash-neg"':""}><td style="white-space:nowrap;">${escapeHtml(cashShortDate(w.start))}</td><td style="text-align:right;">${money(w.moneyIn)}</td><td style="text-align:right;">${money(w.moneyOut)}</td><td style="text-align:right;" class="${w.balance<0?"neg":""}"><strong>${money(w.balance)}</strong></td>
+      <td style="font-size:.8rem;">${w.events.map(e=>`${escapeHtml(e.label)} <span style="color:${e.amount<0?"var(--error)":"var(--teal)"}">${e.amount<0?"−":"+"}${money(Math.abs(e.amount))}</span>`).join("<br>")}${fc.useTyp&&(w.typIn||w.typOut)?`${w.events.length?"<br>":""}<span style="color:var(--text-dim);">${cL("Everyday:","Courant :")} +${money(w.typIn)} / −${money(w.typOut)}</span>`:""}</td></tr>`).join("")}</tbody></table>
+    <p class="sub" style="margin:12px 0 0;font-size:.78rem;">${cL(`A forecast is a guess built from what's in Foreman. It doesn't count draft invoices${fc.drafts>0?` (${money(fc.drafts)} in drafts now)`:""}, bills you haven't entered yet, loan payments, or GST/HST you'll send to the CRA. Amounts include tax, because that's the money that moves.`, `Une prévision est une estimation faite à partir de ce qui est dans Foreman. Elle ne compte pas les factures en brouillon${fc.drafts>0?` (${money(fc.drafts)} en brouillon en ce moment)`:""}, les factures à payer pas encore inscrites, les paiements de prêt ni la TPS/TVH que vous verserez à l’ARC. Les montants comprennent les taxes, parce que c’est l’argent qui bouge.`)}</p>
+  `;
+  document.getElementById("cashBalForm").onsubmit = (e)=>{
+    e.preventDefault();
+    const v = val("cash_start"), d = val("cash_date") || todayStr();
+    if(v==="" ){ state.cash.startBalance = ""; state.cash.startDate = ""; }
+    else { const n = Number(v); if(!isFinite(n)) return; state.cash.startBalance = String(round2(n)); state.cash.startDate = SAFE_DATE_RE.test(d) ? d : todayStr(); }
+    logAudit("Cash Forecast", state.cash.startBalance ? `Bank balance set to ${money(state.cash.startBalance)} on ${state.cash.startDate}` : "Bank balance cleared");
+    saveState(); renderForecast(panel);
+  };
+  document.getElementById("cash_typ").onchange = (e)=>{ state.cash.includeTypical = e.target.checked; saveState(); renderForecast(panel); };
+  document.getElementById("cash_late").onchange = (e)=>{ state.cash.includeLate = e.target.checked; saveState(); renderForecast(panel); };
+  document.getElementById("cashExport").onclick = ()=>{
+    const csv = toCSV(["Week starting","Week ending","Money in","Money out",fc.bal?"Bank balance":"Change from today","Details"],
+      fc.weeks.map(w=>[w.start, w.end, w.moneyIn.toFixed(2), w.moneyOut.toFixed(2), w.balance.toFixed(2), [...w.events.map(e=>`${e.label} ${e.amount.toFixed(2)}`), fc.useTyp?`Everyday in ${w.typIn.toFixed(2)} out ${w.typOut.toFixed(2)}`:""].filter(Boolean).join("; ")]));
+    downloadText("cash-forecast.csv", csv);
+    logAudit("Cash Forecast", "Exported the 90-day cash forecast"); saveState();
+  };
+}
+
+/* ---------- Pay-me QR code ---------- */
+// No Canadian bank publishes a QR format that its app reads to fill in an
+// e-Transfer, so the code opens Foreman's small pay page instead. Everything
+// the page shows rides after the # in the address, which the browser never
+// sends to any server; the page only shows it, with Copy buttons.
+const CASH_PAY_PAGE = "https://foreman-os.ca/pay.html";
+function cashPayUrl(inv, lang){
+  const email = cleanEtransferEmail(state.business.etransferEmail);
+  if(!email || !inv || inv.status==="Paid" || invoiceBalance(inv) <= 0.005) return "";
+  const q = new URLSearchParams();
+  q.set("to", email); q.set("amt", invoiceBalance(inv).toFixed(2)); q.set("inv", String(inv.number||""));
+  const biz = String(state.business.name||"").trim().slice(0,60); if(biz) q.set("biz", biz);
+  // The page speaks the customer's language: the one their invoice is in.
+  const l = lang || (typeof docLang==="function" ? docLang(inv.customer) : "en");
+  if(l==="fr") q.set("lang", "fr");
+  return CASH_PAY_PAGE + "#" + q.toString();
+}
+function cashQrMatrix(text){
+  const q = cashQrLib(0, "M");
+  q.addData(text, "Byte");
+  q.make();
+  const n = q.getModuleCount();
+  return {n, dark:(r,c)=>q.isDark(r,c)};
+}
+function cashQrSvg(text, px){
+  const m = cashQrMatrix(text), q = 4, size = m.n + q*2;
+  let d = "";
+  for(let r=0;r<m.n;r++) for(let c=0;c<m.n;c++) if(m.dark(r,c)) d += `M${c+q} ${r+q}h1v1h-1z`;
+  return `<svg class="cash-qr" viewBox="0 0 ${size} ${size}" width="${px}" height="${px}" shape-rendering="crispEdges" role="img" aria-label="QR code that opens the pay page for this invoice"><rect width="${size}" height="${size}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+}
+// Drawn into the invoice PDF beside the e-Transfer line: square by square,
+// as real vector shapes, so it prints sharp at any size.
+function cashPdfQr(inv, rect, text, x, top, size, lang){
+  const url = cashPayUrl(inv, lang); if(!url) return false;
+  const m = cashQrMatrix(url), q = 2, cell = size/(m.n+q*2);
+  rect(x, top, size, size, [255,255,255]);
+  for(let r=0;r<m.n;r++){
+    let c = 0;
+    while(c<m.n){
+      if(!m.dark(r,c)){ c++; continue; }
+      let e = c; while(e<m.n && m.dark(r,e)) e++;
+      rect(x+(c+q)*cell, top+(r+q)*cell, (e-c)*cell+0.05, cell+0.05, [0,0,0]);
+      c = e;
+    }
+  }
+  text(x+size/2, top+size+10, lang==="fr" ? "Balayer pour payer" : "Scan to pay", {size:8, align:"center", color:[90,96,104]});
+  return true;
+}
+function cashDecorateInvoice(){
+  const et = document.getElementById("invEtransfer");
+  if(!et || document.getElementById("invPayQr")) return;
+  const inv = state.invoices.find(i=>i.id===activeInvoiceId);
+  const url = cashPayUrl(inv); if(!url) return;
+  const box = document.createElement("div");
+  box.id = "invPayQr"; box.className = "cash-qrbox";
+  // The heading prints with the invoice (in the customer's language); the
+  // explanation and buttons are for the owner and don't print.
+  box.innerHTML = `${cashQrSvg(url, 132)}<div><div style="font-weight:700;font-size:.9rem;">Scan to pay by e-Transfer</div>
+    <div class="no-print"><p class="sub" style="margin:2px 0 6px;font-size:.78rem;">Printed on the invoice PDF too. Scanning it with a phone camera opens a page showing your e-Transfer email, the amount owing ({n}) and the invoice number, each with a Copy button, to paste into the customer's banking app.</p>
+    <a class="btn ghost small" id="invPayLink" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Open the pay page</a> <button type="button" class="btn ghost small" id="invPayCopy">Copy pay link</button></div></div>`.replace("({n})", "("+money(invoiceBalance(inv))+")");
+  et.insertAdjacentElement("afterend", box);
+  document.getElementById("invPayCopy").onclick = ()=>{
+    const ok = ()=>flashSaved("Pay link copied. Paste it into a text or email to the customer.");
+    const no = ()=>flashSaved("Couldn't copy here. Press and hold Open the pay page to copy its link.");
+    try{ navigator.clipboard.writeText(url).then(ok, no); }catch(e){ no(); }
+  };
+}
+
+/* ---------- Receipt reader ---------- */
+// The OCR engine is Tesseract (Apache 2.0 licence) in its browser build,
+// tesseract.js. Like the on-device AI, it's fetched once from a fixed,
+// versioned copy on jsDelivr the first time a receipt is read; the browser
+// keeps it, so later receipts are read without an internet connection. The
+// photo itself is read here and never leaves the device.
+const CASH_OCR = {
+  worker:"https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/worker.min.js",
+  core:"https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0",
+  lang:"https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int"
+};
+let cashOcrWorkerP = null;
+function cashOcrWorker(progress){
+  if(!cashOcrWorkerP){
+    cashOcrWorkerP = (async()=>{
+      const mod = await import("https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.esm.min.js");
+      const T = mod.default || mod;
+      const w = await T.createWorker("eng", 1, {workerPath:CASH_OCR.worker, corePath:CASH_OCR.core, langPath:CASH_OCR.lang, logger:(m)=>{ try{ if(cashOcrProgress) cashOcrProgress(m); }catch(e){} }});
+      await w.setParameters({tessedit_pageseg_mode:"6", preserve_interword_spaces:"1"});
+      return w;
+    })();
+    cashOcrWorkerP.catch(()=>{ cashOcrWorkerP = null; });
+  }
+  return cashOcrWorkerP;
+}
+let cashOcrProgress = null;
+// A phone photo is 12 megapixels or more; reading is faster and just as good
+// at about 1,800 pixels on the long side. The light across a photographed
+// receipt is never even (a shadow, a bright corner), so each pixel is
+// compared with a blurred copy of its surroundings: paper becomes white and
+// print becomes dark everywhere, even in the shadow.
+async function cashPrepImage(file){
+  let bmp;
+  try{ bmp = await createImageBitmap(file, {imageOrientation:"from-image"}); }
+  catch(e){ bmp = await createImageBitmap(file); }
+  const long = Math.max(bmp.width, bmp.height);
+  const scale = Math.min(1, 1800/long) * (long < 1200 ? 1.5 : 1);
+  const w = Math.round(bmp.width*scale), h = Math.round(bmp.height*scale);
+  const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+  const g = cv.getContext("2d", {willReadFrequently:true});
+  g.filter = "grayscale(1)"; g.drawImage(bmp, 0, 0, w, h); g.filter = "none";
+  if(bmp.close) bmp.close();
+  const bg = document.createElement("canvas"); bg.width = w; bg.height = h;
+  const gb = bg.getContext("2d", {willReadFrequently:true});
+  gb.filter = `blur(${Math.max(8, Math.round(Math.max(w,h)/45))}px)`; gb.drawImage(cv, 0, 0);
+  const A = g.getImageData(0, 0, w, h), B = gb.getImageData(0, 0, w, h), pa = A.data, pb = B.data;
+  for(let i=0;i<pa.length;i+=4){
+    let v = pa[i]/Math.max(1, pb[i])*240;
+    v = (Math.min(255, v) - 60)*1.35;
+    pa[i] = pa[i+1] = pa[i+2] = v<0 ? 0 : (v>255 ? 255 : v);
+  }
+  g.putImageData(A, 0, 0);
+  return cv;
+}
+async function cashRecognize(file){
+  const img = await cashPrepImage(file);
+  const w = await cashOcrWorker();
+  const res = await w.recognize(img);
+  return {text: res.data.text || "", confidence: Number(res.data.confidence)||0};
+}
+
+// Reading the words. OCR makes mistakes (O for 0, l for 1, lost decimals),
+// so every field comes with "sure" or "check this", and nothing is saved
+// until the owner presses Add.
+const CASH_CHAINS = [
+  ["Tim Hortons","Meals"],["McDonald's","Meals"],["Subway","Meals"],["A&W","Meals"],["Starbucks","Meals"],["Pizza Delight","Meals"],["Wendy's","Meals"],
+  ["Irving","Fuel"],["Esso","Fuel"],["Shell","Fuel"],["Petro-Canada","Fuel"],["Ultramar","Fuel"],["Pioneer","Fuel"],["Husky","Fuel"],["Co-op Gas","Fuel"],["Circle K","Fuel"],["Couche-Tard","Fuel"],
+  ["Home Depot","Materials & supplies"],["Kent","Materials & supplies"],["Rona","Materials & supplies"],["Home Hardware","Materials & supplies"],["Lowe's","Materials & supplies"],["Castle Building","Materials & supplies"],["Windsor Plywood","Materials & supplies"],["Princess Auto","Tools & equipment"],["Canadian Tire","Tools & equipment"],["NAPA","Vehicle repairs & parts"],["UAP","Vehicle repairs & parts"],["Lordco","Vehicle repairs & parts"],["Kal Tire","Vehicle repairs & parts"],
+  ["Staples","Office supplies"],["Bureau en Gros","Office supplies"],["Best Buy","Office supplies"],["Canada Post","Postage & shipping"],["Postes Canada","Postage & shipping"],["Purolator","Postage & shipping"],
+  ["Sobeys","Supplies"],["Atlantic Superstore","Supplies"],["Superstore","Supplies"],["Loblaws","Supplies"],["No Frills","Supplies"],["Walmart","Supplies"],["Costco","Supplies"],["Dollarama","Supplies"],["Shoppers Drug Mart","Supplies"],["Giant Tiger","Supplies"],["Metro","Supplies"],["IGA","Supplies"],["Foodland","Supplies"],["Pete's","Supplies"]
+];
+const CASH_FUZZ = (s)=>String(s).toLowerCase().replace(/[^a-z0-9]/g,"").replace(/0/g,"o").replace(/[1|]/g,"l").replace(/5/g,"s");
+function cashMoneyIn(line){
+  // Amounts with cents: 12.34, 1,234.56, 12,34 (French), $ 12.34, 12.34-
+  const out = [];
+  const re = /(-?)\$?\s?(\d{1,3}(?:[ ,.]\d{3})*|\d+)\s?([.,])\s?(\d{2})(?!\d)(\s?%)?/g;
+  let m;
+  while((m = re.exec(line))){
+    if(m[5]) continue; // 13.00% is a rate, not money
+    const whole = m[2].replace(/[ ,.]/g,"");
+    const n = Number(whole + "." + m[4]);
+    if(isFinite(n) && n < 1000000) out.push({n:(m[1]?-1:1)*n, at:m.index});
+  }
+  return out;
+}
+const CASH_MONTHS = {jan:1,janv:1,january:1,janvier:1,feb:2,fev:2,fév:2,february:2,fevrier:2,février:2,mar:3,mars:3,march:3,apr:4,avr:4,april:4,avril:4,may:5,mai:5,jun:6,juin:6,june:6,jul:7,juil:7,july:7,juillet:7,aug:8,aout:8,août:8,august:8,sep:9,sept:9,september:9,septembre:9,oct:10,october:10,octobre:10,nov:11,november:11,novembre:11,dec:12,déc:12,december:12,decembre:12,décembre:12};
+function cashDateCandidates(text, today){
+  const t = parseDay(today), out = [];
+  const ok = (y,mo,d)=>{ if(y<100) y += 2000; const dt = new Date(y, mo-1, d); if(dt.getFullYear()!==y || dt.getMonth()!==mo-1 || dt.getDate()!==d) return null; return dt; };
+  const push = (dt, sure)=>{ if(!dt) return; const days = (t - dt)/86400000; if(days < -1 || days > 800) return; out.push({date:todayStr(dt), sure, days}); };
+  let m;
+  const iso = /\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b/g;
+  while((m = iso.exec(text))) push(ok(+m[1],+m[2],+m[3]), true);
+  const dmy = /\b(\d{1,2})[-/.](\d{1,2})[-/.](\d{2}|20\d{2})\b/g;
+  while((m = dmy.exec(text))){
+    const a = +m[1], b = +m[2], y = +m[3];
+    if(a>12 && b<=12) push(ok(y,b,a), true);            // 25/12/26: day first
+    else if(b>12 && a<=12) push(ok(y,a,b), true);       // 12/25/26: month first
+    else if(a<=12 && b<=12){                            // 03/04/26: could be either
+      const x = ok(y,a,b), z = ok(y,b,a);
+      if(a===b) push(x, true);
+      else { push(x, false); push(z, false); }
+    }
+  }
+  const words = /\b(\d{1,2})?[\s\-/.]*([a-zéû]{3,9})\.?[\s\-/.]*(\d{1,2})?,?[\s\-/.]*(20\d{2}|\d{2})\b/gi;
+  while((m = words.exec(text))){
+    const mo = CASH_MONTHS[m[2].toLowerCase()]; if(!mo) continue;
+    const d = Number(m[1]||m[3]); if(!d) continue;
+    push(ok(+m[4], mo, d), true);
+  }
+  return out;
+}
+function parseReceiptText(text, opts={}){
+  const today = opts.today || todayStr();
+  const lines = String(text||"").split(/\r?\n/).map(s=>s.replace(/\s+/g," ").trim()).filter(Boolean);
+  const r = {vendor:"", vendorSure:false, date:"", dateSure:false, total:null, totalSure:false, tax:null, taxSure:false, taxLabel:"", otherTax:0, category:"", lines:lines.length};
+  // Vendor: a known chain anywhere near the top, or else the first line that reads like a name.
+  const head = lines.slice(0, 8);
+  // Whole words only (Kentville is not Kent), the earliest line wins, then the longest name.
+  const words = (x)=>" "+String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/0/g,"o").replace(/[^a-z&]+/g," ").trim()+" ";
+  let hit = null;
+  head.forEach((l,i)=>{ const wl = words(l); CASH_CHAINS.forEach(([name, cat])=>{ const k = words(name); if(k.trim().length>=3 && wl.includes(k) && (!hit || i<hit.i || (i===hit.i && k.length>hit.k))) hit = {i, k:k.length, name, cat}; }); });
+  if(hit){ r.vendor = hit.name; r.vendorSure = true; r.category = hit.cat; }
+  if(!r.vendor){
+    const skip = /welcome|bienvenue|receipt|re[cç]u|invoice|facture|store\s*#|magasin|tel[:.\s]|phone|www\.|\.com|\.ca\b|^\d|gst|hst|tps|tvh|reg\s*#|cashier|caissier|date|time|heure|thank|merci/i;
+    const cand = head.find(l=>{ const letters = (l.match(/[a-zà-ÿ]/gi)||[]).length; return letters>=3 && letters/l.length>0.55 && !skip.test(l) && l.length<=40; });
+    if(cand) r.vendor = cand.replace(/[^\wÀ-ÿ&'’.\- ]/g,"").replace(/\s+/g," ").replace(/[\s.\-]+$/,"").replace(/^(?:[a-z0-9|]\s+)+(?=[A-Za-zÀ-ÿ]{2,})/i,"").replace(/(?:\s+[a-z0-9|])+$/i,"").trim().slice(0,60);
+  }
+  // Date: the likeliest real date on the receipt, nearest to today, never in the future.
+  const dates = cashDateCandidates(lines.join("\n"), today).sort((a,b)=>(b.sure-a.sure) || (a.days-b.days));
+  if(dates.length){ r.date = dates[0].date; r.dateSure = dates[0].sure && !dates.some(d=>d.date!==dates[0].date && d.sure); }
+  // GST/HST: lines that name it, with an amount. PST/QST isn't a GST/HST credit, so it's kept apart.
+  const taxRe = /\b(h\.?s\.?t|g\.?s\.?t|t\.?p\.?s|t\.?v\.?h|gst\s*\/\s*hst|tps\s*\/\s*tvh|harmoni[sz]ed|federal tax|taxe f[ée]d[ée]rale)\b/i;
+  const provRe = /\b(p\.?s\.?t|q\.?s\.?t|t\.?v\.?q|rst|provincial)\b/i;
+  const subRe = /sub\s*-?\s*t[o0]t[a4]l|sous[- ]?t[o0]t[a4]l/i;
+  let tax = 0, taxN = 0, labels = new Set();
+  lines.forEach(l=>{
+    if(subRe.test(l)) return;
+    const amts = cashMoneyIn(l); if(!amts.length) return;
+    const last = amts[amts.length-1].n;
+    const byRate = !taxRe.test(l) && !provRe.test(l) && /\b\S{0,2}(s\s?t|p\s?s|v\s?h)\b\W{0,3}(5|13|14|15)(\s?[.,]0+)?\s?%/i.test(l);
+    if((taxRe.test(l) || byRate) && !/#|reg|no\.|number|num[ée]ro|\d{9}/i.test(l.replace(/\d+\s?[.,]\s?\d{2}/g,""))){ tax += last; taxN++; labels.add(byRate ? "GST/HST" : (l.match(taxRe)||[""])[0].replace(/\./g,"").toUpperCase()); if(byRate) r.taxGuessed = true; }
+    else if(provRe.test(l) && !taxRe.test(l)) r.otherTax = round2(r.otherTax + last);
+  });
+  // Total: the last line that says total (not subtotal, not "total tax", not savings).
+  const totRe = /\b(grand\s+)?t[o0]t[a4][l1i]\b|montant\s+(d[uû]|total)|amount\s+due|balance\s+due|total\s+[àa]\s+payer|[àa]\s+payer/i;
+  const notTot = /sub\s*-?\s*t[o0]t[a4]l|sous[- ]?t[o0]t[a4]l|t[o0]t[a4]l\s+(tax|hst|gst|tps|tvh|tvq|savings|saved|discount|items?|qty|points)|tax\s+t[o0]t[a4]l|(items?|articles?)\s+t[o0]t[a4]l|you saved|[ée]conomies/i;
+  let tot = null, totIdx = -1, sub = null;
+  lines.forEach(l=>{ if(subRe.test(l)){ const a = cashMoneyIn(l); if(a.length) sub = a[a.length-1].n; } });
+  lines.forEach((l,i)=>{
+    if(!totRe.test(l) || notTot.test(l)) return;
+    let amts = cashMoneyIn(l);
+    if(!amts.length && lines[i+1] && !totRe.test(lines[i+1])) amts = cashMoneyIn(lines[i+1]);
+    if(!amts.length) return;
+    const v = amts[amts.length-1].n;
+    if(v>0 && (tot===null || /grand|[àa] payer|amount due|balance due/i.test(l) || i>totIdx)){ tot = v; totIdx = i; }
+  });
+  if(tot!==null){ r.total = tot; r.totalSure = true; }
+  else if(sub!==null && taxN){
+    // The total line didn't read, but the subtotal and tax did: add them up.
+    r.total = round2(sub + tax + r.otherTax); r.totalSure = false;
+  }
+  else {
+    // No "total" found: the largest amount that the card or cash line repeats, else the largest amount.
+    const all = lines.flatMap(l=>cashMoneyIn(l).map(a=>a.n)).filter(n=>n>0);
+    const pay = lines.filter(l=>/visa|master\s*card|mastercard|debit|d[ée]bit|interac|amex|cash|comptant|tendered|paid|pay[ée]/i.test(l)).flatMap(l=>cashMoneyIn(l).map(a=>a.n)).filter(n=>n>0);
+    const pick = pay.length ? Math.max(...pay) : (all.length ? Math.max(...all) : null);
+    if(pick!==null){ r.total = pick; r.totalSure = false; }
+  }
+  if(taxN){
+    r.tax = round2(tax); r.taxLabel = [...labels].join("/") || "GST/HST";
+    // GST/HST is at most 15% of the pre-tax price, so at most 13.05% of a tax-in total.
+    r.taxSure = r.total!==null && !r.taxGuessed ? (r.tax>0 && r.tax <= r.total*0.1305 + 0.01) : false;
+    if(r.total!==null && r.tax >= r.total){ r.tax = null; r.taxSure = false; }
+  }
+  if(r.total!==null) r.total = round2(r.total);
+  return r;
+}
+// Fill the expense form with what was read. Nothing is saved here.
+function cashFillExpense(r){
+  const set = (id, v)=>{ const el = document.getElementById(id); if(!el || v===null || v===undefined || v==="") return false; el.value = v; el.dispatchEvent(new Event("input",{bubbles:true})); el.dispatchEvent(new Event("change",{bubbles:true})); return true; };
+  set("tx_type","expense");
+  if(r.category && !val("tx_category")){
+    const have = [...new Set(state.finance.transactions.filter(t=>t.type==="expense").map(t=>t.category))];
+    const match = have.find(c=>c.toLowerCase()===r.category.toLowerCase()) || have.find(c=>r.category.toLowerCase().split(/[ &]+/).some(w=>w.length>3 && c.toLowerCase().includes(w)));
+    set("tx_category", match || r.category);
+  }
+  if(r.total!==null) set("tx_amount", r.total.toFixed(2));
+  if(r.date) set("tx_date", r.date);
+  const mode = document.getElementById("tx_taxmode"), taxIn = document.getElementById("tx_tax");
+  if(mode && taxIn){
+    if(r.tax!==null && r.tax>0){ mode.value = "custom"; mode.dispatchEvent(new Event("change",{bubbles:true})); taxIn.disabled = false; taxIn.value = r.tax.toFixed(2); }
+  }
+  if(r.vendor){ const n = document.getElementById("tx_notes"); if(n && !n.value.trim()) set("tx_notes", r.vendor); }
+  ["tx_amount","tx_date","tx_tax","tx_notes","tx_category"].forEach(id=>{ const el = document.getElementById(id); if(el) el.classList.remove("cash-check"); });
+  const mark = (id, sure)=>{ const el = document.getElementById(id); if(el && !sure) el.classList.add("cash-check"); };
+  mark("tx_amount", r.totalSure && r.total!==null); mark("tx_date", r.dateSure && !!r.date); mark("tx_notes", r.vendorSure || !r.vendor); mark("tx_tax", r.tax!==null && r.taxSure);
+}
+function cashReceiptSummary(r){
+  const f = (label, value, sure)=>`<li><strong>${label}:</strong> ${value===null||value===""?`<span class="cash-miss">not found, please type it</span>`:escapeHtml(value)}${value!==null&&value!==""&&!sure?` <span class="cash-chk">check this</span>`:""}</li>`;
+  return `<ul class="cash-read">${f("Vendor", r.vendor, r.vendorSure)}${f("Date", r.date, r.dateSure)}${f("Total", r.total===null?null:money(r.total), r.totalSure)}${r.tax!==null?f(r.taxLabel||"GST/HST", money(r.tax), r.taxSure):`<li><strong>GST/HST:</strong> <span class="cash-miss">not found. If the receipt shows GST/HST, please type it</span></li>`}${r.otherTax>0?`<li><strong>PST/QST:</strong> ${money(r.otherTax)} (part of the total, not a GST/HST credit)</li>`:""}</ul>`;
+}
+let cashOcrBusy = false;
+async function cashReadReceiptFile(file){
+  const msg = document.getElementById("cashOcrMsg");
+  const say = (h)=>{ const m = document.getElementById("cashOcrMsg"); if(m) m.innerHTML = h; };
+  if(!file) { say(`Choose a photo of the receipt first.`); return; }
+  if(!/^image\//.test(file.type||"")){ say(`Foreman reads photos of receipts (JPG, PNG, HEIC from a phone). A PDF receipt is kept with the expense, but please type its amounts.`); return; }
+  if(cashOcrBusy) return;
+  cashOcrBusy = true;
+  const btn = document.getElementById("cashReadBtn"); if(btn) btn.disabled = true;
+  const t0 = Date.now();
+  cashOcrProgress = (m)=>{
+    if(m.status==="recognizing text") say(`Reading the receipt… ${Math.round((m.progress||0)*100)}%`);
+    else if(/loading|initiali/.test(m.status||"")) say(`Getting the receipt reader ready… The first time, this downloads the free reader (about 7 MB); after that it works offline.`);
+  };
+  say(`Getting the receipt reader ready…`);
+  try{
+    const res = await cashRecognize(file);
+    const r = parseReceiptText(res.text);
+    if(activeTab!=="finance" || !document.getElementById("txForm")) return;
+    cashFillExpense(r);
+    const rb = document.getElementById("tx_receipt"), kept = !!(rb && rb.files && rb.files[0] === file);
+    const secs = Math.max(1, Math.round((Date.now()-t0)/1000));
+    say(`<div class="cash-readbox" role="status"><strong>Read in ${secs} second${secs===1?"":"s"}. Please check before you press Add transaction.</strong>${cashReceiptSummary(r)}<p class="sub" style="margin:4px 0 0;font-size:.78rem;">Fields marked in amber are the ones to double-check.${kept?" The photo is in the receipt box, so it's kept with the expense.":""}</p></div>`);
+    logAudit("Finance", `Read a receipt photo${r.vendor?` from ${r.vendor}`:""}: ${r.total!==null?money(r.total):"no total found"}${r.tax!==null?`, ${money(r.tax)} GST/HST`:""}`);
+  }catch(e){
+    const off = navigator.onLine===false;
+    const why = off ? cL("the reader needs an internet connection the very first time, to download", "le lecteur a besoin d’une connexion Internet la toute première fois, pour se télécharger") : (e && e.message ? String(e.message).replace(/[.\s]+$/,"") : cL("the reader didn't start", "le lecteur n’a pas démarré"));
+    say(`<span role="alert">${cL(`Couldn't read this receipt: ${escapeHtml(why)}. You can still type the amounts in.`, `Impossible de lire ce reçu : ${escapeHtml(why)}. Vous pouvez quand même taper les montants.`)}</span>`);
+  }finally{
+    cashOcrBusy = false; cashOcrProgress = null;
+    const b = document.getElementById("cashReadBtn"); if(b) b.disabled = false;
+  }
+}
+// The Read a receipt button sits with the Finance form. It has its own photo
+// picker, so it works even where Foreman can't keep receipt photos (the
+// demo); where it can, the photo also goes in the receipt box so it's saved
+// with the expense.
+function cashDecorateFinance(){
+  const form = document.getElementById("txForm");
+  if(!form || document.getElementById("cashReadBtn")) return;
+  const rf = document.getElementById("tx_receipt");
+  const wrap = document.createElement("div");
+  wrap.className = "cash-ocr";
+  wrap.innerHTML = `<button type="button" class="btn ghost small" id="cashReadBtn">📷 Read a receipt photo</button>
+    <input type="file" id="cashReceiptPick" accept="image/*" hidden aria-label="Receipt photo to read">
+    <span class="sub" style="font-size:.78rem;">Fills in the vendor, date, total and GST/HST for you to check. Read on this device; the photo isn't sent anywhere.</span><div id="cashOcrMsg" aria-live="polite"></div>`;
+  const anchor = rf ? rf.closest(".field") : form.querySelector("#tx_taxhelp");
+  if(anchor) anchor.insertAdjacentElement(rf?"afterend":"beforebegin", wrap); else form.prepend(wrap);
+  const pick = document.getElementById("cashReceiptPick");
+  document.getElementById("cashReadBtn").onclick = ()=>{
+    const have = rf && rf.files && rf.files[0];
+    if(have && /^image\//.test(have.type||"")) cashReadReceiptFile(have);
+    else pick.click();
+  };
+  pick.addEventListener("change", ()=>{
+    const file = pick.files && pick.files[0]; if(!file) return;
+    if(rf){ try{ const dt = new DataTransfer(); dt.items.add(file); rf.files = dt.files; }catch(e){} }
+    cashReadReceiptFile(file);
+  });
+}
+function cashSnapReceipt(){
+  goTab("finance");
+  const t = document.getElementById("tx_type"); if(t){ t.value = "expense"; t.dispatchEvent(new Event("change",{bubbles:true})); }
+  const pick = document.getElementById("cashReceiptPick");
+  const btn = document.getElementById("cashReadBtn");
+  if(btn && btn.scrollIntoView) btn.scrollIntoView({block:"center"});
+  if(pick) pick.click();
+}
+
+/* ---------- Wiring into the other screens ---------- */
+// Sections redraw themselves without going through render() (adding an
+// invoice line, saving a form), so the additions are put back whenever the
+// page changes. Each one checks first, so this settles after one pass.
+let cashWatching = false, cashQueued = false;
+function cashWatch(){
+  if(cashWatching || typeof MutationObserver==="undefined") return;
+  const panel = document.getElementById("panel"); if(!panel) return;
+  cashWatching = true;
+  new MutationObserver(()=>{
+    if(cashQueued) return; cashQueued = true;
+    Promise.resolve().then(()=>{ cashQueued = false; cashDecorate(); });
+  }).observe(panel, {childList:true, subtree:true});
+}
+function cashAfterRender(){ cashWatch(); cashDecorate(); }
+function cashDecorate(){
+  try{
+    if(activeTab==="finance") cashDecorateFinance();
+    if(activeTab==="invoices") cashDecorateInvoice();
+    if(cashOpenJobs().length){
+      const spots = [["txForm","tx_job"],["timeForm","te_job"],["billForm","bl_job"],["invForm","inv_job"]];
+      spots.forEach(([fid, sid])=>{
+        const f = document.getElementById(fid);
+        if(!f || document.getElementById(sid)) return;
+        const btn = f.querySelector('button[type="submit"]'); if(!btn) return;
+        const holder = btn.closest("form > div") || btn.parentElement;
+        holder.insertAdjacentHTML("beforebegin", `<div class="cash-jobrow">${cashJobSelectHtml(sid)}</div>`);
+      });
+    }
+  }catch(e){}
+}
+// Sample company: two jobs, an e-Transfer email and a bank balance, so the
+// demo shows all four tools working.
+function cashDemo(demo){
+  demo.business.etransferEmail = "hello@tidewatercoffee.ca";
+  demo.jobs = [
+    {id:"d-job1", name:"Harbourview Inn barista training", customer:"Harbourview Inn", status:"Open", created:new Date(Date.now()-86400000*8).toISOString()},
+    {id:"d-job2", name:"Yacht Club café supply", customer:"Lunenburg Yacht Club", status:"Open", created:new Date(Date.now()-86400000*30).toISOString()}
+  ];
+  const tag = (list, ids, job)=>list.forEach(x=>{ if(ids.includes(x.id)) x.jobId = job; });
+  tag(demo.invoices, ["d-inv1"], "d-job1"); tag(demo.timeEntries, ["d-t1","d-t2"], "d-job1");
+  tag(demo.invoices, ["d-inv2"], "d-job2"); tag(demo.finance.transactions, ["d-tx5","d-tx13"], "d-job2");
+  demo.cash = Object.assign(cashDefaults(), {labourCost:"28", startBalance:"4200", startDate:todayStr()});
+  return demo;
+}
+
+/* French for these screens. The screen translator swaps each English line for
+   its French one; lines that carry a name or a date are written in French
+   where they're made (cL above). */
+const CASH_FR = {
+  "Job Profit":"Rentabilité des contrats", "Jobs":"Contrats", "Cash Forecast":"Prévision de trésorerie", "Forecast":"Prévision",
+  "What each job really made, after materials and hours. Put invoices, expenses, bills and time on a job, and Foreman does the math.":"Ce que chaque contrat a vraiment rapporté, après les matériaux et les heures. Associez des factures, des dépenses, des factures à payer et du temps à un contrat, et Foreman fait le calcul.",
+  "Open jobs":"Contrats en cours", "Profit on all jobs":"Bénéfice sur tous les contrats", "Profit on all jobs, before labour":"Bénéfice sur tous les contrats, avant la main-d’œuvre",
+  "Best job per hour":"Meilleur contrat à l’heure", "Start a job":"Commencer un contrat", "Job name":"Nom du contrat", "Start job":"Commencer le contrat",
+  "e.g. Smith kitchen reno":"ex. Rénovation de la cuisine Tremblay", "e.g. {n}":"ex. {n}",
+  "What an hour of work costs you":"Ce qu’une heure de travail vous coûte",
+  "Wages and benefits per hour, or what you want to pay yourself. Hours on a job are counted at this cost. Leave it blank to see profit before labour and what each hour earned.":"Salaire et avantages à l’heure, ou ce que vous voulez vous verser. Les heures d’un contrat sont comptées à ce coût. Laissez vide pour voir le bénéfice avant la main-d’œuvre et ce que chaque heure a rapporté.",
+  "Job":"Contrat", "Made":"Rapporté", "Materials & costs":"Matériaux et frais", "Per hour":"À l’heure", "{n}% of what it made":"{n} % de ce qu’il a rapporté",
+  "No jobs yet. Start one above, then add its invoices, materials and hours.":"Aucun contrat pour l’instant. Commencez-en un ci-dessus, puis ajoutez ses factures, ses matériaux et ses heures.",
+  "Mark job done":"Marquer le contrat terminé", "Reopen job":"Rouvrir le contrat", "Made, before tax":"Rapporté, avant taxes",
+  "{n} collected":"{n} encaissé", "{n} collected, {n} still owed":"{n} encaissé, {n} encore dû",
+  "{n} hours × {n} = {n} labour":"{n} heures × {n} = {n} de main-d’œuvre", "Profit, before labour":"Bénéfice, avant la main-d’œuvre",
+  "{n} for each hour worked, after materials":"{n} pour chaque heure travaillée, après les matériaux", "No hours on this job yet":"Aucune heure sur ce contrat pour l’instant",
+  "Of {n} made: {n} materials, {n} labour, {n} profit":"Sur {n} rapportés : {n} de matériaux, {n} de main-d’œuvre, {n} de bénéfice",
+  "Red: materials and costs. Amber: labour. Green: profit.":"Rouge : matériaux et frais. Ambre : main-d’œuvre. Vert : bénéfice.",
+  "{n} of billable time on this job isn't on an invoice yet. Time Tracking can turn it into an invoice.":"{n} de temps facturable sur ce contrat n’est pas encore sur une facture. Suivi du temps peut le transformer en facture.",
+  "On this job":"Sur ce contrat", "billed on an invoice for this job":"facturé sur une facture de ce contrat", "paid bill for this job":"facture payée pour ce contrat",
+  "Take off":"Retirer", "Nothing on this job yet. Add its invoices, materials and hours below.":"Rien sur ce contrat pour l’instant. Ajoutez ses factures, ses matériaux et ses heures ci-dessous.",
+  "Add to this job":"Ajouter à ce contrat", "Showing the newest {n} of {n}.":"Les {n} plus récents sur {n}.",
+  "Add ticked items to this job":"Ajouter les éléments cochés à ce contrat", "Everything is already on a job.":"Tout est déjà associé à un contrat.",
+  "Amounts are before GST/HST, the same way Finance counts profit. New expenses, bills, time and invoices can go on a job straight from their own forms.":"Les montants sont avant TPS/TVH, comme Finances calcule le bénéfice. Les nouvelles dépenses, factures à payer, heures et factures peuvent aller sur un contrat directement depuis leurs propres formulaires.",
+  "Job (optional)":"Contrat (facultatif)", "Not for a job":"Aucun contrat",
+  "Added {n} item to {s}.":"{n} élément ajouté à {s}.", "Added {n} items to {s}.":"{n} éléments ajoutés à {s}.",
+  "Started job: {s}":"Contrat commencé : {s}", "Started job: {s} for {s}":"Contrat commencé : {s} pour {s}",
+  "Labour cost set to {n} an hour":"Coût de la main-d’œuvre réglé à {n} l’heure", "Labour cost cleared":"Coût de la main-d’œuvre effacé",
+  "Exported job profit CSV":"Rentabilité des contrats exportée en CSV", "Removed job: {s}":"Contrat supprimé : {s}",
+  "Removed job: {s} (its invoices, expenses and hours stay, just not on a job)":"Contrat supprimé : {s} (ses factures, dépenses et heures restent, sans contrat)",
+  "Marked done: {s} (profit {n})":"Marqué terminé : {s} (bénéfice {n})", "Reopened: {s} (profit {n})":"Rouvert : {s} (bénéfice {n})",
+  "Took an item off {s}":"Élément retiré de {s}", "Added {n} item to {s}":"{n} élément ajouté à {s}", "Added {n} items to {s}":"{n} éléments ajoutés à {s}",
+  "The next {n} days of money coming in and going out, week by week, so a slow month isn't a surprise.":"Les {n} prochains jours d’argent qui entre et qui sort, semaine par semaine, pour qu’un mois tranquille ne soit pas une surprise.",
+  "Money in the bank":"Argent en banque", "On this date":"À cette date", "Save balance":"Enregistrer le solde",
+  "Type what's in your business bank account today to see the balance week by week. Without it, the chart shows the change from today.":"Entrez ce qu’il y a aujourd’hui dans le compte bancaire de l’entreprise pour voir le solde semaine par semaine. Sans ce montant, le graphique montre l’écart par rapport à aujourd’hui.",
+  "Coming in, {n} days":"Entrées, {n} jours", "Going out, {n} days":"Sorties, {n} jours", "Lowest balance":"Solde le plus bas",
+  "Lowest point vs today":"Point le plus bas par rapport à aujourd’hui", "Heads up:":"Attention :", "Money out":"Argent versé",
+  "Bank balance":"Solde bancaire", "Change from today":"Écart par rapport à aujourd’hui", "Week by week":"Semaine par semaine",
+  "Week of":"Semaine du", "What's in it":"Ce qu’elle contient",
+  "Bank balance set to {n} on {n}{n}{n}":"Solde bancaire réglé à {n} au {n}{n}{n}", "Bank balance cleared":"Solde bancaire effacé",
+  "Exported the {n}-day cash forecast":"Prévision de trésorerie de {n} jours exportée",
+  "Scan to pay by e-Transfer":"Balayez pour payer par virement Interac",
+  "Printed on the invoice PDF too. Scanning it with a phone camera opens a page showing your e-Transfer email, the amount owing ({n}) and the invoice number, each with a Copy button, to paste into the customer's banking app.":"Imprimé aussi sur le PDF de la facture. En le balayant avec l’appareil photo d’un téléphone, on ouvre une page qui montre votre courriel de virement Interac, le montant dû ({n}) et le numéro de facture, chacun avec un bouton Copier, à coller dans l’application bancaire du client.",
+  "Open the pay page":"Ouvrir la page de paiement", "Copy pay link":"Copier le lien de paiement",
+  "QR code that opens the pay page for this invoice":"Code QR qui ouvre la page de paiement de cette facture",
+  "Pay link copied. Paste it into a text or email to the customer.":"Lien de paiement copié. Collez-le dans un texto ou un courriel au client.",
+  "Couldn't copy here. Press and hold Open the pay page to copy its link.":"Impossible de copier ici. Appuyez longuement sur Ouvrir la page de paiement pour copier son lien.",
+  "📷 Read a receipt photo":"📷 Lire la photo d’un reçu", "📷 Receipt":"📷 Reçu", "Receipt photo to read":"Photo du reçu à lire",
+  "Fills in the vendor, date, total and GST/HST for you to check. Read on this device; the photo isn't sent anywhere.":"Remplit le fournisseur, la date, le total et la TPS/TVH pour que vous vérifiiez. Lu sur cet appareil; la photo n’est envoyée nulle part.",
+  "Choose a photo of the receipt first.":"Choisissez d’abord une photo du reçu.",
+  "Foreman reads photos of receipts (JPG, PNG, HEIC from a phone). A PDF receipt is kept with the expense, but please type its amounts.":"Foreman lit les photos de reçus (JPG, PNG, HEIC d’un téléphone). Un reçu en PDF est gardé avec la dépense, mais veuillez taper ses montants.",
+  "Reading the receipt… {n}%":"Lecture du reçu… {n} %", "Getting the receipt reader ready…":"Préparation du lecteur de reçus…",
+  "Getting the receipt reader ready… The first time, this downloads the free reader (about {n} MB); after that it works offline.":"Préparation du lecteur de reçus… La première fois, le lecteur gratuit se télécharge (environ {n} Mo); ensuite, il fonctionne hors ligne.",
+  "Read in {n} second. Please check before you press Add transaction.":"Lu en {n} seconde. Vérifiez avant d’appuyer sur Ajouter la transaction.",
+  "Read in {n} seconds. Please check before you press Add transaction.":"Lu en {n} secondes. Vérifiez avant d’appuyer sur Ajouter la transaction.",
+  "Vendor:":"Fournisseur :", "Date:":"Date :", "Total:":"Total :", "GST/HST:":"TPS/TVH :", "HST:":"TVH :", "GST:":"TPS :", "HST/GST:":"TVH/TPS :", "GST/HST/HST:":"TPS/TVH :", "PST/QST:":"TVP/TVQ :",
+  "check this":"à vérifier", "not found, please type it":"introuvable, veuillez le taper",
+  "not found. If the receipt shows GST/HST, please type it":"introuvable. Si le reçu indique de la TPS/TVH, veuillez la taper",
+  "{n} (part of the total, not a GST/HST credit)":"{n} (compris dans le total, pas un crédit de TPS/TVH)",
+  "Fields marked in amber are the ones to double-check.":"Les champs en ambre sont ceux à revérifier.",
+  "Fields marked in amber are the ones to double-check. The photo is in the receipt box, so it's kept with the expense.":"Les champs en ambre sont ceux à revérifier. La photo est dans la case du reçu, elle est donc gardée avec la dépense.",
+  "Read a receipt photo from {s}: {n}":"Photo de reçu lue, de {s} : {n}", "Read a receipt photo from {s}: {n}, {n} GST/HST":"Photo de reçu lue, de {s} : {n}, {n} de TPS/TVH",
+  "Read a receipt photo: {n}":"Photo de reçu lue : {n}", "Read a receipt photo: {n}, {n} GST/HST":"Photo de reçu lue : {n}, {n} de TPS/TVH",
+  "Read a receipt photo from {s}: no total found":"Photo de reçu lue, de {s} : aucun total trouvé", "Read a receipt photo: no total found":"Photo de reçu lue : aucun total trouvé",
+  "How does the receipt reader work?":"Comment fonctionne le lecteur de reçus?",
+  "In Finance, press 📷 Read a receipt photo and pick or take the photo (on a phone, the + button has 📷 Receipt). Foreman reads it on this device with the free Tesseract reader and fills in the vendor, date, total and GST/HST. Check the fields marked in amber, then press Add transaction. The first time, the reader downloads once (about {n} MB); after that it works offline. The photo is never sent anywhere.":"Dans Finances, appuyez sur 📷 Lire la photo d’un reçu et choisissez ou prenez la photo (sur un téléphone, le bouton + offre 📷 Reçu). Foreman la lit sur cet appareil avec le lecteur gratuit Tesseract et remplit le fournisseur, la date, le total et la TPS/TVH. Vérifiez les champs en ambre, puis appuyez sur Ajouter la transaction. La première fois, le lecteur se télécharge une seule fois (environ {n} Mo); ensuite, il fonctionne hors ligne. La photo n’est jamais envoyée nulle part.",
+  "What does the QR code on my invoices do?":"À quoi sert le code QR sur mes factures?",
+  "When an invoice has money owing and you've set an e-Transfer email in Business Setup, the invoice shows a QR code. The customer scans it with their phone camera and a page opens with your e-Transfer email, the amount and the invoice number, each with a Copy button, to paste into their banking app. Banks don't offer a QR code that fills in an e-Transfer by itself, so that last step is theirs. No money or data goes through Foreman.":"Quand une facture a un montant dû et que vous avez indiqué un courriel de virement Interac dans Configuration de l’entreprise, la facture affiche un code QR. Le client le balaie avec l’appareil photo de son téléphone et une page s’ouvre avec votre courriel de virement, le montant et le numéro de facture, chacun avec un bouton Copier, à coller dans son application bancaire. Les banques n’offrent pas de code QR qui remplit un virement Interac tout seul, donc cette dernière étape revient au client. Aucun argent ni aucune donnée ne passe par Foreman.",
+  "How do Job Profit and the Cash Forecast work?":"Comment fonctionnent la Rentabilité des contrats et la Prévision de trésorerie?",
+  "Job Profit: start a job, then put its invoices, expenses, bills and hours on it (from the job, or from each form's Job box). Foreman shows what it made after materials and hours. Cash Forecast: type what's in the bank once; Foreman lays out the next {n} days from invoices owed, recurring revenue, bills due, and your everyday money in and out over the last {n} days.":"Rentabilité des contrats : commencez un contrat, puis associez-y ses factures, dépenses, factures à payer et heures (depuis le contrat, ou depuis la case Contrat de chaque formulaire). Foreman montre ce qu’il a rapporté après les matériaux et les heures. Prévision de trésorerie : entrez une fois ce qu’il y a en banque; Foreman présente les {n} prochains jours à partir des factures dues, des revenus récurrents, des factures à payer et de vos entrées et sorties courantes des {n} derniers jours."
+};
+if(typeof I18N_FR_DATA==="object" && I18N_FR_DATA){
+  Object.keys(CASH_FR).forEach(k=>{ if(!(k in I18N_FR_DATA)) I18N_FR_DATA[k] = CASH_FR[k]; });
+  try{ I18N_FR = null; if(typeof I18N_CACHE!=="undefined") I18N_CACHE.clear(); }catch(e){}
+}
+/* CASH-JS-END */
 
 /* The owner's own copy (opened from the owner page) asked for its emails to
    use the Foreman address: the owner page says which, and this puts it in
@@ -15152,7 +18321,10 @@ function render(){
   else if(activeTab==="addons") renderAddons(panel);
   else if(activeTab==="wins") renderWins(panel);
   else if(activeTab==="owner") renderOwnerTools(panel);
+  else if(activeTab==="jobs") renderJobs(panel);
+  else if(activeTab==="forecast") renderForecast(panel);
   funAfterRender();
+  cashAfterRender();
 }
 
 (async function init(){

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AswdL+FXg9nxVsoKIP89Ay1ff7KSuSgNx10vhIuTmts='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pay by Interac e-Transfer</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<style>/* Fonts served from foreman-os.ca itself (SIL Open Font License, see /fonts/): no request to Google, faster first paint */
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/ibm-plex-mono-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/ibm-plex-mono-500-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/ibm-plex-mono-600-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Instrument Serif';font-style:italic;font-weight:400;font-display:swap;src:url(/fonts/instrument-serif-400-italic-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Instrument Serif';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/instrument-serif-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:400 700;font-display:swap;src:url(/fonts/inter-var-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+</style>
+<style>
+:root{--ink:#0B1220;--canvas:#F5F3EE;--panel:#FFFFFF;--line:#E0DCD3;--gold:#C9A86A;--amber-deep:#7A5A22;--amber-dim:#EFE7D6;--teal:#1D6B52;--text-dim:#545C68;--err:#B23B27;
+  --serif:"Instrument Serif","Times New Roman",Georgia,serif;--sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--canvas);color:var(--ink);font-family:var(--sans);line-height:1.55;min-height:100vh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased;}
+main{flex:1;display:flex;justify-content:center;padding:32px 16px 48px;}
+.card{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:6px;max-width:520px;width:100%;padding:28px 24px 24px;box-shadow:0 18px 40px -24px rgba(11,18,32,.35);}
+.kicker{font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--amber-deep);margin-bottom:8px;}
+h1{font-family:var(--serif);font-weight:400;font-size:2.1rem;line-height:1.1;margin-bottom:8px;overflow-wrap:anywhere;}
+p{color:var(--text-dim);font-size:.96rem;margin-bottom:16px;}
+.row{border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;}
+.row .what{flex:1;min-width:0;}
+.row .label{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-dim);}
+.row .value{font-size:1.15rem;font-weight:600;overflow-wrap:anywhere;}
+.copy{flex:0 0 auto;min-height:44px;min-width:76px;padding:8px 14px;border:1px solid var(--amber-deep);background:#fff;color:var(--amber-deep);border-radius:4px;font:600 .9rem var(--sans);cursor:pointer;}
+.copy:focus-visible{outline:2px solid var(--amber-deep);outline-offset:2px;}
+.copy.done{background:var(--teal);border-color:var(--teal);color:#fff;}
+ol{margin:6px 0 16px 20px;color:var(--ink);font-size:.95rem;}
+ol li{margin-bottom:6px;}
+.check{background:var(--amber-dim);border-radius:4px;padding:12px 14px;font-size:.88rem;color:var(--ink);margin-bottom:16px;}
+.bad{color:var(--err);font-weight:600;}
+.note{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:.78rem;color:var(--text-dim);}
+footer{text-align:center;font-size:.78rem;color:var(--text-dim);padding:0 16px 28px;}
+footer a{color:var(--amber-deep);}
+[hidden]{display:none !important;}
+</style>
+</head>
+<body>
+<main>
+<div class="card">
+  <div id="ok" hidden>
+    <div class="kicker" data-t="kicker">Pay by Interac e-Transfer</div>
+    <h1 id="who">Pay this invoice</h1>
+    <p id="lead">Copy each detail below into your banking app.</p>
+    <div class="row"><div class="what"><div class="label" data-t="sendTo">Send the e-Transfer to</div><div class="value" id="to"></div></div><button type="button" class="copy" data-copy="to">Copy</button></div>
+    <div class="row"><div class="what"><div class="label" data-t="amount">Amount</div><div class="value" id="amt"></div></div><button type="button" class="copy" data-copy="amt">Copy</button></div>
+    <div class="row" id="invRow"><div class="what"><div class="label" data-t="message">Message</div><div class="value" id="msg"></div></div><button type="button" class="copy" data-copy="msg">Copy</button></div>
+    <ol>
+      <li data-t="step1">Open your bank's app or website and choose <strong>Interac e-Transfer</strong>, then <strong>Send money</strong>.</li>
+      <li data-t="step2">Add the email above as the recipient, if it isn't there yet.</li>
+      <li data-t="step3">Enter the amount, put the message in the message box, and send.</li>
+    </ol>
+    <div class="check" id="check" data-t="check">Before you send, check that the email and amount match the invoice you got. If anything looks different, don't send; ask the business first.</div>
+  </div>
+  <div id="bad" hidden>
+    <div class="kicker" data-t="kicker">Pay by Interac e-Transfer</div>
+    <h1 data-t="badTitle">This pay link is missing its details</h1>
+    <p class="bad" data-t="badLead">Nothing was shown, so nothing can be copied from here.</p>
+    <p data-t="badHelp">Use the e-Transfer instructions printed on the invoice, or ask the business for a new link.</p>
+  </div>
+  <p class="note" data-t="note">This page only shows what is written in its own link, on your phone. It doesn't take payments and sends nothing to anyone; your bank handles the e-Transfer.</p>
+</div>
+</main>
+<footer data-t="footer">Pay page by <a href="/">Foreman OS</a>, the back office for small businesses</footer>
+<script>
+(function(){
+  var q = new URLSearchParams(String(location.hash||"").replace(/^#/, ""));
+  var to = (q.get("to")||"").trim(), amt = (q.get("amt")||"").trim(), inv = (q.get("inv")||"").trim(), biz = (q.get("biz")||"").trim().slice(0,60);
+  var okEmail = /^[^\s@<>"'`]+@[^\s@<>"'`]+\.[a-z]{2,}$/i.test(to) && to.length <= 120;
+  var okAmt = /^\d{1,7}(\.\d{2})?$/.test(amt) && Number(amt) > 0;
+  inv = inv.replace(/[^A-Za-z0-9\-]/g, "").slice(0, 20);
+  // French when the business's customer reads French (lang=fr in the link).
+  var fr = q.get("lang") === "fr";
+  var T = fr ? {
+    kicker:"Payer par virement Interac", sendTo:"Envoyer le virement à", amount:"Montant", message:"Message",
+    step1:"Ouvrez l\u2019application ou le site de votre banque et choisissez <strong>Virement Interac</strong>, puis <strong>Envoyer de l\u2019argent</strong>.",
+    step2:"Ajoutez le courriel ci-dessus comme destinataire, s\u2019il n\u2019y est pas d\u00e9j\u00e0.",
+    step3:"Entrez le montant, mettez le message dans la case du message, puis envoyez.",
+    check:"Avant d\u2019envoyer, v\u00e9rifiez que le courriel et le montant correspondent \u00e0 la facture que vous avez re\u00e7ue. Si quelque chose est diff\u00e9rent, n\u2019envoyez rien et demandez d\u2019abord \u00e0 l\u2019entreprise.",
+    badTitle:"Il manque des renseignements dans ce lien de paiement", badLead:"Rien n\u2019a \u00e9t\u00e9 affich\u00e9, donc rien ne peut \u00eatre copi\u00e9 ici.",
+    badHelp:"Suivez les instructions de virement Interac imprim\u00e9es sur la facture, ou demandez un nouveau lien \u00e0 l\u2019entreprise.",
+    note:"Cette page montre seulement ce qui est \u00e9crit dans son propre lien, sur votre t\u00e9l\u00e9phone. Elle ne prend aucun paiement et n\u2019envoie rien \u00e0 personne; votre banque s\u2019occupe du virement.",
+    footer:"Page de paiement par <a href=\"/\">Foreman OS</a>, le bureau des petites entreprises"
+  } : null;
+  if(T){
+    document.documentElement.lang = "fr-CA";
+    document.title = "Payer par virement Interac";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-t]"), function(el){ var k = el.getAttribute("data-t"); if(T[k]) el.innerHTML = T[k]; });
+    document.getElementById("who").textContent = "Payer cette facture";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"), function(b){ b.textContent = "Copier"; });
+  }
+  if(!okEmail || !okAmt){ document.getElementById("bad").hidden = false; return; }
+  var money = fr ? Number(amt).toLocaleString("fr-CA", {minimumFractionDigits:2, maximumFractionDigits:2}) + "\u00a0$" : "$" + Number(amt).toLocaleString("en-CA", {minimumFractionDigits:2, maximumFractionDigits:2});
+  var message = inv ? (fr ? "Facture " : "Invoice ") + inv : "";
+  document.getElementById("ok").hidden = false;
+  if(biz){ document.getElementById("who").textContent = (fr ? "Payer " : "Pay ") + biz; document.title = fr ? "Payer " + biz + " par virement Interac" : "Pay " + biz + " by Interac e-Transfer"; }
+  document.getElementById("lead").textContent = (inv ? (fr ? "Facture " : "Invoice ") + inv + (fr ? "\u00a0: " : ": ") : "") + money + (fr ? ". Copiez chaque renseignement ci-dessous dans votre application bancaire." : ". Copy each detail below into your banking app.");
+  document.getElementById("to").textContent = to;
+  document.getElementById("amt").textContent = money;
+  if(message) document.getElementById("msg").textContent = message; else document.getElementById("invRow").hidden = true;
+  var values = {to:to, amt:Number(amt).toFixed(2), msg:message};
+  Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"), function(b){
+    b.addEventListener("click", function(){
+      var v = values[b.getAttribute("data-copy")];
+      var done = function(){ b.textContent = fr ? "Copi\u00e9" : "Copied"; b.classList.add("done"); setTimeout(function(){ b.textContent = fr ? "Copier" : "Copy"; b.classList.remove("done"); }, 2000); };
+      var fail = function(){ b.textContent = fr ? "Appuyez longuement sur le texte pour le copier" : "Press and hold the text to copy"; };
+      try{ navigator.clipboard.writeText(v).then(done, fail); }catch(e){ fail(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
