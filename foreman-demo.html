@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2mcdVPOXDxWO5N7aDlx66myqnIgv26b7TX3OzYUPYk4=' 'sha256-vC+jN0Akivmb70HFJ9iokjllHudqW5O7LLeXDrk4pi0=' 'sha256-tB1oK/emzssb4NCeCmweWxJ9ZS1KqV+tQNPmkqHePBU=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src blob: https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src data: blob:; connect-src https: data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2mcdVPOXDxWO5N7aDlx66myqnIgv26b7TX3OzYUPYk4=' 'sha256-45FjIfcivueRT85g8vwcAIxPIyFvTmF9/qL+OZJBZjI=' 'sha256-tB1oK/emzssb4NCeCmweWxJ9ZS1KqV+tQNPmkqHePBU=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src blob: https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src data: blob:; connect-src https: data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -236,6 +236,11 @@
   .undo-bar .btn{background:#fff;color:#1F2A30;border-color:#fff;min-height:36px;}
   @media (max-width:760px){ .undo-bar{bottom:calc(72px + env(safe-area-inset-bottom));} }
   .needs-you{border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:8px;padding:12px 14px;margin:0 0 20px;background:var(--panel);}
+  .ap-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;}
+  .ap-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);}
+  .ap-row.ap-undone{opacity:.6;}
+  .ap-row > span:first-child{flex:1 1 280px;min-width:0;}
+  .ap-row textarea,.ap-row input{max-width:100%;}
   .needs-you h3{font-size:.85rem;margin:0 0 6px;display:flex;align-items:center;gap:8px;}
   .needs-you .count{background:var(--amber-dim);color:var(--amber-ink);border-radius:10px;padding:0 7px;font-size:.72rem;}
   .needs-you ul{list-style:none;margin:0;padding:0;}
@@ -555,6 +560,7 @@ function defaultState(){
     automation:{enabled:false, workerUrl:"", secret:"", lastSyncAt:"", lastResultsAt:""},
     automationQueue:{},
     botOffers:{snoozed:{}},
+    autopilot:{enabled:true, jobs:{}, runs:[], queue:[], lastRunDay:""},
     automationSeen:[],
     invoiceCounter:1000,
     estimateCounter:1000,
@@ -613,6 +619,7 @@ function normalizeState(){
   if(!state.addons || typeof state.addons!=="object" || typeof state.addons.code!=="string") state.addons = {code:"", added:""};
   ensurePos();
   ensurePayrollPro();
+  autopilotState();
   cleanStoredValues();
 }
 /* Safety net for everything saved or imported. Dates, statuses and counts
@@ -1300,15 +1307,15 @@ function computeInsight(){
     return "Nothing logged yet. Start by adding your business details, then log a transaction or a customer — insights here are calculated directly from what you enter, never guessed.";
   }
   if(overdueTasks.length>0){
-    return `You have ${overdueTasks.length} overdue task${overdueTasks.length===1?"":"s"}, including "${overdueTasks[0].title}". Clearing these first keeps small problems from becoming bigger ones.`;
+    return `You have ${overdueTasks.length} overdue task${overdueTasks.length===1?"":"s"}, including "${escapeHtml(overdueTasks[0].title)}". Clearing these first keeps small problems from becoming bigger ones.`;
   }
   const lateBills = state.bills.filter(b=>b.status!=="Paid" && b.dueDate && b.dueDate < todayStr());
   if(lateBills.length>0){
     const amt = round2(lateBills.reduce((s,b)=>s+(Number(b.amount)||0),0));
-    return `${lateBills.length} bill${lateBills.length===1?" is":"s are"} past due (${money(amt)}), including ${lateBills[0].vendor}. Paying or calling the supplier today avoids late fees. They're in Bills to Pay.`;
+    return `${lateBills.length} bill${lateBills.length===1?" is":"s are"} past due (${money(amt)}), including ${escapeHtml(lateBills[0].vendor)}. Paying or calling the supplier today avoids late fees. They're in Bills to Pay.`;
   }
   if(followUps.length>0){
-    return `${followUps.length} customer${followUps.length===1?" has":"s have"} a follow-up due, including ${followUps[0].name}. Reaching out today keeps the relationship warm.`;
+    return `${followUps.length} customer${followUps.length===1?" has":"s have"} a follow-up due, including ${escapeHtml(followUps[0].name)}. Reaching out today keeps the relationship warm.`;
   }
   if(f.expense > f.income && f.income>0){
     return `Expenses ($${f.expense.toFixed(0)}) are currently ahead of revenue ($${f.income.toFixed(0)}). Worth reviewing your largest expense category before it compounds.`;
@@ -1487,22 +1494,26 @@ function renderMorning(panel){
       <ul style="margin:0;padding-left:20px;">${autos.map(a=>`<li><strong>${escapeHtml(a.name)}</strong> (${state.automations[a.id]===false?"off":"on"}): ${escapeHtml(a.desc)}</li>`).join("")}${extra}</ul></details>`;
   }).join("");
   panel.innerHTML = `
-    <div class="toprow"><div><h2 class="title" style="margin-bottom:2px;">Morning Page</h2><p class="sub" style="margin:0;">${escapeHtml(when)}. What got done, and what's waiting on you. Nothing here happens without your click.</p></div></div>
+    <div class="toprow"><div><h2 class="title" style="margin-bottom:2px;">Morning Page</h2><p class="sub" style="margin:0;">${escapeHtml(when)}. What got done, and what's waiting on you. The Supervisor reads this page and gives each job to the right bot; anything that goes to someone else waits for your OK.</p></div></div>
+    ${autopilotReportHtml()}
     <div class="cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px;">
       ${card("Money in, last 7 days (before tax)", money(m.cashIn), "mCash")}
       ${card("Invoices sent, last 7 days", m.sent, "mSent")}
       ${card("Deals won, last 7 days", m.won, "mWon")}
       ${card("Things done since yesterday", m.done.length, "mDone")}
     </div>
-    <h3 style="font-size:.95rem;">Waiting on your yes <span class="count">${waits.length}</span></h3>
+    <h3 style="font-size:.95rem;">The morning brief <span class="count">${waits.length}</span></h3>
+    <p class="sub" style="margin:-4px 0 8px;">Everything on your plate today, from your own records. This is what the Supervisor reads.</p>
     ${waits.length ? `<ul id="mWaiting" style="list-style:none;padding:0;display:grid;gap:6px;">${waits.join("")}</ul>` : `<div class="empty" id="mWaiting">Nothing is waiting on you.</div>`}
     <h3 style="font-size:.95rem;margin-top:16px;">Done since yesterday</h3>
     ${m.done.length ? `<table id="mDoneList"><tbody>${m.done.slice(0,15).map(e=>`<tr><td style="white-space:nowrap;color:var(--text-dim);">${escapeHtml(new Date(e.ts).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}))}</td><td>${escapeHtml(e.action)}</td><td>${escapeHtml(e.detail)}</td></tr>`).join("")}</tbody></table>${m.done.length>15?`<p class="sub">and ${m.done.length-15} more in the Audit Log</p>`:""}` : `<div class="empty" id="mDoneList">Nothing recorded since yesterday.</div>`}
     <h3 style="font-size:.95rem;margin-top:16px;">Written workflows</h3>
     <p class="sub">Every job each department does, in the order it does it.</p>
-    <div id="mFlows" style="display:grid;gap:8px;">${flows}</div>`;
+    <div id="mFlows" style="display:grid;gap:8px;"><details class="card" style="padding:10px 14px;"><summary><strong>${escapeHtml(apCap(apSupName()))}</strong> · Supervisor (autopilot ${autopilotState().enabled?"on":"off"})</summary>
+      <ol style="margin:6px 0 0;padding-left:20px;"><li>Once a day, the first time Foreman opens (or when you press Run the morning now), read every line of this page</li><li>Give each line to the bot whose job it is</li><li>Let that bot finish whatever stays inside Foreman: invoices, payments that match the bank, bank sorting, estimates, new deals</li><li>Have it write out everything that goes to someone else and put it in Waiting on your OK</li><li>List what only you can do, and write every step in the report and the Audit Log, with Undo</li></ol></details>${flows}</div>`;
   panel.querySelectorAll("[data-mneeds]").forEach(b=>{ b.onclick = ()=>{ const x = m.needs[+b.dataset.mneeds]; if(x && x.go) x.go(); }; });
   panel.querySelectorAll("[data-mgo]").forEach(b=>{ b.onclick = ()=>goTab(b.dataset.mgo); });
+  wireAutopilot(panel.querySelector("#apReport"), ()=>renderMorning(panel));
 }
 function renderDashboard(panel){
   const f = computeFinance();
@@ -1531,6 +1542,7 @@ function renderDashboard(panel){
       <h3>Worth knowing today</h3>
       <p>${computeInsight()}</p>
     </div>
+    ${autopilotDashHtml()}
     ${renderNeedsYou(needs)}
 
     ${botOffersHtml()}
@@ -1574,6 +1586,7 @@ function renderDashboard(panel){
     </div>
   `;
   renderBotDesk(document.getElementById("botDesk"));
+  wireAutopilot(panel, ()=>renderDashboard(panel));
   panel.querySelectorAll("[data-needs]").forEach(b=>{ b.onclick = ()=>{ const x = needs[Number(b.dataset.needs)]; if(x) x.go(); }; });
   panel.querySelectorAll("[data-gotab]").forEach(b=>{ b.onclick = ()=>goTab(b.dataset.gotab); });
   panel.querySelectorAll("[data-onboard]").forEach(b=>{ b.onclick = ()=>{ const st = steps.find(x=>x.id===b.dataset.onboard); if(st) st.go(); }; });
@@ -8432,11 +8445,16 @@ const BOT_OFFERS = [
       }};
   }}
 ];
+// When the autopilot has already written these out, they wait in its list
+// instead, so the same job isn't offered twice.
+const AUTOPILOT_COVERS = {reminders:"remind", stalled:"nudge", checkins:"checkin", reorder:"reorder", renewals:"renew", late:"late", close:"close"};
 function currentBotOffers(dept){
   const snoozed = botOfferState().snoozed, today = todayStr();
   const out = [];
+  const ap = state.autopilot && state.autopilot.enabled && Array.isArray(state.autopilot.queue) ? state.autopilot.queue.filter(q=>q.status==="waiting").map(q=>q.type) : [];
   BOT_OFFERS.forEach(o=>{
     if(dept && o.dept!==dept) return;
+    if(AUTOPILOT_COVERS[o.id] && ap.includes(AUTOPILOT_COVERS[o.id])) return;
     if(snoozed[o.id] && snoozed[o.id] > today) return;
     let found = null;
     try{ found = o.find(); }catch(e){ console.error("bot offer", o.id, e); }
@@ -8527,6 +8545,594 @@ function wireBotOffers(){
     if(res.drafts && res.drafts.length) showBotDrafts(res.dept, res.drafts);
     else showBotToast(`${botLabel(res.dept)}: ${res.done}`, res.open);
   });
+}
+
+/* ========================= SUPERVISOR AUTOPILOT =========================
+   Once a day, the first time Foreman is opened (and any time the owner presses
+   Run the morning now), the Supervisor reads the Morning Page, line by line,
+   and hands each line to the bot whose job it is. The bots then do the work
+   themselves, inside Foreman: bill recurring customers, record payments that
+   match a bank deposit to the cent, sort bank lines, draft estimates, open
+   deals, write every reminder, check-in and order request.
+   Anything that would reach another person, move money or commit the owner
+   (emailing a customer, adding interest to what someone owes, closing the
+   books) is never done silently: it goes in "Waiting on your OK", and one tap
+   approves it. Approving an email opens it in the owner's own email app,
+   written out and addressed; Foreman has no way to send email by itself.
+   Every step is in the report and the Audit Log, and each one the bots did
+   on their own can be put back with its Undo button, as long as nobody has
+   changed that record since. It only runs while Foreman is open: a browser
+   app can't run while it's closed. */
+const AUTOPILOT_RUNS_KEPT = 30;
+const AUTOPILOT_SNOOZE_DAYS = 7;
+const AUTOPILOT_MAX_PER_JOB = 25;
+const AUTOPILOT_JOBS = [
+  {id:"sort", dept:"finance", auto:true, label:"Sort imported bank lines", does:"Gives \"to sort\" bank lines the category you used before for the same payee."},
+  {id:"match", dept:"finance", auto:true, label:"Match bank deposits to invoices", does:"Records the payment when an imported deposit matches exactly one unpaid invoice to the cent."},
+  {id:"bill", dept:"finance", auto:true, label:"Bill recurring customers", does:"Creates the invoice for each recurring customer that is due and moves the next billing date on. Emailing it waits for your OK."},
+  {id:"wonbill", dept:"finance", auto:true, label:"Invoice won deals", does:"Creates the invoice for a deal won in the last 30 days that has none, from its estimate when it has one. Emailing it waits for your OK."},
+  {id:"remind", dept:"finance", auto:false, label:"Payment reminders", does:"Writes a reminder for each overdue invoice with no reminder in two weeks, ready to email on your OK."},
+  {id:"late", dept:"finance", auto:false, label:"Late payment interest", does:"Works out one month's interest at your rate and asks before adding it to the invoice."},
+  {id:"close", dept:"finance", auto:false, label:"Close last month", does:"From the 5th, asks to close the books for last month so nothing in it changes by accident."},
+  {id:"estimate", dept:"sales", auto:true, label:"Draft estimates for deals", does:"Drafts an estimate for each Qualified, Quote or Negotiation deal that has a value and no estimate. Emailing it waits for your OK."},
+  {id:"prospect", dept:"sales", auto:true, label:"Open deals for leads", does:"Opens a Lead-stage deal for each lead with no deal, and for paying customers gone quiet for 90 days or more."},
+  {id:"nudge", dept:"sales", auto:false, label:"Follow up on stalled deals", does:"Writes a follow-up for each open deal that hasn't moved in a week, ready to email on your OK."},
+  {id:"estfollow", dept:"sales", auto:false, label:"Chase estimates running out", does:"Writes a follow-up for each sent estimate that runs out within a week or already has, ready to email on your OK."},
+  {id:"checkin", dept:"customers", auto:false, label:"Customer check-ins", does:"Writes the check-in for each customer whose follow-up date has come. On your OK it opens in your email and sets the next one two weeks out."},
+  {id:"reorder", dept:"operations", auto:false, label:"Reorder stock", does:"Writes the order request to your supplier for each item at its reorder point, ready to email on your OK."},
+  {id:"renew", dept:"operations", auto:false, label:"Renew documents", does:"Writes the renewal request for each document that expires within 30 days, ready to email on your OK."},
+  {id:"thanks", dept:"marketing", auto:false, label:"Thank won customers", does:"Writes the thank-you and testimonial request for each deal you won, ready to email on your OK."}
+];
+function autopilotState(){
+  let a = state.autopilot;
+  if(!a || typeof a!=="object" || Array.isArray(a)) a = state.autopilot = {};
+  if(typeof a.enabled!=="boolean") a.enabled = true;
+  if(!a.jobs || typeof a.jobs!=="object" || Array.isArray(a.jobs)) a.jobs = {};
+  if(!Array.isArray(a.runs)) a.runs = [];
+  if(!Array.isArray(a.queue)) a.queue = [];
+  if(typeof a.lastRunDay!=="string") a.lastRunDay = "";
+  return a;
+}
+function autopilotJobOn(id){ return autopilotState().jobs[id]!==false; }
+function apSupName(){ return botName("supervisor") || "the Supervisor"; }
+function apCap(t){ t = String(t||""); return t.charAt(0).toUpperCase()+t.slice(1); }
+function apTime(ts){ try{ return new Date(ts).toLocaleTimeString(undefined,{hour:"numeric", minute:"2-digit"}); }catch(e){ return ""; } }
+function apWhen(ts){ try{ const d = new Date(ts); return (todayStr(d)===todayStr() ? "today" : d.toLocaleDateString(undefined,{weekday:"short", month:"short", day:"numeric"}))+" at "+apTime(ts); }catch(e){ return ""; } }
+// A mailto link the app already writes (Sales) turned back into its parts.
+function apMailParts(href){
+  try{ const u = new URL(href); return {to: decodeURIComponent(u.pathname||""), subject: u.searchParams.get("subject")||"", body: u.searchParams.get("body")||""}; }
+  catch(e){ return {to:"", subject:"", body:""}; }
+}
+function apMailto(d){ return "mailto:"+encodeURIComponent(String(d.to||"").trim())+"?subject="+encodeURIComponent(d.subject||"")+"&body="+encodeURIComponent(d.body||""); }
+function draftEstimateFollowUp(e){
+  const left = e.validUntil ? Math.round((parseDay(e.validUntil)-startOfToday())/86400000) : null;
+  const when = left===null ? "" : left<0 ? ` It ran out on ${e.validUntil}, but I'm glad to renew it at the same price if you'd still like to go ahead.` : left===0 ? " It's good until today." : ` It's good until ${e.validUntil}.`;
+  return { subject:`Your estimate ${estimateNo(e)} from ${state.business.name||"us"}`,
+    body:`Hi ${e.customer},\n\nI'm following up on estimate ${estimateNo(e)} for ${money(invoiceTotal(e))}.${when} Do you have any questions, or would you like to go ahead?\n\nThanks,\n${signOff()}` };
+}
+function apTaskIdsFor(automation, recordId){
+  return state.tasks.filter(t=>t.status!=="Done" && t.sourceAutomation===automation && sourceRecordId(t)===recordId).map(t=>t.id);
+}
+function apFinishTasks(automation, recordId, note){
+  const ids = apTaskIdsFor(automation, recordId);
+  state.tasks.forEach(t=>{ if(ids.includes(t.id)) finishTask(t, note); });
+  return ids;
+}
+function apNoteTasks(automation, recordId, note){
+  state.tasks.forEach(t=>{ if(t.status!=="Done" && t.sourceAutomation===automation && sourceRecordId(t)===recordId) t.supervisorNote = note; });
+}
+function apReopenTasks(ids){
+  (ids||[]).forEach(id=>{ const t = state.tasks.find(x=>x.id===id); if(t && t.status==="Done"){ t.status = "Open"; delete t.doneNote; delete t.doneAt; } });
+}
+// A waiting item with this key, or one the owner set aside that hasn't come back yet.
+function apHeld(key){
+  const today = todayStr();
+  return autopilotState().queue.some(q=>q.key===key && (q.status==="waiting" || (q.status==="dismissed" && (q.snoozeUntil||"") > today)));
+}
+// Is a waiting item still worth the owner's time? Anything settled since it
+// was written (paid, moved on, changed by hand) drops out by itself.
+function apStillNeeded(q){
+  const r = q.ref || {};
+  const inv = r.invoiceId ? state.invoices.find(i=>i.id===r.invoiceId) : null;
+  const est = r.estimateId ? (state.estimates||[]).find(e=>e.id===r.estimateId) : null;
+  const deal = r.dealId ? state.pipeline.find(d=>d.id===r.dealId) : null;
+  // Done by hand (through a bot offer or the Sales page) since this was written.
+  const made = String(q.createdAt||"").slice(0,10) || "9999";
+  switch(q.type){
+    case "sendinv": return !!inv && inv.status==="Draft";
+    case "sendest": return !!est && est.status==="Draft";
+    case "remind": return !!inv && invoiceStatusDisplay(inv)==="Overdue" && invoiceBalance(inv)>0.005 && !(inv.lastReminder && inv.lastReminder >= made);
+    case "late": { if(!inv) return false; const i = lateChargeInfo(inv); return !!(i && i.rate && !i.wait && i.fee>=0.01); }
+    case "close": { const a = acctState(); return !(a.lockDate && a.lockDate >= r.end); }
+    case "nudge": return !!deal && deal.stage===r.stage && deal.stage!=="Won" && deal.stage!=="Lost" && !((deal.lastNudge||"") >= made || (deal.salesNudgedOn||"") >= made);
+    case "estfollow": return !!est && est.status==="Sent" && est.validUntil===r.validUntil;
+    case "checkin": { const c = state.customers.find(x=>x.id===r.customerId); return !!c && c.followUp===r.followUp; }
+    case "reorder": { const i = state.inventory.find(x=>x.id===r.itemId); return !!i && Number(i.reorderAt)>0 && Number(i.quantity) <= Number(i.reorderAt) && !((i.lastReorderDraft||"") >= made); }
+    case "renew": { const d = state.documents.find(x=>x.id===r.docId); return !!d && d.expiry===r.expiry && !((d.lastRenewalDraft||"") >= made); }
+    case "thanks": return !!deal && deal.stage==="Won" && apTaskIdsFor("deal_won_hando", deal.id).length>0;
+  }
+  return false;
+}
+// The message for a waiting item is written when it's shown, from the record
+// as it is now, so a long list costs nothing to keep and never goes stale.
+function apDraftFor(q){
+  if(q.draft) return q.draft;
+  const r = q.ref || {};
+  switch(q.type){
+    case "remind": { const inv = state.invoices.find(i=>i.id===r.invoiceId); return inv ? Object.assign(draftReminder(inv), {to: emailOf(inv.customer)}) : null; }
+    case "nudge": { const d = state.pipeline.find(x=>x.id===r.dealId); return d ? apMailParts(salesFollowUpMailto(d, salesDealCustomer(d))) : null; }
+    case "estfollow": { const e = (state.estimates||[]).find(x=>x.id===r.estimateId); const c = e && findCustomer(e.customer); return e ? Object.assign(draftEstimateFollowUp(e), {to: c && c.email ? c.email : ""}) : null; }
+    case "checkin": { const c = state.customers.find(x=>x.id===r.customerId); return c ? Object.assign(draftCheckIn(c), {to:c.email||""}) : null; }
+    case "reorder": { const i = state.inventory.find(x=>x.id===r.itemId); if(!i) return null; const v = vendorFor(i); return Object.assign(draftRestock(i, v), {to: v ? emailOf(v.name) : ""}); }
+    case "renew": { const d = state.documents.find(x=>x.id===r.docId); return d ? Object.assign(draftRenewal(d), {to:""}) : null; }
+    case "thanks": { const d = state.pipeline.find(x=>x.id===r.dealId); if(!d) return null; const c = salesDealCustomer(d); const who = c ? c.name : d.name; return Object.assign(draftTestimonial(who), {to: c && c.email ? c.email : emailOf(d.name)}); }
+  }
+  return null;
+}
+const AP_EMAIL_TYPES = ["remind","nudge","estfollow","checkin","reorder","renew","thanks"];
+function apRefreshQueue(){
+  const a = autopilotState();
+  a.queue.forEach(q=>{ if(q.status==="waiting" && !apStillNeeded(q)){ q.status = "gone"; q.decidedAt = new Date().toISOString(); } });
+  // Keep every waiting item and the latest 150 decided ones.
+  const waiting = a.queue.filter(q=>q.status==="waiting"), rest = a.queue.filter(q=>q.status!=="waiting").slice(0,150);
+  a.queue = waiting.concat(rest).sort((x,y)=>String(y.createdAt).localeCompare(String(x.createdAt)));
+}
+function apWaiting(){ apRefreshQueue(); return autopilotState().queue.filter(q=>q.status==="waiting"); }
+function apLastRun(){ return autopilotState().runs[0] || null; }
+
+// What the Supervisor reads: the Morning Page's own lines, in its own words.
+function autopilotBriefLines(){
+  const m = morningData();
+  const lines = m.needs.map(x=>`${x.title} (${x.sub})`);
+  const s = m.sales;
+  if(s.followUps.length || s.proposals.length || s.prospects.length) lines.push(`Sales Department: ${s.followUps.length} follow-up${s.followUps.length===1?"":"s"}, ${s.proposals.length} estimate${s.proposals.length===1?"":"s"}, ${s.prospects.length} new deal${s.prospects.length===1?"":"s"}`);
+  m.offers.forEach(o=>lines.push(`${botLabel(o.dept)}: ${o.text}`));
+  return lines;
+}
+
+function runAutopilot(trigger){
+  const a = autopilotState();
+  runAutomations();
+  const lines = autopilotBriefLines();
+  const run = {id:uid(), ts:new Date().toISOString(), trigger: trigger||"manual", read:lines.slice(0,60), readCount:lines.length, actions:[], queued:[], left:[]};
+  const today = todayStr();
+  const did = (dept, text, undo)=>{ run.actions.push({id:uid(), dept, text, undo: undo||null}); logAudit(BOT_ROLE[dept]||"Bots", `${botLabel(dept)} (autopilot): ${text}`); };
+  const queue = (item)=>{
+    if(apHeld(item.key)) return null;
+    const q = Object.assign({id:uid(), status:"waiting", createdAt:new Date().toISOString(), runId:run.id}, item);
+    a.queue.unshift(q); run.queued.push(q.id); return q;
+  };
+  const left = (text, why, tab)=>run.left.push({text, why, tab: tab||""});
+  const on = (id)=>autopilotJobOn(id);
+  const lock = acctState().lockDate || "";
+
+  // Finance: sort imported bank lines the way the owner sorted the same payee before.
+  if(on("sort")){
+    const key = (x)=>String(x||"").toLowerCase().replace(/[^a-z ]/g," ").split(/\s+/).filter(w=>w.length>2).slice(0,2).join(" ");
+    const learned = new Map();
+    state.finance.transactions.forEach(t=>{ if(t.notes && t.category && !/\(to sort\)$/.test(t.category)){ learned.set(t.type+"|"+t.notes.toLowerCase(), t.category); const k = key(t.notes); if(k) learned.set(t.type+"|k|"+k, t.category); } });
+    const fix = toSortTransactions().filter(t=>!(lock && t.date<=lock)).map(t=>({t, cat: learned.get(t.type+"|"+String(t.notes||"").toLowerCase()) || learned.get(t.type+"|k|"+key(t.notes))})).filter(x=>x.cat);
+    if(fix.length){
+      const items = fix.map(x=>({txId:x.t.id, prev:x.t.category, cat:x.cat}));
+      fix.forEach(x=>{ x.t.category = x.cat; });
+      did("finance", `Sorted ${plural(fix.length,"imported bank line")} the way you sorted the same payees before (${[...new Set(fix.map(x=>x.cat))].slice(0,3).join(", ")}${new Set(fix.map(x=>x.cat)).size>3?", …":""})`, {type:"sort", items});
+    }
+  }
+  // Finance: a deposit that matches exactly one unpaid invoice to the cent is its payment.
+  if(on("match")){
+    const open = state.invoices.filter(i=>i.status==="Sent" && invoiceBalance(i)>0.005);
+    const byAmount = new Map();
+    open.forEach(i=>{ const k = Math.round(invoiceBalance(i)*100); byAmount.set(k, (byAmount.get(k)||[]).concat(i)); });
+    const used = new Set();
+    toSortTransactions().filter(t=>t.type==="income" && !t.invoiceId).forEach(t=>{
+      if(lock && t.date<=lock) return;
+      const cands = (byAmount.get(Math.round(Number(t.amount)*100))||[]).filter(i=>!used.has(i.id) && (!invoiceIssued(i) || invoiceIssued(i) <= t.date));
+      if(cands.length!==1) return;
+      const inv = cands[0]; used.add(inv.id);
+      const copy = JSON.parse(JSON.stringify(t));
+      const pay = recordInvoicePayment(inv, {amount:Number(t.amount), date:t.date, method:"Bank deposit", note:`Matched from bank line: ${t.notes||""}`.trim()});
+      if(!pay || pay.error) return;
+      state.finance.transactions = state.finance.transactions.filter(x=>x.id!==t.id);
+      const taskIds = inv.status==="Paid" ? apFinishTasks("invoice_overdue", inv.id, "Paid (matched bank deposit)") : [];
+      did("finance", `Recorded the ${money(t.amount)} bank deposit of ${t.date} as payment on invoice ${invoiceNo(inv)} for ${inv.customer}${inv.status==="Paid"?", which is now paid in full":""}`, {type:"payment", invoiceId:inv.id, paymentId:pay.id, tx:copy, taskIds});
+    });
+  }
+  // Finance: bill each recurring customer that's due (catching up missed periods).
+  if(on("bill")){
+    let n = 0;
+    state.recurring.filter(r=>r.status==="active").forEach(r=>{
+      let guard = 0;
+      while(n < AUTOPILOT_MAX_PER_JOB && guard++ < 12 && isSaneDateStr(r.nextDate) && r.nextDate <= today){
+        const billed = r.nextDate;
+        const inv = createInvoice({customer:r.customer, dueDate: today, status:"Draft",
+          items:[{id:uid(), desc:`${r.frequency.charAt(0).toUpperCase()+r.frequency.slice(1)} service (${billed})`, qty:1, unit:Number(r.amount)||0, amount:Number(r.amount)||0}]});
+        r.nextDate = addInterval(billed, r.frequency);
+        if(!isSaneDateStr(r.nextDate) || r.nextDate===billed){ r.nextDate = billed; state.invoices = state.invoices.filter(x=>x!==inv); break; }
+        const taskIds = apFinishTasks("recurring_due", r.id, `Invoice ${invoiceNo(inv)} created by ${botLabel("finance")}`);
+        n++;
+        did("finance", `Created invoice ${invoiceNo(inv)} for ${r.customer} (${money(invoiceTotal(inv))}) for the ${billed} billing, and moved the next billing date to ${r.nextDate}`, {type:"invoice", invoiceId:inv.id, recurringId:r.id, billed, next:r.nextDate, taskIds});
+        queue({key:"sendinv:"+inv.id, type:"sendinv", dept:"finance", title:`Email invoice ${invoiceNo(inv)} to ${r.customer} (${money(invoiceTotal(inv))})`, why:`Recurring ${r.frequency} billing`, approve:"Approve and email it", ref:{invoiceId:inv.id}});
+      }
+    });
+  }
+  // Finance: a deal won in the last 30 days with no invoice gets one.
+  if(on("wonbill")){
+    let n = 0;
+    state.pipeline.filter(d=>d.stage==="Won" && !(d.invoiceId && state.invoices.some(i=>i.id===d.invoiceId)) && daysSince(d.stageChangedAt) <= 30).forEach(d=>{
+      if(n >= AUTOPILOT_MAX_PER_JOB) return;
+      const c = salesDealCustomer(d);
+      const who = c ? c.name : d.name;
+      // Already billed by hand since the deal was won: leave it alone.
+      if(state.invoices.some(i=>lc(i.customer)===lc(who) && (invoiceIssued(i)||"") >= (d.stageChangedAt||"9999"))) return;
+      const est = d.estimateId ? (state.estimates||[]).find(e=>e.id===d.estimateId) : null;
+      let inv, estWas = null;
+      if(est && !est.invoiceId){ estWas = est.status; inv = convertEstimateToInvoice(est); }
+      else if(Number(d.value)>0) inv = createInvoice({customer: who, status:"Draft", items:[{id:uid(), desc:d.name, qty:1, unit:Number(d.value), amount:round2(d.value)}], sourceDealId:d.id});
+      if(!inv) return;
+      d.invoiceId = inv.id; n++;
+      did("finance", `Created invoice ${invoiceNo(inv)} for ${inv.customer} (${money(invoiceTotal(inv))}) from the won deal "${d.name}"${est&&estWas?`, copied from estimate ${estimateNo(est)}`:""}`, {type:"invoice", invoiceId:inv.id, dealId:d.id, estimateId: estWas ? est.id : "", estWas});
+      queue({key:"sendinv:"+inv.id, type:"sendinv", dept:"finance", title:`Email invoice ${invoiceNo(inv)} to ${inv.customer} (${money(invoiceTotal(inv))})`, why:`Deal won: ${d.name}`, approve:"Approve and email it", ref:{invoiceId:inv.id}});
+    });
+  }
+  // Finance: late payment interest, only on the owner's OK.
+  if(on("late") && parseFloat(state.business.lateRate) > 0){
+    state.invoices.forEach(inv=>{
+      const i = lateChargeInfo(inv); if(!(i && i.rate && !i.wait && i.fee>=0.01)) return;
+      queue({key:"late:"+inv.id+":"+(i.lastDate||"first"), type:"late", dept:"finance", title:`Add ${money(i.fee)} late payment interest to invoice ${invoiceNo(inv)} (${inv.customer})`, why:`${i.rate}% a month on ${money(i.balance)}, overdue since ${inv.dueDate}`, approve:"Add the interest", ref:{invoiceId:inv.id}});
+    });
+  }
+  // Finance: payment reminders for overdue invoices.
+  if(on("remind")){
+    state.invoices.filter(inv=>invoiceStatusDisplay(inv)==="Overdue" && invoiceBalance(inv)>0.005 && daysSince(inv.lastReminder) >= 14).forEach(inv=>{
+      const q = queue({key:"remind:"+inv.id, type:"remind", dept:"finance", title:`Payment reminder to ${inv.customer} for invoice ${invoiceNo(inv)} (${money(invoiceBalance(inv))} owed)`, why:`Due ${inv.dueDate}`, approve:"Approve and email it", ref:{invoiceId:inv.id}});
+      if(q) apNoteTasks("invoice_overdue", inv.id, `${botLabel("finance")} wrote the reminder; it's waiting on your OK on the Morning Page.`);
+    });
+  }
+  // Finance: close last month's books, on the owner's OK.
+  if(on("close")){
+    const end = lastMonthEnd(), acc = acctState();
+    const start = end.slice(0,8)+"01";
+    const active = state.invoices.some(i=>i.status!=="Draft" && (invoiceIssued(i)||"")>=start && (invoiceIssued(i)||"")<=end) || state.finance.transactions.some(t=>t.date>=start && t.date<=end);
+    if(startOfToday().getDate() >= 5 && !(acc.lockDate && acc.lockDate >= end) && active){
+      const label = parseDay(end).toLocaleDateString("en-CA", {month:"long", year:"numeric"});
+      queue({key:"close:"+end, type:"close", dept:"finance", title:`Close the books for ${label}`, why:`Nothing dated up to ${end} can change by accident after this. You can reopen it on the Accounting page.`, approve:"Close the month", ref:{end}});
+    }
+  }
+  // Sales: estimates for deals ready for a price, and opening deals for leads.
+  const plan = salesDeptPlan();
+  if(on("estimate")){
+    plan.proposals.slice(0, AUTOPILOT_MAX_PER_JOB).forEach(d=>{
+      const c = salesDealCustomer(d);
+      const e = createEstimate({customer: c ? c.name : d.name, validUntil: addDays(30), status:"Draft", items:[{id:uid(), desc:d.name, qty:1, unit:Number(d.value), amount:round2(d.value)}]});
+      d.estimateId = e.id;
+      did("sales", `Drafted estimate ${estimateNo(e)} for "${d.name}" (${money(invoiceTotal(e))}, good for 30 days)`, {type:"estimate", estimateId:e.id, dealId:d.id});
+      queue({key:"sendest:"+e.id, type:"sendest", dept:"sales", title:`Email estimate ${estimateNo(e)} to ${e.customer} (${money(invoiceTotal(e))})`, why:`${d.stage} deal: ${d.name}`, approve:"Approve and email it", ref:{estimateId:e.id}});
+    });
+  }
+  if(on("prospect")){
+    plan.prospects.slice(0, AUTOPILOT_MAX_PER_JOB).forEach(x=>{
+      const name = x.kind==="winback" ? `${x.c.name} — repeat order` : x.c.name;
+      const d = {id:uid(), name, value: x.value||0, stage:"Lead", stageChangedAt:today};
+      state.pipeline.push(d);
+      did("sales", `Opened the deal "${name}" at Lead${x.value?`, valued at their usual order of ${money(x.value)}`:""} (${x.why.toLowerCase()})`, {type:"deal", dealId:d.id, on:today});
+    });
+  }
+  if(on("nudge")){
+    // A deal whose estimate is drafted and not yet sent is followed up by sending it.
+    const justEstimated = new Set(run.actions.filter(x=>x.undo && x.undo.type==="estimate").map(x=>x.undo.dealId));
+    const draftEstimate = (d)=>d.estimateId && (state.estimates||[]).some(e=>e.id===d.estimateId && e.status==="Draft");
+    plan.followUps.filter(x=>!justEstimated.has(x.d.id) && !draftEstimate(x.d)).forEach(x=>{
+      const q = queue({key:"nudge:"+x.d.id+":"+x.d.stage, type:"nudge", dept:"sales", title:`Follow up on "${x.d.name}"${Number(x.d.value)>0?` (${money(x.d.value)})`:""}`, why:`${x.age} days at ${x.d.stage}${x.c&&!x.c.email?"; no email on file":""}`, approve:"Approve and email it", ref:{dealId:x.d.id, stage:x.d.stage}});
+      if(q) apNoteTasks("deal_stalled", x.d.id, `${botLabel("sales")} wrote the follow-up; it's waiting on your OK on the Morning Page.`);
+    });
+  }
+  if(on("estfollow")){
+    (state.estimates||[]).filter(e=>e.status==="Sent" && isSaneDateStr(e.validUntil) && daysSince(e.validUntil) >= -7 && daysSince(e.lastFollowUp) >= 7).forEach(e=>{
+      const c = findCustomer(e.customer);
+      queue({key:"estfollow:"+e.id+":"+e.validUntil, type:"estfollow", dept:"sales", title:`Follow up on estimate ${estimateNo(e)} for ${e.customer} (${money(invoiceTotal(e))})`, why: daysSince(e.validUntil)>0 ? `Ran out ${e.validUntil} with no answer` : `Good until ${e.validUntil}`, approve:"Approve and email it", ref:{estimateId:e.id, validUntil:e.validUntil}});
+    });
+  }
+  // Customers: check-ins that are due.
+  if(on("checkin")){
+    state.customers.filter(c=>c.followUp && isSaneDateStr(c.followUp) && c.followUp <= today).forEach(c=>{
+      const q = queue({key:"checkin:"+c.id+":"+c.followUp, type:"checkin", dept:"customers", title:`Check in with ${c.name}`, why:`Follow-up ${c.followUp===today?"is today":"was due "+c.followUp}${c.email?"":"; no email on file"}`, approve:"Approve and email it", ref:{customerId:c.id, followUp:c.followUp}});
+      if(q) apNoteTasks("followup_overdue", c.id, `${botLabel("customers")} wrote the check-in; it's waiting on your OK on the Morning Page.`);
+    });
+  }
+  // Operations: order requests and renewals.
+  if(on("reorder")){
+    state.inventory.filter(i=>Number(i.reorderAt)>0 && Number(i.quantity) <= Number(i.reorderAt)).forEach(i=>{
+      const v = vendorFor(i);
+      const q = queue({key:"reorder:"+i.id, type:"reorder", dept:"operations", title:`Order ${i.name}${v?` from ${v.name}`:""}`, why:`${i.quantity} left, reorder point ${i.reorderAt}${v?"":"; no supplier matched, add the address"}`, approve:"Approve and email it", ref:{itemId:i.id}});
+      if(q) apNoteTasks("inventory_reorder", i.id, `${botLabel("operations")} wrote the order request; it's waiting on your OK on the Morning Page.`);
+    });
+  }
+  if(on("renew")){
+    state.documents.filter(d=>d.expiry && isSaneDateStr(d.expiry) && daysSince(d.expiry) >= -30).forEach(d=>{
+      const q = queue({key:"renew:"+d.id+":"+d.expiry, type:"renew", dept:"operations", title:`Renewal request for ${d.name}`, why:`${parseDay(d.expiry) < startOfToday()?"Expired":"Expires"} ${d.expiry}; add who it goes to`, approve:"Approve and email it", ref:{docId:d.id, expiry:d.expiry}});
+      if(q) apNoteTasks("doc_expiring", d.id, `${botLabel("operations")} wrote the renewal request; it's waiting on your OK on the Morning Page.`);
+    });
+  }
+  // Marketing: thank won customers.
+  if(on("thanks")){
+    state.pipeline.filter(d=>d.stage==="Won" && apTaskIdsFor("deal_won_hando", d.id).length).forEach(d=>{
+      const c = salesDealCustomer(d);
+      const who = c ? c.name : d.name;
+      const q = queue({key:"thanks:"+d.id, type:"thanks", dept:"marketing", title:`Thank ${who} and ask for a testimonial`, why:`Won: ${d.name}`, approve:"Approve and email it", ref:{dealId:d.id}});
+      if(q) apNoteTasks("deal_won_hando", d.id, `${botLabel("marketing")} wrote the thank-you; it's waiting on your OK on the Morning Page.`);
+    });
+  }
+  // What no bot can finish: the owner's own to-dos and anything for the CRA.
+  state.tasks.filter(t=>t.status!=="Done" && t.due && t.due < today && !t.sourceAutomation).forEach(t=>left(`Task: ${t.title}`, `was due ${t.due}. It's your own to-do, so only you can finish it.`, "tasks"));
+  state.tasks.filter(t=>t.status!=="Done" && t.sourceAutomation==="cra_due_dates").forEach(t=>left(t.title, "Foreman doesn't file or pay anything with the CRA. The worksheets are ready in Tax Prep and the Tax Form Filler.", "taxprep"));
+
+  apRefreshQueue();
+  runAutomations();
+  a.lastRunDay = today;
+  a.runs.unshift(run);
+  if(a.runs.length > AUTOPILOT_RUNS_KEPT) a.runs.length = AUTOPILOT_RUNS_KEPT;
+  logAudit("Supervisor", `${apCap(apSupName())} read the Morning Page (${plural(run.readCount,"line")}) and ran the morning: ${plural(run.actions.length,"thing")} done by the bots, ${run.queued.length} new waiting on your OK, ${run.left.length} left for you`);
+  saveState();
+  return run;
+}
+function autopilotDue(){
+  const a = autopilotState();
+  return a.enabled && a.lastRunDay !== todayStr() && !window.__FOREMAN_DEMO_MODE__ && hasMeaningfulData();
+}
+
+// ---- Putting back what a bot did on its own
+function apUndoAction(runId, actionId){
+  const run = autopilotState().runs.find(r=>r.id===runId);
+  const x = run && run.actions.find(y=>y.id===actionId);
+  if(!x || !x.undo) return {error:"There's nothing to put back for that one."};
+  if(x.undone) return {error:"That one is already put back."};
+  const u = x.undo;
+  const dropQueue = (key)=>{ autopilotState().queue.forEach(q=>{ if(q.key===key && q.status==="waiting"){ q.status = "gone"; q.decidedAt = new Date().toISOString(); } }); };
+  switch(u.type){
+    case "invoice": {
+      const inv = state.invoices.find(i=>i.id===u.invoiceId);
+      if(inv && (inv.status!=="Draft" || invoicePayments(inv).length || inv.financeLogged)) return {error:`Invoice ${invoiceNo(inv)} has been sent or paid since, so it stays. You can remove it on the Invoices page.`};
+      if(inv){
+        state.invoices = state.invoices.filter(i=>i!==inv);
+        if(Number(state.invoiceCounter)===Number(inv.number)) state.invoiceCounter = Number(inv.number)-1;
+      }
+      const r = u.recurringId ? state.recurring.find(y=>y.id===u.recurringId) : null;
+      if(r && r.nextDate===u.next) r.nextDate = u.billed;
+      const d = u.dealId ? state.pipeline.find(y=>y.id===u.dealId) : null;
+      if(d && d.invoiceId===u.invoiceId) delete d.invoiceId;
+      const e = u.estimateId ? (state.estimates||[]).find(y=>y.id===u.estimateId) : null;
+      if(e && e.invoiceId===u.invoiceId){ delete e.invoiceId; e.status = u.estWas || "Sent"; }
+      apReopenTasks(u.taskIds);
+      dropQueue("sendinv:"+u.invoiceId);
+      break;
+    }
+    case "payment": {
+      const inv = state.invoices.find(i=>i.id===u.invoiceId);
+      if(!inv || !removeInvoicePayment(inv, u.paymentId)) return {error:"That payment has been changed or removed since, so there's nothing to put back."};
+      if(u.tx && !state.finance.transactions.some(t=>t.id===u.tx.id)) state.finance.transactions.push(u.tx);
+      apReopenTasks(u.taskIds);
+      break;
+    }
+    case "sort": {
+      let n = 0;
+      (u.items||[]).forEach(it=>{ const t = state.finance.transactions.find(y=>y.id===it.txId); if(t && t.category===it.cat){ t.category = it.prev; n++; } });
+      if(!n) return {error:"Those bank lines have been changed since, so they stay as they are."};
+      break;
+    }
+    case "estimate": {
+      const e = (state.estimates||[]).find(y=>y.id===u.estimateId);
+      if(e && e.status!=="Draft") return {error:`Estimate ${estimateNo(e)} has been sent since, so it stays. You can remove it on the Estimates page.`};
+      if(e){
+        state.estimates = state.estimates.filter(y=>y!==e);
+        if(Number(state.estimateCounter)===Number(e.number)) state.estimateCounter = Number(e.number)-1;
+      }
+      const d = state.pipeline.find(y=>y.id===u.dealId);
+      if(d && d.estimateId===u.estimateId) delete d.estimateId;
+      dropQueue("sendest:"+u.estimateId);
+      break;
+    }
+    case "deal": {
+      const d = state.pipeline.find(y=>y.id===u.dealId);
+      if(d && (d.stage!=="Lead" || d.stageChangedAt!==u.on || d.estimateId || d.invoiceId)) return {error:`"${d.name}" has moved on since, so it stays. You can remove it in Sales Pipeline.`};
+      if(d) state.pipeline = state.pipeline.filter(y=>y!==d);
+      break;
+    }
+    default: return {error:"There's nothing to put back for that one."};
+  }
+  x.undone = true; x.undoneAt = new Date().toISOString();
+  logAudit("Undo", `Put back what ${botLabel(x.dept)} did on autopilot: ${x.text}`);
+  saveState();
+  return {ok:true};
+}
+function apUndoRun(runId){
+  const run = autopilotState().runs.find(r=>r.id===runId);
+  if(!run) return {done:0, kept:[]};
+  let done = 0; const kept = [];
+  [...run.actions].reverse().forEach(x=>{ if(!x.undo || x.undone) return; const r = apUndoAction(runId, x.id); if(r.ok) done++; else kept.push(r.error); });
+  return {done, kept};
+}
+
+// ---- The owner's one tap on a waiting item
+function apOpenMail(d){
+  const a = document.createElement("a"); a.href = apMailto(d); a.rel = "noopener";
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function apApprove(id, draft){
+  const q = autopilotState().queue.find(y=>y.id===id);
+  if(!q || q.status!=="waiting") return {msg:"That one has already been dealt with."};
+  if(!apStillNeeded(q)){ q.status = "gone"; q.decidedAt = new Date().toISOString(); saveState(); return {msg:"That isn't needed any more, so I took it off the list."}; }
+  const r = q.ref || {};
+  const today = todayStr();
+  const d = Object.assign({}, apDraftFor(q)||{}, draft||{});
+  let msg = "", open = null, mail = null;
+  switch(q.type){
+    case "sendinv": {
+      const inv = state.invoices.find(i=>i.id===r.invoiceId);
+      inv.status = "Sent"; if(!inv.issueDate) inv.issueDate = today;
+      open = {tab:"invoices", invoiceId:inv.id};
+      msg = `Invoice ${invoiceNo(inv)} is marked sent. Press Email PDF on it: the PDF goes into your email app, addressed and ready, and you press Send there.`;
+      break;
+    }
+    case "sendest": {
+      const e = state.estimates.find(y=>y.id===r.estimateId);
+      e.status = "Sent";
+      open = {tab:"estimates", estimateId:e.id};
+      msg = `Estimate ${estimateNo(e)} is marked sent. Press its email button to open it in your email app, then press Send there.`;
+      break;
+    }
+    case "late": {
+      const inv = state.invoices.find(i=>i.id===r.invoiceId);
+      const item = addLateCharge(inv);
+      msg = item ? `Added ${money(item.amount)} late payment interest to invoice ${invoiceNo(inv)}.` : "The interest couldn't be added.";
+      break;
+    }
+    case "close": {
+      const res = closePeriod(r.end);
+      msg = res.error ? res.error : `Closed the books up to ${r.end}. You can reopen it on the Accounting page.`;
+      if(res.error){ return {msg}; }
+      break;
+    }
+    case "remind": { const inv = state.invoices.find(i=>i.id===r.invoiceId); inv.lastReminder = today; apNoteTasks("invoice_overdue", inv.id, `Reminder opened in your email ${today}.`); mail = d; break; }
+    case "nudge": { const deal = state.pipeline.find(y=>y.id===r.dealId); deal.salesNudgedOn = today; deal.lastNudge = today; apNoteTasks("deal_stalled", deal.id, `Follow-up opened in your email ${today}.`); mail = d; break; }
+    case "estfollow": { const e = state.estimates.find(y=>y.id===r.estimateId); e.lastFollowUp = today; mail = d; break; }
+    case "checkin": {
+      const c = state.customers.find(y=>y.id===r.customerId);
+      c.followUp = addDays(14); apFinishTasks("followup_overdue", c.id, "Checked in");
+      mail = d; msg = `Next follow-up with ${c.name} is set for ${c.followUp}.`;
+      break;
+    }
+    case "reorder": { const i = state.inventory.find(y=>y.id===r.itemId); i.lastReorderDraft = today; apNoteTasks("inventory_reorder", i.id, `Order request opened in your email ${today}. Set the count when the stock arrives.`); mail = d; break; }
+    case "renew": { const doc = state.documents.find(y=>y.id===r.docId); doc.lastRenewalDraft = today; apNoteTasks("doc_expiring", doc.id, `Renewal request opened in your email ${today}.`); mail = d; break; }
+    case "thanks": { apFinishTasks("deal_won_hando", r.dealId, "Thank-you opened in your email"); mail = d; break; }
+  }
+  if(mail){ q.sentTo = mail.to||""; msg = `Opened in your email app${mail.to?`, addressed to ${mail.to}`:" (add who it goes to)"}. Nothing is sent until you press Send there.${msg?" "+msg:""}`; }
+  q.status = "approved"; q.decidedAt = new Date().toISOString();
+  logAudit(BOT_ROLE[q.dept]||"Bots", `You approved: ${q.title}`);
+  saveState();
+  return {msg, open, mail};
+}
+function apDismiss(id){
+  const q = autopilotState().queue.find(y=>y.id===id);
+  if(!q || q.status!=="waiting") return;
+  q.status = "dismissed"; q.decidedAt = new Date().toISOString(); q.snoozeUntil = addDays(AUTOPILOT_SNOOZE_DAYS);
+  logAudit(BOT_ROLE[q.dept]||"Bots", `Set aside until ${q.snoozeUntil}: ${q.title}`);
+  saveState();
+}
+
+// ---- The report: on the Morning Page, and (shorter) on the Dashboard
+const AP_SHOW = 15;
+let apShowAll = {done:false, wait:false, left:false};
+function autopilotReportHtml(){
+  const a = autopilotState();
+  const run = apLastRun();
+  const waiting = apWaiting();
+  const some = (list, k)=>apShowAll[k] ? list : list.slice(0, AP_SHOW);
+  const more = (list, k, what)=>list.length>AP_SHOW && !apShowAll[k] ? `<button type="button" class="btn ghost small" data-apmore="${k}" style="margin-top:6px;">Show all ${list.length} ${what}</button>` : "";
+  const byBot = (list)=>{ const n = {}; list.forEach(q=>{ n[q.dept] = (n[q.dept]||0)+1; }); return Object.keys(n).map(d=>`${botLabel(d)} ${n[d]}`).join(" · "); };
+  const sup = apSupName();
+  const runBtn = `<button type="button" class="btn ${run && run.ts && todayStr(new Date(run.ts))===todayStr() ? "ghost" : "primary"} small" data-aprun="1">${run ? "Run the morning again" : "Run the morning now"}</button>`;
+  const botChip = (dept)=>`<strong>${escapeHtml(botLabel(dept))}</strong>`;
+  const doneList = run && run.actions.length ? `<ul class="ap-list" id="apDone">${some(run.actions,"done").map(x=>`<li class="ap-row${x.undone?" ap-undone":""}"><span>${botChip(x.dept)}: ${escapeHtml(x.text)}${x.undone?` <em class="sub">(put back)</em>`:""}</span>${x.undo && !x.undone ? `<button type="button" class="btn ghost small" data-apundo="${x.id}" data-aprunid="${run.id}">Undo</button>` : ""}</li>`).join("")}</ul>${more(run.actions,"done","things the bots did")}` : `<div class="empty" id="apDone">${run ? "Nothing on the page was a job the bots could finish on their own." : `${escapeHtml(apCap(sup))} hasn't run the morning yet.`}</div>`;
+  const draftOf = (q)=>AP_EMAIL_TYPES.includes(q.type) ? apDraftFor(q) : null;
+  const waitList = waiting.length ? `${waiting.length>AP_SHOW?`<p class="sub" style="margin:0 0 6px;font-size:.8rem;" id="apWaitBots">${escapeHtml(byBot(waiting))}</p>`:""}<ul class="ap-list" id="apWaiting">${some(waiting,"wait").map(q=>({q, dr:draftOf(q)})).map(({q, dr})=>`<li class="ap-row ap-wait" data-apitem="${q.id}">
+      <div style="flex:1 1 300px;min-width:0;"><div>${botChip(q.dept)}: ${escapeHtml(q.title)}</div><div class="sub" style="margin:2px 0 0;font-size:.78rem;">${escapeHtml(q.why||"")}</div>
+      ${dr ? `<details style="margin-top:6px;"><summary style="cursor:pointer;font-size:.82rem;">See or change the message</summary>
+        <div class="field" style="margin-top:6px;"><label for="apto_${q.id}">To</label><input id="apto_${q.id}" value="${escapeHtml(dr.to||"")}" placeholder="their email"></div>
+        <div class="field"><label for="apsub_${q.id}">Subject</label><input id="apsub_${q.id}" value="${escapeHtml(dr.subject||"")}"></div>
+        <div class="field"><label for="apbody_${q.id}">Message</label><textarea id="apbody_${q.id}" style="width:100%;min-height:140px;font-family:inherit;">${escapeHtml(dr.body||"")}</textarea></div>
+      </details>` : ""}</div>
+      <span style="display:flex;gap:6px;flex-wrap:wrap;align-self:flex-start;"><button type="button" class="btn primary small" data-apok="${q.id}">${escapeHtml(q.approve||"Approve")}</button><button type="button" class="btn ghost small" data-apno="${q.id}">Not now</button></span></li>`).join("")}</ul>${more(waiting,"wait","waiting on your OK")}`
+    : `<div class="empty" id="apWaiting">Nothing is waiting on your OK.</div>`;
+  const leftList = run && run.left.length ? `<ul class="ap-list" id="apLeft">${some(run.left,"left").map((l,i)=>`<li class="ap-row"><span><strong>${escapeHtml(l.text)}</strong><br><span class="sub" style="font-size:.8rem;">${escapeHtml(l.why)}</span></span>${l.tab?`<button type="button" class="btn ghost small" data-apgo="${escapeHtml(l.tab)}">Open</button>`:""}</li>`).join("")}</ul>${more(run.left,"left","left for you")}` : "";
+  const undoable = run ? run.actions.filter(x=>x.undo && !x.undone).length : 0;
+  return `<section class="card no-print" id="apReport" aria-label="${escapeHtml(apCap(sup))}'s report" style="margin:0 0 18px;padding:14px 16px;border-left:3px solid var(--teal);">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:flex-start;">
+      <div style="flex:1 1 300px;"><h3 style="margin:0 0 2px;font-size:1rem;">${escapeHtml(apCap(sup))}'s report</h3>
+      <p class="sub" style="margin:0;" id="apSummary">${!a.enabled ? `Autopilot is off. ${escapeHtml(apCap(sup))} reads this page and hands out the work only when you press the button. You can turn it back on in Supervisor.`
+        : run ? `${escapeHtml(apCap(sup))} read this page ${escapeHtml(apWhen(run.ts))} (${plural(run.readCount||run.read.length,"line")}) and gave the work to the bots: ${plural(run.actions.filter(x=>!x.undone).length,"thing")} done, ${waiting.length} waiting on your OK${run.left.length?`, ${run.left.length} left for you`:""}.`
+        : `Each day, the first time Foreman opens, ${escapeHtml(sup)} reads this page and gives each job to the right bot.`}</p></div>
+      <span style="display:flex;gap:6px;flex-wrap:wrap;">${runBtn}${undoable>1?`<button type="button" class="btn ghost small" data-apundorun="${run.id}">Undo all ${undoable}</button>`:""}</span>
+    </div>
+    <h4 style="font-size:.88rem;margin:14px 0 6px;">Done by the bots</h4>${doneList}
+    <h4 style="font-size:.88rem;margin:14px 0 6px;">Waiting on your OK <span class="count">${waiting.length}</span></h4>${waitList}
+    ${leftList ? `<h4 style="font-size:.88rem;margin:14px 0 6px;">Left for you</h4>${leftList}` : ""}
+    <p class="sub" style="margin:12px 0 0;font-size:.78rem;">The bots do the work inside Foreman, and you can undo each thing they did. Nothing goes to a customer or supplier, and nothing is paid or filed, without your OK: approving a message opens it in your own email app, and it goes when you press Send there.</p>
+    <div id="apMsg" role="status" style="margin-top:8px;font-size:.85rem;color:var(--teal,#1F6E5C);"></div>
+  </section>`;
+}
+function autopilotDashHtml(){
+  const a = autopilotState(), run = apLastRun();
+  if(!run) return "";
+  const waiting = apWaiting().length, done = run.actions.filter(x=>!x.undone).length;
+  if(!done && !waiting) return "";
+  return `<button type="button" class="card card-link no-print" id="apDash" data-apgo="morning" style="display:block;width:100%;text-align:left;margin:0 0 18px;border-left:3px solid var(--teal);">
+    <div class="k">${escapeHtml(apCap(apSupName()))} ran the morning ${escapeHtml(apWhen(run.ts))}</div>
+    <div style="margin-top:4px;">${plural(done,"thing")} done by the bots · <strong>${waiting} waiting on your OK</strong>${a.enabled?"":" · autopilot is off"}</div></button>`;
+}
+function wireAutopilot(root, redraw){
+  if(!root) return;
+  const say = (t)=>{ const el = document.getElementById("apMsg"); if(el) el.textContent = t; else flashSaved(t); };
+  root.querySelectorAll("[data-aprun]").forEach(b=>{ b.onclick = ()=>{
+    const run = runAutopilot("manual"); redraw();
+    say(`${apCap(apSupName())} read the page: ${plural(run.actions.length,"thing")} done this time, ${run.queued.length} new waiting on your OK.`);
+  }; });
+  root.querySelectorAll("[data-apundo]").forEach(b=>{ b.onclick = ()=>{
+    const r = apUndoAction(b.dataset.aprunid, b.dataset.apundo); redraw(); say(r.ok ? "Put back." : r.error);
+  }; });
+  root.querySelectorAll("[data-apundorun]").forEach(b=>{ b.onclick = ()=>{
+    const r = apUndoRun(b.dataset.apundorun); redraw();
+    say(`Put back ${plural(r.done,"thing")}.${r.kept.length?` ${r.kept.length} stayed because they were changed since: ${r.kept[0]}`:""}`);
+  }; });
+  root.querySelectorAll("[data-apok]").forEach(b=>{ b.onclick = ()=>{
+    const id = b.dataset.apok;
+    const f = (p)=>{ const el = document.getElementById(p+id); return el ? el.value : undefined; };
+    const edit = document.getElementById("apto_"+id) ? {to:(f("apto_")||"").trim(), subject:f("apsub_"), body:f("apbody_")} : null;
+    const res = apApprove(id, edit);
+    if(res.mail) apOpenMail(res.mail);
+    if(res.open){
+      if(res.open.invoiceId){ activeInvoiceId = res.open.invoiceId; editingItemId = null; }
+      if(res.open.estimateId){ activeEstimateId = res.open.estimateId; editingEstItemId = null; }
+      goTab(res.open.tab); flashSaved(res.msg); return;
+    }
+    redraw(); say(res.msg);
+  }; });
+  root.querySelectorAll("[data-apno]").forEach(b=>{ b.onclick = ()=>{ apDismiss(b.dataset.apno); redraw(); say(`Set aside. It comes back in ${AUTOPILOT_SNOOZE_DAYS} days if it still applies.`); }; });
+  root.querySelectorAll("[data-apgo]").forEach(b=>{ b.onclick = ()=>goTab(b.dataset.apgo); });
+  root.querySelectorAll("[data-apmore]").forEach(b=>{ b.onclick = ()=>{ apShowAll[b.dataset.apmore] = true; redraw(); }; });
+}
+// Settings and history, in the Supervisor tab.
+function autopilotSettingsHtml(){
+  const a = autopilotState(), sup = apSupName();
+  const rows = AUTOPILOT_JOBS.map(j=>`<label class="ap-job" style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-weight:normal;">
+      <input type="checkbox" data-apjob="${j.id}" ${autopilotJobOn(j.id)?"checked":""} aria-label="${escapeHtml(j.label)}" style="margin-top:3px;">
+      <span><strong>${escapeHtml(botLabel(j.dept))}: ${escapeHtml(j.label)}</strong> <span class="status-tag ${j.auto?"customer":"lead"}" style="font-size:.7rem;">${j.auto?"Does it itself":"Asks you first"}</span><br><span class="sub" style="font-size:.8rem;">${escapeHtml(j.does)}</span></span></label>`).join("");
+  const history = a.runs.slice(0,10).map(r=>`<details class="content-item" style="padding:8px 12px;"><summary style="cursor:pointer;">${escapeHtml(apWhen(r.ts))}${r.trigger==="daily"?" (by itself)":" (you pressed Run)"}: ${plural(r.actions.length,"thing")} done, ${r.queued.length} sent to you for an OK, ${r.left.length} left for you</summary>
+      <p class="sub" style="margin:8px 0 4px;">What ${escapeHtml(sup)} read on the Morning Page:</p>
+      ${r.read.length ? `<ul style="margin:0 0 8px 18px;padding:0;">${r.read.slice(0,30).map(l=>`<li>${escapeHtml(l)}</li>`).join("")}</ul>${(r.readCount||r.read.length)>30?`<p class="sub">and ${(r.readCount||r.read.length)-30} more lines</p>`:""}` : `<p class="sub">Nothing was waiting.</p>`}
+      ${r.actions.length ? `<p class="sub" style="margin:8px 0 4px;">What the bots did:</p><ul style="margin:0 0 0 18px;padding:0;">${r.actions.map(x=>`<li>${escapeHtml(botLabel(x.dept))}: ${escapeHtml(x.text)}${x.undone?" (put back)":""}${x.undo&&!x.undone?` <button type="button" class="btn ghost small" data-apundo="${x.id}" data-aprunid="${r.id}">Undo</button>`:""}</li>`).join("")}</ul>` : ""}
+    </details>`).join("");
+  return `<div class="card" id="apSettings" style="margin-bottom:26px;">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;">
+      <h3 style="font-size:1rem;margin:0;">Autopilot: ${escapeHtml(sup)} runs the morning</h3>
+      <label style="display:flex;align-items:center;gap:6px;font-weight:normal;"><input type="checkbox" id="apEnabled" ${a.enabled?"checked":""}> On</label>
+    </div>
+    <p class="sub" style="margin:6px 0 8px;">Each day, the first time Foreman opens, ${escapeHtml(sup)} reads the Morning Page and gives every line on it to the bot whose job it is. Jobs marked "Does it itself" are finished right away and show in the report with an Undo button. Jobs marked "Asks you first" are written out in full and wait for your one tap, because they go to someone else or change what someone owes. Foreman never sends email, pays, charges a card or files with the CRA by itself, and it only runs while it's open in your browser. The bots follow the fixed rules listed here; your standing instructions below shape AI answers, not these jobs.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;"><button type="button" class="btn primary small" data-aprun="1">Run the morning now</button><button type="button" class="btn ghost small" data-apgo="morning">See today's report</button></div>
+    <div id="apJobs">${rows}</div>
+    <h4 style="font-size:.88rem;margin:16px 0 6px;">Recent mornings</h4>
+    <div id="apHistory">${history || `<div class="empty">No mornings run yet.</div>`}</div>
+    <div id="apMsg" role="status" style="margin-top:8px;font-size:.85rem;color:var(--teal,#1F6E5C);"></div>
+  </div>`;
+}
+function wireAutopilotSettings(root, redraw){
+  const en = root.querySelector("#apEnabled");
+  if(en) en.onchange = ()=>{ autopilotState().enabled = en.checked; logAudit("Supervisor", `Autopilot turned ${en.checked?"on":"off"}`); saveState(); redraw(); };
+  root.querySelectorAll("[data-apjob]").forEach(cb=>{ cb.onchange = ()=>{
+    const j = AUTOPILOT_JOBS.find(x=>x.id===cb.dataset.apjob);
+    autopilotState().jobs[j.id] = cb.checked;
+    logAudit("Supervisor", `Autopilot job ${cb.checked?"on":"off"}: ${botLabel(j.dept)}, ${j.label}`); saveState();
+  }; });
+  wireAutopilot(root, redraw);
 }
 
 // ---- "Give a bot a job": plain-English requests, previewed, then done
@@ -8777,7 +9383,8 @@ function renderSupervisor(panel){
   const log = [...state.supervisorLog].sort((a,b)=>b.ts.localeCompare(a.ts));
   panel.innerHTML = `
     <h2 class="title">Supervisor${botName("supervisor") ? " — "+escapeHtml(botName("supervisor")) : ""}</h2>
-    <p class="sub">Real AI, answering from your actual stored data — not a script, and it never acts on its own. This is where a department "asks a question" and gets a grounded recommendation back.</p>
+    <p class="sub">The Supervisor runs the morning on autopilot (below), and answers a department's questions from your actual stored data when you ask.</p>
+    ${autopilotSettingsHtml()}
 
     <h3 style="font-size:.9rem;margin:0 0 10px;">Standing instructions</h3>
     <p class="sub" style="margin-bottom:12px;">Direction you give a department here stays in force: it's automatically included every time that bot is asked something (through the Supervisor, or Marketing's drafting) until you remove it. Nothing runs in the background — this only applies the next time you actually ask.</p>
@@ -8822,6 +9429,7 @@ function renderSupervisor(panel){
     </form>
 
     <h3 style="font-size:.9rem;margin:0 0 10px;">Ask a one-off question</h3>
+    <p class="sub" style="margin-bottom:10px;">Real AI, answering only from your stored data. Questions you ask here are answered, never acted on.</p>
     <form class="inline-form" id="supForm">
       <div class="row" style="display:grid;grid-template-columns:1fr 2fr;gap:10px;">
         <div class="field"><label>Which department is asking?</label>
@@ -8846,6 +9454,7 @@ function renderSupervisor(panel){
       }).join("") : `<div class="empty">No questions asked yet.</div>`}
     </div>
   `;
+  wireAutopilotSettings(panel.querySelector("#apSettings"), ()=>renderSupervisor(panel));
   if(supervisorPrefill){
     document.getElementById("sup_dept").value = supervisorPrefill.dept;
     document.getElementById("sup_question").value = supervisorPrefill.question;
@@ -8957,6 +9566,7 @@ function renderHelp(panel){
     ["How do I move to a new computer or phone?", "On the old device: Data & Backup, Export all data (.json). Move that file to the new device. Open Foreman there, go to Data & Backup, press Import data (.json), pick the file and press Replace my data."],
     ["What if I clear my browser's data?", "That also deletes Foreman's data on this device. Import your latest backup file in Data & Backup to get everything back."],
     ["It says \u201cNot saved: Foreman was changed in another tab\u201d.", "Foreman is open twice. Close the other tab or window, then press Reload now. This stops one tab from writing over the other."],
+    ["What does the Supervisor's autopilot do?", "Each day, the first time Foreman opens, the Supervisor reads the Morning Page and gives each line to the bot whose job it is. The bots finish what stays inside Foreman by themselves: they bill recurring customers, invoice won deals, record bank deposits that match an invoice to the cent, sort bank lines, draft estimates and open deals for leads. Each of those shows in the report with an Undo button. Reminders, check-ins, order requests and anything else that goes to someone else are written out and wait for your OK; approving one opens it in your own email app. It only runs while Foreman is open. Turn it off, or switch off single jobs, in Supervisor."],
     ["Does Foreman file my taxes or send email?", "No. The tax sections are worksheets and guides for you or your accountant; nothing is filed with the CRA. Emails open in your own email app, and nothing goes out until you press Send there."]
   ];
   panel.innerHTML = `
@@ -11722,12 +12332,16 @@ function render(){
   ensureAutomationDefaults();
   ensureAutomation();
   runAutomations();
+  // The Supervisor runs the morning once a day, the first time Foreman opens.
+  if(autopilotDue()) runAutopilot("daily");
   // Automations also re-check every 15 minutes while Foreman stays open, so
-  // a due date passing mid-day is caught without reloading.
+  // a due date passing mid-day is caught without reloading, and a Foreman
+  // left open overnight still gets its morning run.
   setInterval(()=>{
-    if(runAutomations()){
+    const morning = autopilotDue() ? !!runAutopilot("daily") : false;
+    if(runAutomations() || morning){
       const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
-      if(!typing && ["dashboard","tasks","automations"].includes(activeTab)) render();
+      if(!typing && ["dashboard","tasks","automations","morning","supervisor"].includes(activeTab)) render();
     }
   }, 15*60*1000);
   function proceed(){
